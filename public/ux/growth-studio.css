@@ -1,0 +1,645 @@
+.growth-experience {
+    --growth-accent: #e8c07a !important;
+    --growth-warn: #d98a63 !important;
+    --growth-info: #b9c3d2 !important;
+    --growth-panel: rgba(14, 11, 8, .82) !important;
+    --growth-panel-strong: rgba(17, 13, 9, .94) !important;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    overflow: hidden;
+    background: #070503;
+    color: #f3eee5;
+}
+
+.growth-desk-canvas, .growth-atmosphere { position: absolute; inset: 0; width: 100%; height: 100%; }
+.growth-desk-canvas { z-index: 0; }
+.growth-atmosphere {
+    z-index: 1;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 50% 52%, transparent 0 38%, rgba(6, 4, 2, .42) 80%),
+        linear-gradient(180deg, rgba(7, 5, 3, .22), transparent 32%, rgba(7, 5, 3, .42));
+}
+
+/* CSS3DRenderer layer, holds the interface that is embedded into the desk. The
+ * container ignores pointer events so the 3D scene reads through the gaps; the
+ * embedded screen re-enables them so the UI stays fully interactive. */
+.growth-css3d { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.growth-css3d > * { pointer-events: none; }
+
+/* Minimal black pre-roll, lifts the instant the desk's first frame is ready, so
+ * the user's first real view is the desk from the front (not a loading splash). */
+.growth-entry {
+    position: absolute; inset: 0; z-index: 5;
+    display: grid; place-content: center;
+    background: #070503;
+    transition: opacity .9s ease, visibility .9s;
+}
+.is-desk-ready .growth-entry { opacity: 0; visibility: hidden; }
+.growth-entry__pulse {
+    width: 12px; height: 12px; border-radius: var(--ds-radius-sm, 3px);
+    background: #e8b64c; box-shadow: 0 0 22px 4px rgba(232,182,76,.55);
+    animation: growth-breathe 1.5s ease-in-out infinite;
+}
+@keyframes growth-breathe { 0%, 100% { transform: scale(.7); opacity: .5; } 50% { transform: scale(1.1); opacity: 1; }
+}
+.growth-commandbar__mark {
+    display: grid; place-items: center; border: 1px solid rgba(243,214,150,.6);
+    background: linear-gradient(160deg, #f3d69a, #d99f3e); color: #2a1a05; font-weight: 900; letter-spacing: -.08em;
+}
+
+.growth-commandbar {
+    position: absolute; z-index: 4; top: 18px; left: 22px; right: 22px;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px;
+    opacity: 0; transform: translateY(-12px); transition: opacity .7s .35s, transform .7s .35s;
+}
+.is-arrived .growth-commandbar { opacity: 1; transform: none; }
+.growth-commandbar__brand, .growth-commandbar__actions, .growth-commandbar__nav { display: flex; align-items: center; }
+.growth-commandbar__brand { gap: 10px; }
+.growth-commandbar__mark { width: 30px; height: 30px; border-radius: var(--ds-radius-sm, 3px); font-size: .68rem; }
+.growth-commandbar__brand span:last-child { display: grid; gap: 1px; }
+.growth-commandbar__brand strong { font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; }
+.growth-commandbar__brand small { color: #8e8981; font-size: .64rem; }
+.growth-commandbar__nav { gap: 2px; padding: 4px; border: 1px solid rgba(255,255,255,.1); border-radius: var(--ds-radius-sm, 3px); background: rgba(12,9,6,.66); backdrop-filter: blur(16px); }
+.growth-commandbar button, .growth-commandbar a, .growth-refresh {
+    border: 0; color: #aaa49b; background: transparent; font: inherit; font-size: .72rem; text-decoration: none; cursor: pointer;
+}
+/* Icon condensation (July 2026): view pills carry icon + label; below
+ * 1050px the labels drop and VinTip (data-vd-tip) supplies them. */
+.growth-commandbar__nav button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: var(--ds-radius-sm, 3px); }
+.growth-commandbar__nav button svg { width: 15px; height: 15px; flex: none; }
+.growth-commandbar__nav button.is-active { background: #f2ddad; color: #2a1c07; }
+.growth-commandbar__actions { justify-content: flex-end; gap: 8px; }
+/* Actions are quiet 34px icon buttons in the commandbar's own glass style. */
+.growth-commandbar .growth-commandbar__actions > * {
+    display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0;
+    border: 1px solid rgba(255,255,255,.12); border-radius: var(--ds-radius-sm, 3px); background: rgba(12,9,6,.6);
+}
+.growth-commandbar .growth-commandbar__actions > * svg { width: 16px; height: 16px; }
+.growth-commandbar .growth-commandbar__actions > *:hover { color: #f3eee5; border-color: rgba(232,182,76,.4); background: rgba(232,182,76,.12); }
+.growth-commandbar .growth-commandbar__actions > .growth-focus-toggle[aria-pressed="true"] { color: #2a1c07; border-color: #f2ddad; background: #f2ddad; }
+
+/* The interface lies FLAT on the desk as a dark-glass smart display, framed by a
+ * champagne hairline and a thin physical bezel (the WebGL slab beneath adds real
+ * thickness + the grounding shadow). Fixed pixel size so CSS3DRenderer can scale
+ * it into world units. Reveal uses opacity only, CSS3DRenderer owns the transform. */
+.growth-screen {
+    width: 1240px; height: 832px; pointer-events: auto;
+    padding: 26px 24px 24px;
+    border-radius: 20px;
+    perspective: 1800px;
+    background:
+        radial-gradient(120% 90% at 50% 0%, rgba(232,182,76,.06), transparent 55%),
+        linear-gradient(180deg, #14110c 0%, #0e0b08 100%);
+    border: 1px solid rgba(232,182,76,.3);
+    box-shadow:
+        0 0 0 1px rgba(0,0,0,.85),
+        0 0 0 7px #17130f,
+        0 0 0 8px rgba(232,182,76,.18),
+        0 50px 120px rgba(0,0,0,.6),
+        0 0 90px rgba(232,182,76,.08),
+        inset 0 1px 0 rgba(255,255,255,.06);
+    opacity: 0; transition: opacity .9s 180ms ease;
+    will-change: opacity;
+}
+.is-arrived .growth-screen { opacity: 1; }
+.growth-experience.is-desk-view .growth-screen { opacity: 1; }
+
+/* The studio is the page-stage; each section is a stacked, flipped sheet. */
+.growth-experience .growth-studio {
+    position: absolute; inset: 26px 24px 24px;
+    padding: 0; border: 0; background: transparent; box-shadow: none;
+    overflow: hidden;
+}
+.nb-pages { position: absolute; inset: 0; perspective: 1700px; transform-style: preserve-3d; }
+.nb-page {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 10px 14px 16px; overflow: auto; overscroll-behavior: contain;
+    transform-origin: 50% 4px; backface-visibility: hidden;
+    scrollbar-width: thin; scrollbar-color: rgba(232,182,76,.4) transparent;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 260ms ease;
+}
+.nb-page.is-active { opacity: 1; visibility: visible; pointer-events: auto; }
+/* Incoming page settles down as the old one flips away. */
+.nb-page.is-flip-in { animation: nb-page-in .5s .14s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes nb-page-in {
+    0% { opacity: 0; transform: rotateX(22deg) translateY(-6px); }
+    100% { opacity: 1; transform: none; }
+}
+/* Sections fill the page width and stack vertically. */
+.nb-page > * { width: 100%; min-width: 0; }
+.nb-page .growth-section { display: grid; gap: 10px; }
+
+/* Page-flip overlay, injected by growth-studio.js. Hinged at the top edge, it
+ * rotates up and over to simulate turning a sheet on view change. */
+.growth-page-flip {
+    position: absolute; inset: 0; z-index: 6; pointer-events: none;
+    transform-origin: 50% 8px; transform-style: preserve-3d;
+    border-radius: 20px;
+    background: linear-gradient(180deg, #171310, #0e0b08);
+    border: 1px solid rgba(232,182,76,.32);
+    box-shadow: 0 30px 60px rgba(0,0,0,.55), inset 0 0 60px rgba(232,182,76,.05);
+    opacity: 0;
+}
+.growth-page-flip.is-flipping { animation: page-turn .72s cubic-bezier(.45,.05,.25,1) forwards; }
+@keyframes page-turn {
+    0% { transform: rotateX(0deg); opacity: 1; }
+    55% { box-shadow: 0 40px 80px rgba(0,0,0,.6), inset 0 0 80px rgba(232,182,76,.12); }
+    100% { transform: rotateX(-168deg); opacity: 0; }
+}
+
+/* Flat fallback, no WebGL / no model pipeline. Restore a centered premium glass
+ * panel so the studio is always fully usable. */
+.growth-experience.is-flat .growth-css3d { display: none; }
+.growth-experience.is-flat .growth-screen {
+    position: absolute; z-index: 3; inset: 12.5% 14% 8%;
+    width: auto; height: auto; padding: 0;
+    border-radius: 20px;
+    transform: translateY(28px) scale(.97);
+    transition: opacity .9s 260ms ease, transform 1s 260ms cubic-bezier(.2,.8,.2,1);
+}
+.growth-experience.is-flat.is-arrived .growth-screen { transform: none; }
+.growth-experience.is-flat .growth-screen {
+    box-shadow: 0 40px 120px rgba(0,0,0,.7), 0 0 90px rgba(232,182,76,.1), inset 0 1px 0 rgba(255,255,255,.05);
+    background: linear-gradient(180deg, #14110c, #0e0b08);
+    border: 1px solid rgba(232,182,76,.32);
+}
+.growth-experience.is-flat .growth-studio { inset: 0; padding: 14px; backdrop-filter: blur(28px) saturate(110%); }
+@media (max-width: 1300px) {
+    .growth-screen { width: 1080px; height: 780px; }
+}
+.growth-experience .growth-studio > * { min-width: 0; }
+.growth-experience .growth-hero { display: grid; grid-column: 1 / -1; grid-template-columns: minmax(0,1fr) 210px; gap: 10px; }
+.growth-experience .growth-hero__copy, .growth-experience .growth-score, .growth-experience .growth-section {
+    border-color: rgba(255,255,255,.08); border-radius: 12px; background: rgba(255,255,255,.026); box-shadow: none;
+}
+.growth-experience .growth-hero__copy { min-height: 155px; padding: 18px 20px; gap: 9px; background: linear-gradient(120deg, rgba(232,182,76,.12), transparent 48%), rgba(255,255,255,.025); }
+.growth-experience .growth-hero h1 { max-width: 620px; font-size: clamp(1.45rem, 2.25vw, 2.4rem); letter-spacing: -.045em; }
+.growth-experience .growth-hero p { font-size: .78rem; line-height: 1.5; max-width: 70ch; }
+.growth-experience .growth-eyebrow { color: #e8c07a; font-size: .63rem; letter-spacing: .16em; text-transform: uppercase; }
+.growth-experience .growth-eyebrow::before { width: 5px; height: 5px; background: #e8b64c; box-shadow: 0 0 0 4px rgba(232,182,76,.14); }
+.growth-experience .growth-card-actions { gap: 6px; }
+.growth-experience .growth-card-actions a, .growth-experience .growth-card-actions button, .growth-experience .growth-section a {
+    min-height: auto; padding: 7px 10px; border-radius: 8px; font-size: .69rem;
+}
+/* Icon buttons inside the embedded screen: gold-tinted quiet variant of the
+ * shared .vd-iconbtn primitive (gold = premium surface). */
+.growth-experience .growth-card-actions .vd-iconbtn,
+.growth-experience .growth-section a.vd-iconbtn,
+.growth-experience .growth-section button.vd-iconbtn {
+    width: 28px; height: 28px; min-height: 28px; padding: 0; border-radius: 8px;
+}
+.growth-experience .vd-iconbtn { color: #bfb6a6; }
+.growth-experience .vd-iconbtn svg { width: 15px; height: 15px; }
+.growth-experience .vd-iconbtn--box { border: 1px solid rgba(232,182,76,.22); background: rgba(0,0,0,.22); }
+.growth-experience .vd-iconbtn--box:hover { color: #f3eee5; border-color: rgba(232,182,76,.45); background: rgba(232,182,76,.1); }
+.growth-experience .vd-iconbtn.is-active { color: #e8c07a; background: rgba(232,182,76,.16); }
+.growth-experience .apply-button { background: linear-gradient(160deg, #f3d69a, #dfa845); color: #2a1a05; border-color: #e8b64c; }
+.growth-experience .growth-score { display: grid; grid-template-columns: 90px 1fr; align-items: center; align-content: center; padding: 14px; }
+.growth-experience .growth-score__dial {
+    display: grid; place-items: center; width: 80px; aspect-ratio: 1; margin: 0; border-radius: var(--ds-radius-sm, 3px);
+    background: radial-gradient(circle, #0e0b08 0 58%, transparent 59%), conic-gradient(#e8b64c calc(var(--score, 78) * 1%), rgba(255,255,255,.08) 0);
+}
+.growth-experience .growth-score strong { font-size: 2rem; color: #f0c878; }
+.growth-experience .growth-score__meta { text-align: left; }
+.growth-experience .growth-score__meta { display: grid; gap: 3px; min-width: 0; }
+.growth-experience .growth-score__meta span, .growth-experience .growth-score__meta small { display: block; line-height: 1.25; }
+.growth-experience .growth-score__meta span { font-size: .72rem; }
+.growth-experience .growth-score__meta small { color: #8e8981; font-size: .61rem; }
+.growth-experience .growth-score__note { grid-column: 1 / -1; padding: 7px 9px; font-size: .67rem; }
+.growth-experience .growth-lock { grid-column: 1 / -1; }
+.growth-experience .growth-section { padding: 14px; gap: 10px; }
+.growth-experience .growth-section-header h2 { font-size: .91rem; letter-spacing: -.02em; }
+.growth-experience .growth-section-header p { margin-top: 3px; font-size: .68rem; }
+.growth-experience .growth-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; }
+.growth-experience .growth-stat { min-height: 74px; padding: 10px; border-radius: 10px; background: rgba(255,255,255,.03) !important; border-color: rgba(255,255,255,.07) !important; }
+.growth-experience .growth-stat strong { margin-bottom: 5px; font-size: 1.05rem; }
+.growth-experience .growth-stat span, .growth-experience .growth-stat small { display: block; font-size: .63rem; line-height: 1.35; }
+.growth-trajectory { display: grid; grid-template-columns: 130px 1fr; align-items: end; gap: 10px; min-height: 96px; border-bottom: 1px solid rgba(255,255,255,.06); }
+.growth-trajectory div { display: grid; gap: 3px; align-self: center; }
+.growth-trajectory span, .growth-trajectory small { color: #918b82; font-size: .64rem; }
+.growth-trajectory strong { color: #f0c878; font-size: 1.55rem; }
+.growth-trajectory svg { width: 100%; height: 86px; overflow: visible; }
+.growth-trajectory__area { fill: url(#growthArea); }
+.growth-trajectory__line { fill: none; stroke: #e8b64c; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.growth-experience .growth-actions { display: grid; gap: 5px; }
+.growth-experience .growth-action, .growth-experience .growth-listing-card, .growth-experience .growth-opportunity, .growth-experience .growth-asset-row {
+    gap: 7px; padding: 9px; border-radius: 10px; background: rgba(0,0,0,.18); border-color: rgba(255,255,255,.065);
+}
+.growth-experience .growth-action { grid-template-columns: 25px 1fr; }
+.growth-experience .growth-action__rank { width: 25px; height: 25px; border-radius: var(--ds-radius-sm, 3px); font-size: .63rem; background: rgba(232,182,76,.12) !important; color: #e8c07a !important; }
+.growth-experience .growth-action h3, .growth-experience .growth-listing-card h3, .growth-experience .growth-opportunity h3 { font-size: .75rem; }
+.growth-experience .growth-action p, .growth-experience .growth-listing-card p, .growth-experience .growth-opportunity p { margin: 3px 0 7px; font-size: .63rem; }
+.growth-price { display: grid; gap: 4px; padding: 13px; border-left: 2px solid #e8b64c; background: rgba(232,182,76,.07); }
+.growth-price span, .growth-price small { color: #9e978c; font-size: .64rem; }
+.growth-price strong { color: #f3eee5; font-size: 1.2rem; letter-spacing: -.025em; }
+.growth-experience .growth-mini-metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 4px; }
+.growth-experience .growth-mini-metrics span { min-height: 34px; padding: 6px; border-radius: 6px; font-size: .58rem; }
+.growth-experience .growth-mini-metrics strong { font-size: .7rem; }
+.growth-experience .growth-mini-metrics strong { display: block; }
+.growth-experience .growth-asset-row { grid-template-columns: 1fr auto auto; font-size: .64rem; }
+/* Strategy refresh is an icon-only control; the label rides in its VinTip. */
+.growth-refresh {
+    display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0;
+    border-radius: 8px; color: #e8c07a; border: 1px solid rgba(232,182,76,.28);
+}
+.growth-refresh svg { width: 15px; height: 15px; }
+.growth-refresh:hover { background: rgba(232,182,76,.12); }
+.growth-refresh:disabled { opacity: .5; cursor: default; }
+.growth-live-status {
+    display: inline-flex; align-items: center; gap: 6px; color: #e7cf9f;
+    font-size: .62rem; letter-spacing: .08em; text-transform: uppercase;
+}
+.growth-live-status i {
+    width: 6px; height: 6px; border-radius: var(--ds-radius-sm, 3px); background: #e8b64c;
+    box-shadow: 0 0 0 0 rgba(232,182,76,.55); animation: growth-signal-pulse 1.8s ease-out infinite;
+}
+@keyframes growth-signal-pulse {
+    70%, 100% { box-shadow: 0 0 0 9px rgba(232,182,76,0); }
+}
+.growth-intel-strip, .growth-intel-grid, .growth-opportunity-grid {
+    display: grid; gap: 6px;
+}
+.growth-intel-strip { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.growth-intel-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.growth-opportunity-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.growth-intel-signal {
+    position: relative; overflow: hidden; display: grid; align-content: start; gap: 5px;
+    min-width: 0; padding: 11px 12px; border: 1px solid rgba(255,255,255,.07);
+    border-radius: 10px; background: rgba(0,0,0,.18);
+}
+.growth-intel-signal::before {
+    content: ""; position: absolute; inset: 0 auto 0 0; width: 2px;
+    background: #6f6a60;
+}
+.growth-intel-signal[data-tone="primary"]::before { background: #e8b64c; box-shadow: 0 0 18px rgba(232,182,76,.5); }
+.growth-intel-signal[data-tone="warning"]::before { background: #d98a63; }
+.growth-intel-signal[data-tone="info"]::before { background: #93a7c4; }
+.growth-intel-signal__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.growth-intel-signal__head span { color: #e7cf9f; font-size: .57rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.growth-intel-signal__head small { color: #77736d; font-size: .55rem; }
+.growth-intel-signal h3 { margin: 1px 0 0; color: #f3eee5; font-size: .76rem; line-height: 1.2; }
+.growth-intel-signal p { margin: 0; color: #9e978c; font-size: .61rem; line-height: 1.42; }
+.growth-intel-signal__action { justify-self: start; margin-top: 2px; padding: 0 !important; color: #e3c078 !important; border: 0 !important; font-size: .59rem !important; text-decoration: none; }
+.growth-intel-signal__action::after { content: "  →"; }
+.growth-radar-layout {
+    display: grid; grid-template-columns: 270px minmax(0,1fr); gap: 18px; align-items: center;
+    min-height: 270px;
+}
+.growth-radar {
+    position: relative; width: 244px; aspect-ratio: 1; margin: auto; overflow: hidden; border-radius: var(--ds-radius-sm, 3px);
+    border: 1px solid rgba(232,182,76,.32);
+    background:
+        linear-gradient(rgba(232,182,76,.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(232,182,76,.1) 1px, transparent 1px),
+        repeating-radial-gradient(circle, transparent 0 38px, rgba(232,182,76,.14) 39px 40px),
+        radial-gradient(circle, rgba(232,182,76,.1), rgba(12,8,4,.6) 68%);
+    background-size: 24px 24px, 24px 24px, auto, auto;
+    box-shadow: inset 0 0 50px rgba(0,0,0,.6), 0 0 40px rgba(232,182,76,.08);
+}
+.growth-radar::before, .growth-radar::after {
+    content: ""; position: absolute; background: rgba(232,182,76,.22);
+}
+.growth-radar::before { left: 50%; top: 0; bottom: 0; width: 1px; }
+.growth-radar::after { top: 50%; left: 0; right: 0; height: 1px; }
+.growth-radar__sweep {
+    position: absolute; inset: 0; border-radius: var(--ds-radius-sm, 3px);
+    background: conic-gradient(from 0deg, transparent 0 76%, rgba(232,182,76,.05) 84%, rgba(232,182,76,.4) 100%);
+    animation: growth-radar-sweep 4.8s linear infinite;
+}
+@keyframes growth-radar-sweep { to { transform: rotate(360deg); }
+}
+.growth-radar__ping {
+    position: absolute; width: 7px; height: 7px; border-radius: var(--ds-radius-sm, 3px); background: #ffe9c0;
+    box-shadow: 0 0 10px #e8b64c, 0 0 0 0 rgba(232,182,76,.5); animation: growth-radar-ping 2.4s ease-out infinite;
+}
+.growth-radar__ping--one { top: 28%; left: 64%; }
+.growth-radar__ping--two { top: 67%; left: 31%; animation-delay: .8s; }
+.growth-radar__ping--three { top: 74%; left: 72%; animation-delay: 1.5s; }
+@keyframes growth-radar-ping { 70%, 100% { box-shadow: 0 0 10px #e8b64c, 0 0 0 17px rgba(232,182,76,0); }
+}
+.growth-radar__core {
+    position: absolute; z-index: 2; inset: 50% auto auto 50%; transform: translate(-50%,-50%);
+    display: grid; gap: 2px; place-items: center; width: 94px; aspect-ratio: 1; border-radius: var(--ds-radius-sm, 3px);
+    background: rgba(13,9,5,.88); border: 1px solid rgba(232,182,76,.4);
+    box-shadow: 0 0 28px rgba(232,182,76,.16);
+}
+.growth-radar__core strong { color: #f6e2b3; font-size: 1.55rem; letter-spacing: -.05em; }
+.growth-radar__core span { color: #a89878; font-size: .53rem; }
+.growth-radar-brief { display: grid; align-content: center; gap: 8px; max-width: 580px; }
+.growth-radar-brief > span { color: #e8c07a; font-size: .59rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.growth-radar-brief h3 { max-width: 25ch; margin: 0; color: #f3eee5; font-size: 1.42rem; line-height: 1.08; letter-spacing: -.035em; }
+.growth-radar-brief p { max-width: 58ch; margin: 0; color: #9e978c; font-size: .68rem; line-height: 1.55; }
+.growth-radar-brief__forecast {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px;
+    padding: 9px 11px; border-left: 2px solid #e8b64c; background: rgba(232,182,76,.06);
+}
+.growth-radar-brief__forecast span { color: #9e978c; font-size: .61rem; }
+.growth-radar-brief__forecast strong { color: #f6e2b3; font-size: 1rem; }
+.growth-momentum-pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px; }
+.growth-momentum-pair article {
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 13px;
+    border: 1px solid rgba(232,182,76,.14); border-radius: 10px;
+    background: linear-gradient(120deg, rgba(232,182,76,.09), transparent 55%), rgba(0,0,0,.16);
+}
+.growth-momentum-pair span { color: #e7cf9f; font-size: .62rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.growth-momentum-pair strong { grid-row: span 2; color: #f6e2b3; font-size: 1.65rem; letter-spacing: -.05em; }
+.growth-momentum-pair p { max-width: 48ch; margin: 0; color: #8f8a82; font-size: .61rem; line-height: 1.42; }
+.growth-model-credit { grid-column: 1 / -1; padding: 5px 4px 2px; color: #6f6a63; font-size: .58rem; }
+.growth-model-credit a { color: #b9945c; }
+.growth-studio.is-refreshing .growth-action { animation: growth-pulse .8s ease both; }
+@keyframes growth-pulse { 50% { border-color: rgba(232,182,76,.5); background: rgba(232,182,76,.06); }
+}
+
+@media (max-width: 1050px) {
+    /* Icon-only nav survives narrow screens (labels move into VinTips)
+     * instead of vanishing like the old text pills did. */
+    .growth-commandbar__nav .growth-nav-label { display: none; }
+    .growth-commandbar__nav button { padding: 8px 10px; }
+    .growth-experience.is-flat .growth-screen { inset: 11% 4% 3%; }
+}
+@media (max-width: 720px) {
+    /* Command bar restructures to brand | scrollable nav | actions so the Exit
+     * control on the right is never pushed off-screen, and the whole bar clears
+     * the notch (safe-area-inset-top / left / right). */
+    .growth-commandbar {
+        top: calc(10px + env(safe-area-inset-top));
+        left: calc(12px + env(safe-area-inset-left));
+        right: calc(12px + env(safe-area-inset-right));
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 8px;
+    }
+    .growth-commandbar__brand,
+    .growth-commandbar__nav,
+    .growth-commandbar__actions { min-width: 0; }
+    .growth-commandbar__nav {
+        overflow-x: auto;
+        overflow-y: hidden;
+        flex-wrap: nowrap;
+        scrollbar-width: none;
+    }
+    .growth-commandbar__nav::-webkit-scrollbar { display: none; }
+    .growth-commandbar__nav button { flex: 0 0 auto; }
+    .growth-commandbar__brand small { display: none; }
+    .growth-commandbar__brand span:last-child { min-width: 0; overflow: hidden; }
+    .growth-commandbar__brand strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* Screen starts below the (taller, notch-shifted) command bar; content clears
+     * the home indicator via the scroll container's bottom padding. */
+    .growth-experience.is-flat .growth-screen { inset: calc(max(8%, 68px) + env(safe-area-inset-top)) 0 0; border-radius: 16px 16px 0 0; }
+    .growth-experience.is-flat .growth-studio { border-radius: 16px 16px 0 0; }
+    .nb-page { padding: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+    .growth-experience .growth-hero { grid-template-columns: 1fr; }
+    .growth-experience .growth-score { display: none; }
+    .growth-experience .growth-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .growth-experience .growth-mini-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .growth-trajectory { grid-template-columns: 100px 1fr; }
+    .growth-intel-strip, .growth-intel-grid, .growth-opportunity-grid, .growth-momentum-pair, .growth-radar-layout { grid-template-columns: 1fr; }
+    .growth-radar { width: min(220px, 74vw); }
+}
+
+/* Touch: the icon-only nav shows the ACTIVE tab's label (hover VinTips never
+ * fire on touch, so the current view would otherwise be an unlabeled glyph). */
+@media (hover: none) {
+    .growth-commandbar__nav button.is-active .growth-nav-label { display: inline; }
+}
+
+/* Coarse pointers: bump every icon / CTA control to a comfortable tap target.
+ * The studio is always the flat DOM panel on coarse pointers, so these are real
+ * pixels (never scaled through CSS3DRenderer). Glyph sizes stay unchanged. */
+@media (pointer: coarse) {
+    .growth-commandbar__nav button { min-width: 44px; min-height: 44px; }
+    .growth-commandbar .growth-commandbar__actions > * { width: 44px; height: 44px; }
+    .growth-refresh { width: 44px; height: 44px; }
+    .growth-trailer__exit { width: 44px; height: 44px; }
+    .growth-experience .growth-card-actions .vd-iconbtn,
+    .growth-experience .growth-section a.vd-iconbtn,
+    .growth-experience .growth-section button.vd-iconbtn { width: 44px; height: 44px; min-height: 44px; }
+    .growth-experience .growth-card-actions a,
+    .growth-experience .growth-card-actions button,
+    .growth-experience .growth-section a { min-height: 44px; }
+    /* The inline "→" signal link is a grid item; keep it from ballooning. */
+    .growth-experience .growth-section .growth-intel-signal__action { min-height: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .growth-entry { display: none; }
+    .growth-commandbar, .growth-screen, .growth-experience .growth-studio { opacity: 1; transform: none; transition: none; }
+    .growth-entry i, .growth-studio.is-refreshing .growth-action { animation: none; }
+    .growth-radar__sweep, .growth-radar__ping, .growth-live-status i { animation: none; }
+}
+
+/* ============================================================================
+ * Full-screen premium trailer, what non-premium users get instead of the desk.
+ * A self-playing "video trial" of the workspace.
+ * ========================================================================== */
+.growth-experience.is-trailer { background: radial-gradient(circle at 50% 28%, #1a1308 0%, #070503 72%); }
+.is-trailer .growth-desk-canvas,
+.is-trailer .growth-css3d,
+.is-trailer .growth-atmosphere,
+.is-trailer .growth-entry,
+.is-trailer .growth-screen,
+.is-trailer .growth-commandbar { display: none !important; }
+
+.growth-trailer {
+    position: absolute; inset: 0; z-index: 10;
+    display: grid; grid-template-rows: auto 1fr;
+    padding: 20px clamp(16px, 5vw, 70px) clamp(18px, 4vw, 54px);
+}
+.growth-trailer__top { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.growth-trailer__brand { display: flex; align-items: center; gap: 10px; }
+.growth-trailer__brand .growth-commandbar__mark { width: 34px; height: 34px; border-radius: var(--ds-radius-sm, 3px); font-size: .72rem; }
+.growth-trailer__brand span:last-child { display: grid; gap: 1px; }
+.growth-trailer__brand strong { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; }
+.growth-trailer__brand small { color: #9a9188; font-size: .64rem; }
+/* Trailer exit is a 38px icon control; "Exit studio" rides in its VinTip. */
+.growth-trailer__exit {
+    display: inline-grid; place-items: center; width: 38px; height: 38px; padding: 0;
+    color: #b4aca2; text-decoration: none; border: 1px solid rgba(255,255,255,.14); border-radius: var(--ds-radius-sm, 3px);
+}
+.growth-trailer__exit svg { width: 17px; height: 17px; }
+.growth-trailer__exit:hover { color: #fff; border-color: rgba(232,182,76,.4); }
+
+/* The reel becomes the cinematic stage. */
+.growth-trailer .growth-promo {
+    width: 100%; height: 100%; margin-top: 14px;
+    border-radius: 20px; padding: clamp(20px, 3vw, 44px);
+    display: grid; grid-template-rows: auto 1fr auto; gap: clamp(12px, 2vw, 24px);
+}
+.growth-trailer .growth-promo__reel { min-height: 0; overflow: auto; }
+.growth-trailer .promo-scene { gap: 16px; place-content: center; }
+.growth-trailer .promo-scene__eyebrow { font-size: clamp(.7rem, 1vw, .85rem); }
+.growth-trailer .promo-scene__title { font-size: clamp(2rem, 5.2vw, 4.4rem); max-width: 18ch; }
+.growth-trailer .promo-scene__copy { font-size: clamp(.92rem, 1.5vw, 1.3rem); max-width: 54ch; }
+.growth-trailer .promo-vis { margin-top: 12px; }
+.growth-trailer .promo-vis--chart svg { height: clamp(90px, 17vh, 190px); }
+.growth-trailer .promo-vis--bars { height: clamp(90px, 17vh, 190px); }
+.growth-trailer .promo-vis--stats strong { font-size: clamp(1.5rem, 3vw, 2.6rem); }
+.growth-trailer .promo-vis--stats span { font-size: clamp(.62rem, 1vw, .8rem); }
+.growth-trailer .promo-vis--chips span { font-size: clamp(.8rem, 1.3vw, 1.05rem); padding: 9px 18px; }
+.growth-trailer .growth-promo__bars { flex-basis: clamp(160px, 22vw, 340px); max-width: 340px; }
+.growth-trailer .growth-promo__cta { padding-top: clamp(14px, 2vw, 24px); }
+.growth-trailer .promo-price small { font-size: clamp(.66rem, 1vw, .85rem); }
+.growth-trailer .promo-price strong { font-size: clamp(1.9rem, 3.6vw, 3rem); }
+.growth-trailer .promo-buy { padding: clamp(12px, 1.4vw, 17px) clamp(22px, 3vw, 38px) !important; font-size: clamp(.85rem, 1.2vw, 1.05rem) !important; }
+@media (max-width: 760px) {
+    /* Non-premium trailer is a full-screen overlay: keep its chrome out of the
+     * notch and clear of the home indicator. */
+    .growth-trailer {
+        padding-top: calc(20px + env(safe-area-inset-top));
+        padding-bottom: calc(clamp(18px, 4vw, 54px) + env(safe-area-inset-bottom));
+    }
+    .growth-trailer .promo-vis--stats { grid-template-columns: 1fr; }
+    .growth-trailer .growth-promo__cta { flex-direction: column; align-items: stretch; gap: 12px; }
+    .growth-trailer .promo-buy { text-align: center; }
+}
+
+/* ============================================================================
+ * Premium promo reel, a Remotion-style auto-playing "video" that markets
+ * Premium to free users. Scenes are stacked and cross-faded by growth-studio.js.
+ * ========================================================================== */
+.growth-promo {
+    grid-column: 1 / -1;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    gap: 12px;
+    padding: 16px 18px 14px;
+    border-radius: 16px;
+    border: 1px solid rgba(232,182,76,.32);
+    background: linear-gradient(135deg, #1c1408 0%, #0b0908 55%, #0f0c08 100%);
+    box-shadow: 0 18px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.05);
+}
+.growth-promo__bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.promo-orb { position: absolute; border-radius: var(--ds-radius-sm, 3px); filter: blur(34px); opacity: .5; mix-blend-mode: screen; }
+.promo-orb--a { width: 230px; height: 230px; left: -40px; top: -70px; background: radial-gradient(circle, #e8b64c, transparent 70%); animation: promo-float-a 13s ease-in-out infinite; }
+.promo-orb--b { width: 200px; height: 200px; right: -30px; top: 10px; background: radial-gradient(circle, #e3b978, transparent 70%); opacity: .35; animation: promo-float-b 16s ease-in-out infinite; }
+.promo-orb--c { width: 170px; height: 170px; left: 38%; bottom: -70px; background: radial-gradient(circle, #8f7cff, transparent 70%); opacity: .24; animation: promo-float-c 19s ease-in-out infinite; }
+.promo-grid {
+    position: absolute; inset: -50% -10% -30%;
+    background-image: linear-gradient(rgba(232,182,76,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(232,182,76,.08) 1px, transparent 1px);
+    background-size: 34px 34px;
+    transform: perspective(420px) rotateX(62deg);
+    transform-origin: 50% 100%;
+    mask-image: linear-gradient(transparent, #000 40%, transparent);
+    animation: promo-grid-pan 7s linear infinite;
+}
+.promo-scan {
+    position: absolute; inset: 0;
+    background: linear-gradient(105deg, transparent 40%, rgba(232,182,76,.1) 50%, transparent 60%);
+    background-size: 250% 100%;
+    animation: promo-scan 6s ease-in-out infinite;
+}
+@keyframes promo-float-a { 50% { transform: translate(40px, 30px) scale(1.08); }
+}
+@keyframes promo-float-b { 50% { transform: translate(-34px, 36px) scale(1.12); }
+}
+@keyframes promo-float-c { 50% { transform: translate(26px, -30px) scale(1.1); }
+}
+@keyframes promo-grid-pan { to { background-position: 0 34px; }
+}
+@keyframes promo-scan { 0%, 100% { background-position: 130% 0; } 50% { background-position: -30% 0; }
+}
+
+.growth-promo__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.growth-promo__badge { display: inline-flex; align-items: center; gap: 7px; font-size: .62rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #f2e2b8; }
+.growth-promo__badge i { width: 7px; height: 7px; border-radius: var(--ds-radius-sm, 3px); background: #e8b64c; box-shadow: 0 0 0 0 rgba(232,182,76,.6); animation: promo-pulse 1.8s ease-out infinite; }
+@keyframes promo-pulse { 0% { box-shadow: 0 0 0 0 rgba(232,182,76,.5); } 70%, 100% { box-shadow: 0 0 0 8px rgba(232,182,76,0); }
+}
+.growth-promo__bars { display: flex; gap: 5px; flex: 0 0 140px; max-width: 140px; }
+.growth-promo__bars i { flex: 1; height: 3px; border-radius: 4px; background: rgba(255,255,255,.14); overflow: hidden; position: relative; }
+.growth-promo__bars i::after { content: ""; position: absolute; inset: 0; width: 0; background: #e8b64c; }
+.growth-promo__bars i.is-active::after { animation: promo-bar var(--promo-dur, 4s) linear forwards; }
+.growth-promo__bars i.is-done::after { width: 100%; }
+@keyframes promo-bar { to { width: 100%; }
+}
+
+.growth-promo__reel { position: relative; min-height: 158px; }
+.promo-scene {
+    position: absolute; inset: 0;
+    display: grid; align-content: start; gap: 7px;
+    opacity: 0; visibility: hidden;
+    transform: translateY(10px);
+    transition: opacity .5s ease, transform .6s cubic-bezier(.2,.8,.2,1), visibility .5s;
+}
+.promo-scene.is-active { opacity: 1; visibility: visible; transform: none; }
+.promo-scene__eyebrow { color: #e3b978; font-size: .6rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; opacity: 0; transform: translateY(6px); }
+.promo-scene__title {
+    margin: 0; max-width: 22ch; font-size: clamp(1.25rem, 2vw, 1.7rem); line-height: 1.08; letter-spacing: -.03em;
+    background: linear-gradient(92deg, #fff, #f2e2b8 60%, #e8b64c);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    opacity: 0; transform: translateY(10px);
+}
+.promo-scene__copy { margin: 0; max-width: 46ch; color: #b6b0a4; font-size: .76rem; line-height: 1.55; opacity: 0; transform: translateY(8px); }
+.promo-vis { margin-top: 4px; opacity: 0; transform: translateY(10px); }
+.promo-scene.is-active .promo-scene__eyebrow { animation: promo-rise .5s .05s ease forwards; }
+.promo-scene.is-active .promo-scene__title { animation: promo-rise .6s .14s cubic-bezier(.2,.8,.2,1) forwards; }
+.promo-scene.is-active .promo-scene__copy { animation: promo-rise .6s .24s ease forwards; }
+.promo-scene.is-active .promo-vis { animation: promo-rise .6s .34s ease forwards; }
+@keyframes promo-rise { to { opacity: 1; transform: none; }
+}
+
+.promo-vis--chart svg { width: 100%; height: 64px; overflow: visible; }
+.promo-chart__area { fill: url(#promoArea); opacity: 0; transition: opacity .8s 260ms; }
+.promo-chart__line { fill: none; stroke: #e8b64c; stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-dasharray: 600; stroke-dashoffset: 600; }
+.promo-scene.is-active .promo-chart__line { animation: promo-draw 1.4s .3s cubic-bezier(.4,0,.2,1) forwards; }
+.promo-scene.is-active .promo-chart__area { opacity: 1; }
+@keyframes promo-draw { to { stroke-dashoffset: 0; }
+}
+
+.promo-vis--bars { display: flex; align-items: flex-end; gap: 8px; height: 70px; }
+.promo-vis--bars span { flex: 1; height: 0; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, #e8b64c, rgba(232,182,76,.25)); }
+.promo-scene.is-active .promo-vis--bars span { animation: promo-grow .7s cubic-bezier(.2,.9,.2,1) forwards; }
+.promo-vis--bars span:nth-child(2) { animation-delay: .08s; }
+.promo-vis--bars span:nth-child(3) { animation-delay: .16s; }
+.promo-vis--bars span:nth-child(4) { animation-delay: .24s; }
+.promo-vis--bars span:nth-child(5) { animation-delay: .32s; }
+.promo-vis--bars span:nth-child(6) { animation-delay: .4s; }
+@keyframes promo-grow { to { height: var(--h, 60%); }
+}
+
+.promo-vis--stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.promo-vis--stats div { padding: 9px 11px; border-radius: 10px; background: rgba(255,255,255,.04); border: 1px solid rgba(232,182,76,.16); }
+.promo-vis--stats strong { display: block; color: #f2e2b8; font-size: 1.25rem; line-height: 1; letter-spacing: -.02em; }
+.promo-vis--stats span { color: #918b82; font-size: .58rem; }
+
+.promo-vis--chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.promo-vis--chips span {
+    padding: 6px 12px; border-radius: var(--ds-radius-sm, 3px); font-size: .68rem; font-weight: 600; color: #f6e8c6;
+    background: rgba(232,182,76,.1); border: 1px solid rgba(232,182,76,.28);
+    opacity: 0; transform: scale(.85);
+}
+.promo-scene.is-active .promo-vis--chips span { animation: promo-pop .5s cubic-bezier(.2,1.4,.4,1) forwards; }
+.promo-vis--chips span:nth-child(2) { animation-delay: .09s; }
+.promo-vis--chips span:nth-child(3) { animation-delay: .18s; }
+.promo-vis--chips span:nth-child(4) { animation-delay: .27s; }
+.promo-vis--chips span:nth-child(5) { animation-delay: .36s; }
+@keyframes promo-pop { to { opacity: 1; transform: none; }
+}
+
+.growth-promo__cta { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.08); }
+.promo-price { display: grid; gap: 1px; }
+.promo-price small { color: #918b82; font-size: .6rem; letter-spacing: .04em; }
+.promo-price strong { display: inline-flex; align-items: baseline; color: #fff; font-size: 1.7rem; letter-spacing: -.04em; line-height: 1; }
+.promo-price em { color: #e8b64c; font-style: normal; font-size: 1rem; align-self: flex-start; margin-right: 1px; }
+.promo-price i { color: #918b82; font-style: normal; font-size: .72rem; font-weight: 500; margin-left: 3px; }
+.promo-buy { position: relative; overflow: hidden; padding: 11px 22px !important; font-size: .8rem !important; font-weight: 700; border-radius: 10px !important; box-shadow: 0 8px 28px rgba(232,182,76,.32); }
+.promo-buy__sheen { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%); background-size: 220% 100%; animation: promo-sheen 3.4s ease-in-out infinite; }
+@keyframes promo-sheen { 0%, 60% { background-position: 160% 0; } 100% { background-position: -60% 0; }
+}
+
+@media (max-width: 720px) {
+    .growth-promo__bars { flex-basis: 96px; }
+    .promo-vis--stats { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .promo-orb, .promo-grid, .promo-scan, .promo-buy__sheen, .growth-promo__badge i { animation: none !important; }
+    .promo-scene { position: relative; opacity: 1; visibility: visible; transform: none; transition: none; margin-bottom: 14px; }
+    .promo-scene__eyebrow, .promo-scene__title, .promo-scene__copy, .promo-vis, .promo-vis--chips span { opacity: 1; transform: none; animation: none !important; }
+    .promo-chart__line { stroke-dashoffset: 0; }
+    .promo-chart__area { opacity: 1; }
+    .promo-vis--bars span { height: var(--h, 60%); animation: none !important; }
+}

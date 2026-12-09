@@ -1,0 +1,33 @@
+name: Community CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: community-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      VINDB_FORCE_LOCAL_ONLY: "1"
+      VINDB_STORAGE_DIR: /tmp/vindevs-ci-vindb
+      WEB_SESSION_SECRET: ci-synthetic-session-secret-not-for-production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - run: bun install --frozen-lockfile
+      - run: bunx prisma generate
+      - run: bun run typecheck
+      - run: bun run lint:ci
+      - run: bun test
+      - run: cd apps/web && bun install --frozen-lockfile && bun run build
+      - name: Reject private implementation paths
+        run: |
+          if git ls-files | grep -E '(^certs/|^secret/|^data/|^\.claude/|^\.agents/|^src/services/(SecurityService|SecurityControlPlane|VinSecService|EhsavinProtocolService|VinGrowthService|PaywallService|PremiumGrowthStudioService)/|^\.env$|privatekeyssh)'; then
+            exit 1
+          fi

@@ -1,0 +1,516 @@
+/* ============================================================================
+   Case-room rich message blocks + composer insert menu + modals.
+   Loaded only on the deal-room page (linked from src/routes/cases/[caseId].ts).
+   The 3D viewer (case-3d.js) and the conceptualizer (concept-pad.js) inject their
+   own scoped styles; this file owns the chat-side framing, the "+" insert menu,
+   and the modal shell those flows open into.
+   Accent: --ds-accent / --accent-primary, whatever the shell currently sets
+   (blue since the Developer OS pivot; this file must never hardcode it).
+   Reds/greens are semantic and stay semantic.
+   ========================================================================== */
+
+:root {
+    --cb-surface: rgba(255, 255, 255, 0.03);
+    --cb-surface-2: rgba(255, 255, 255, 0.05);
+    --cb-border: rgba(255, 255, 255, 0.1);
+    --cb-border-strong: rgba(255, 255, 255, 0.16);
+    --cb-text: #e7ecf3;
+    --cb-muted: rgba(231, 236, 243, 0.62);
+    --cb-accent: var(--ds-accent, var(--accent-primary, #5fe3c5));
+    /* Two radii only, both on the shell's 8/12/16 scale: controls and compact
+       rows take -control, block frames and modals take -radius. Anything that
+       reached for a bespoke 9/10/11px belongs in one of these two. */
+    --cb-radius: 12px;
+    --cb-radius-control: 8px;
+}
+
+/* ---------- shared block frame ---------- */
+.case-doc-embed,
+.case-model-review,
+.case-concept {
+    margin-top: 8px;
+    border: 1px solid var(--cb-border);
+    border-radius: var(--cb-radius);
+    background: var(--cb-surface);
+    overflow: hidden;
+    max-width: 640px;
+}
+.case-doc-embed-head,
+.case-model-review-head,
+.case-concept-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--cb-border);
+    background: var(--cb-surface-2);
+}
+/* Holds either a line icon from the shared family or, for documents, the
+   author's own emoji, so it is sized as a 20px box rather than by font-size. */
+.case-doc-embed-icon,
+.case-model-review-icon,
+.case-concept-icon,
+.case-doc-pick-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    font-size: 16px;
+    line-height: 1;
+    color: var(--accent-primary);
+}
+.case-doc-embed-icon svg,
+.case-model-review-icon svg,
+.case-concept-icon svg,
+.case-doc-pick-icon svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+}
+.case-doc-embed-titles,
+.case-model-review-titles,
+.case-concept-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+.case-doc-embed-titles strong,
+.case-model-review-titles strong,
+.case-concept-titles strong {
+    font-size: 0.875rem;
+    color: var(--cb-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.case-doc-embed-sub,
+.case-model-review-sub,
+.case-concept-sub {
+    font-size: 0.75rem;
+    color: var(--cb-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- doc embed ---------- */
+.case-doc-embed-open,
+.case-concept-edit {
+    flex: 0 0 auto;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--cb-accent);
+    text-decoration: none;
+    border: 1px solid var(--cb-border-strong);
+    border-radius: var(--ds-radius-sm, 3px);
+    padding: 4px 10px;
+    background: transparent;
+    cursor: pointer;
+    white-space: nowrap;
+}
+/* Tinted from the live accent token. These were frozen mint literals left over
+   from the pre-blue palette, so message blocks kept painting the old brand
+   colour while the rest of the product had moved on. */
+.case-doc-embed-open:hover,
+.case-concept-edit:hover {
+    background: color-mix(in oklab, var(--cb-accent) 14%, transparent);
+}
+.case-doc-embed-body {
+    padding: 12px 14px;
+    max-height: 340px;
+    overflow: auto;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--cb-text);
+}
+/* Rendered doc block HTML (already sanitized server-side). Keep it readable and contained. */
+.case-doc-embed-body > :first-child {
+    margin-top: 0;
+}
+.case-doc-embed-body > :last-child {
+    margin-bottom: 0;
+}
+.case-doc-embed-body h1,
+.case-doc-embed-body h2,
+.case-doc-embed-body h3 {
+    font-size: 1rem;
+    margin: 0.6em 0 0.3em;
+    line-height: 1.3;
+}
+.case-doc-embed-body p,
+.case-doc-embed-body ul,
+.case-doc-embed-body ol {
+    margin: 0.4em 0;
+}
+.case-doc-embed-body ul,
+.case-doc-embed-body ol {
+    padding-left: 1.3em;
+}
+.case-doc-embed-body pre {
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--cb-border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    overflow: auto;
+    font-size: 0.75rem;
+}
+.case-doc-embed-body blockquote {
+    margin: 0.4em 0;
+    padding-left: 0.8em;
+    border-left: 3px solid var(--cb-border-strong);
+    color: var(--cb-muted);
+}
+.case-doc-embed-body .doc-callout {
+    background: var(--cb-surface-2);
+    border: 1px solid var(--cb-border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin: 0.4em 0;
+}
+.case-doc-embed-body img {
+    max-width: 100%;
+    border-radius: 8px;
+}
+.case-doc-embed-body a {
+    color: var(--cb-accent);
+}
+
+/* ---------- concept ---------- */
+.case-concept-media {
+    display: block;
+}
+.case-concept-media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 460px;
+    object-fit: contain;
+    background: #0c0f14;
+}
+
+/* ---------- model attachment fallback (un-promoted model file) ---------- */
+.case-message-asset-model .case-message-asset-icon {
+    background: color-mix(in oklab, var(--cb-accent) 18%, transparent);
+    color: var(--cb-accent);
+}
+
+/* ---------- composer "+" insert menu ---------- */
+.deal-insert {
+    position: relative;
+    display: inline-flex;
+}
+.deal-insert-pop {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    z-index: 40;
+    min-width: 190px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px;
+    border: 1px solid var(--cb-border-strong);
+    border-radius: var(--cb-radius);
+    /* Level 2 (popover) surface from the shell, not a frozen hex. Must stay
+       opaque: this floats over the thread. */
+    background: var(--ds-surface, #0d1117);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+}
+.deal-insert-pop[hidden] {
+    display: none;
+}
+.deal-insert-pop button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--cb-text);
+    font-size: 0.8125rem;
+    text-align: left;
+    cursor: pointer;
+}
+.deal-insert-pop button:hover {
+    background: var(--cb-surface-2);
+}
+/* Inset rather than the global +2px offset: the menu clips at its padding box,
+   so an outset ring would be cut off by the popover edge. */
+.deal-insert-pop button:focus-visible {
+    outline-offset: -2px;
+}
+.deal-insert-icon {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    color: var(--cb-muted);
+}
+.deal-insert-icon svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+}
+.deal-insert-pop button:hover .deal-insert-icon {
+    color: var(--cb-accent);
+}
+.deal-tool-btn[data-insert-toggle][aria-expanded="true"] {
+    color: var(--cb-accent);
+    border-color: var(--cb-accent);
+}
+
+/* The attach control is a <label> wrapping a file input. The input used to carry
+   `hidden`, which made it unfocusable, and since a <label> is not focusable
+   either, the paperclip was unreachable by keyboard entirely. It is now visually
+   hidden but still in the tab order, so Tab lands on it and Enter/Space opens the
+   picker natively; the label shows the standard ring via :focus-within. */
+.deal-file-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+.deal-tool-btn:focus-within {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+/* composer drop target */
+.deal-panel[data-tab-panel="chat"].is-drop-active {
+    outline: 2px dashed var(--cb-accent);
+    outline-offset: -6px;
+    border-radius: 12px;
+}
+
+/* ---------- generic case modal ---------- */
+.case-modal-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(3, 5, 8, 0.66);
+    backdrop-filter: blur(3px);
+}
+.case-modal {
+    display: flex;
+    flex-direction: column;
+    width: min(560px, 100%);
+    max-height: min(88vh, 720px);
+    border: 1px solid var(--cb-border-strong);
+    border-radius: 16px;
+    background: #0c1016;
+    color: var(--cb-text);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+}
+.case-modal.is-wide {
+    width: min(960px, 100%);
+    max-height: min(92vh, 900px);
+}
+/* The conceptualizer is a full editor app, give it a large, tall canvas
+   and let its body flex so the 3-column layout fills the height. The extra
+   .case-modal qualifier keeps it ahead of .case-modal.is-wide in specificity. */
+.case-modal.case-modal--concept {
+    width: min(1280px, 97vw);
+    height: min(880px, 94vh);
+    max-height: 94vh;
+}
+.case-modal--concept .case-modal-body {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 14px;
+    overflow: hidden;
+}
+.case-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--cb-border);
+}
+.case-modal-head strong {
+    font-size: 1rem;
+}
+.case-modal-close {
+    border: 0;
+    background: var(--cb-surface-2);
+    color: var(--cb-text);
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+}
+.case-modal-close:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+.case-modal-body {
+    padding: 14px 16px;
+    overflow: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+.case-modal-foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--cb-border);
+}
+.case-modal-foot .case-modal-note {
+    margin-right: auto;
+    font-size: 0.75rem;
+    color: var(--cb-muted);
+}
+
+/* doc picker list */
+.case-doc-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.case-doc-pick {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--cb-border);
+    border-radius: var(--cb-radius-control);
+    background: var(--cb-surface);
+    color: var(--cb-text);
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+}
+.case-doc-pick:hover {
+    border-color: var(--cb-accent);
+    background: var(--cb-surface-2);
+}
+.case-doc-pick .case-doc-pick-icon {
+    font-size: 18px;
+    flex: 0 0 auto;
+}
+.case-doc-pick .case-doc-pick-titles {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.case-doc-pick .case-doc-pick-titles strong {
+    font-size: 0.875rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.case-doc-pick .case-doc-pick-titles span {
+    font-size: 0.75rem;
+    color: var(--cb-muted);
+}
+
+/* block-range picker */
+.case-block-pick {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 10px;
+    border: 1px solid var(--cb-border);
+    border-radius: var(--cb-radius-control);
+    background: var(--cb-surface);
+    margin-bottom: 6px;
+    cursor: pointer;
+}
+.case-block-pick input {
+    margin-top: 3px;
+    accent-color: var(--cb-accent);
+}
+.case-block-pick .case-block-pick-copy {
+    min-width: 0;
+}
+.case-block-pick .case-block-pick-type {
+    display: inline-block;
+    font-size: 0.75rem;
+    letter-spacing: 0.01em;
+    color: var(--cb-accent);
+    margin-bottom: 2px;
+}
+.case-block-pick .case-block-pick-preview {
+    font-size: 0.8125rem;
+    color: var(--cb-text);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.case-pick-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.case-pick-link {
+    background: none;
+    border: 0;
+    color: var(--cb-accent);
+    cursor: pointer;
+    font-size: 0.75rem;
+    padding: 2px 4px;
+}
+.case-modal-btn {
+    border: 1px solid var(--cb-border-strong);
+    background: var(--cb-surface-2);
+    color: var(--cb-text);
+    border-radius: var(--cb-radius-control);
+    padding: 8px 14px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.case-modal-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+.case-modal-btn.is-primary {
+    background: var(--cb-accent);
+    border-color: var(--cb-accent);
+    color: #05221c;
+}
+.case-modal-btn.is-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.case-modal-empty {
+    text-align: center;
+    padding: 26px 12px;
+    color: var(--cb-muted);
+    font-size: 0.875rem;
+}
+.case-concept-pad-host {
+    flex: 1 1 auto;
+    min-height: 440px;
+    display: flex;
+}
+.case-modal--concept .case-concept-pad-host {
+    min-height: 0;
+}
+
+@media (max-width: 560px) {
+    .case-doc-embed,
+    .case-model-review,
+    .case-concept {
+        max-width: 100%;
+    }
+    .case-modal.is-wide {
+        max-height: 94vh;
+    }
+}

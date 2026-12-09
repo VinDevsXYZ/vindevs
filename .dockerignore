@@ -1,0 +1,55 @@
+# Build-context hygiene. Keep secrets, VCS, local state and large root-level
+# media OUT of the image. The previous version had stray "-" prefixes
+# (e.g. "-.git") that silently disabled those rules, so .git/.vscode were
+# copied in, and .env / secret/ were never excluded at all.
+#
+# NOTE: .dockerignore globs do NOT cross "/", so "*.gif" matches only
+# root-level gifs and leaves public/dreamers/*.gif (served at runtime) intact.
+# Do NOT exclude: scamlogs.json (loaded by the scamlog service), prisma/ (needs schema),
+# public/ and assets/ (served at runtime).
+
+# Dependencies & generated output (reinstalled/regenerated in-image)
+node_modules
+dist
+generated
+prisma/generated
+
+# Version control & editor/CI metadata
+.git
+.gitignore
+.gitattributes
+.github
+.vscode
+.editorconfig
+
+# Secrets & credentials, never bake these into an image.
+# Provide them at runtime via env vars / mounted secrets / volumes.
+.env
+.env.*
+secret
+certs
+*.pem
+*.key
+privatekeyssh
+vin.pub
+
+# Local runtime state, backups, agent/memory dirs
+data
+memory
+.claude
+.agents
+
+# Docs & tests (not needed at runtime)
+docs
+tests
+
+# Large root-level committed media that bloats the image (root-level only)
+*.gif
+Logo-1.svg
+*.fbx
+
+# Logs & misc
+*.log
+npm-debug.log*
+yarn-error.log*
+.DS_Store

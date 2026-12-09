@@ -1,0 +1,9 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Synthetic local-test and parser fixture identities"
+condition = "AND"
+paths = ['''(^|/)(tests/scraperParsers\.test\.ts|src/services/AuthService/localTestProfiles\.ts|scripts/seed-localtest\.ts)$''']
+regexTarget = "secret"
+regexes = ['''^990000000000000[0-9]{3}$''']

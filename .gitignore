@@ -1,0 +1,105 @@
+.env
+.env.localtest
+node_modules
+.cache
+.apollo
+.filemin
+.ssh
+.npm
+.pm2
+.tmp
+*.tar.gz
+*.tcshrc
+.npmrc
+*.bash*
+.cshrc
+*virtualmin*
+target
+AstralBot SaaS.code-workspace
+Cargo.toml
+Cargo.lock
+client
+*.log
+*.ps1
+*.sh
+!docker-entrypoint.sh
+*.yml
+*.yaml
+*.cmd
+*.zip
+esbuild
+*data
+prisma/generated
+generated
+*.pub
+*.pem
+*.key
+.DS_Store
+**/.DS_Store
+.vscode
+*privatekeyssh
+dist
+apps/web/dist/
+apps/web/.next/
+apps/**/node_modules/
+/apps/web/next-env.d.ts
+SKILLS.md
+.claude
+.agents
+skills-lock.json
+example.ts
+
+# --- secrets / sensitive runtime state (untracked 2026-06-23) ---
+# NOTE: these were previously committed. Untracking only prevents *future*
+# commits — the history still contains them, so rotate any leaked credential
+# (Cloudflare client key, OAuth/Stripe secrets) and purge history separately.
+certs/
+secret/
+data/
+*.pem
+*.key
+*privatekeyssh
+
+# Allow CI workflow files even though *.yml/*.yaml are ignored above
+!.github/
+!.github/workflows/
+!.github/workflows/*.yml
+
+# Precompressed static asset siblings generated at boot (src/index.ts).
+public/**/*.gz
+
+# Generated binaries and duplicate root-level media should not be committed.
+/go/vindb-accelerator/vindb-accelerator
+/Logo-1.svg
+/asztaaal.fbx
+/beach-aesthetic.gif
+/dreamcore-stalcraftx.gif
+/space-star.gif
+
+# --- Internal working artifacts, dumps, logs, and non-public audits ---
+scratchpad/
+baseline/
+output/
+scamlogs.json
+vindevs.Guild.json
+*-logs-*.txt
+leaflet-2.0.0-alpha.1/
+CONTENT-AUDIT.md
+DEAL-WORKSPACE-AUDIT-FINDINGS.md
+DEAL-WORKSPACE-MERGE-PLAN.md
+HANDOFF.md
+docs/codebase-evaluation-*.md
+docs/performance-runbook-*.md
+docs/ui-ux-audit-*.md
+docs/vindevs-astra-architecture.md
+
+# Private modules, agent state and publication audit artifacts
+**/.claude/
+**/.agents/
+**/.codex/
+**/.idea/
+**/.vscode/
+**/.ssh/
+/privatekeyssh
+/ssh-ceemixhost
+/posts_backup.json

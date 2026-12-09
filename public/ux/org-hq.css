@@ -1,0 +1,1663 @@
+/* ==========================================================================
+   Organization HQ, the living headquarters surface.
+   Loaded AFTER workspaces.css (which owns the shared .hq rail primitives).
+   One accent for the whole surface, inherited from the shell.
+   Theme-aware via design-system tokens; no hard-coded light/dark.
+   ========================================================================== */
+
+.org-hq {
+    /* --org-gold pointed at --accent-secondary, which dev-os.css pins to a
+       near-neutral slate at three selectors that all outrank this file. The
+       #e8b64c fallback could therefore never fire and every "gold" site
+       rendered cold blue-grey. Gold is reserved for premium surfaces, so the
+       org surface takes the shell's own accent instead of inventing a second
+       one: one accent, and it follows whatever theme the visitor picked. */
+    --org-accent: var(--accent-primary, oklch(63% 0.19 260));
+    --org-accent-solid: var(--button-primary-start, var(--org-accent));
+    --org-accent-ink: var(--button-primary-ink, oklch(98% 0.005 260));
+    /* Deprecated alias. The portfolio section still reads --org-gold from an
+       inline color-mix(); an undefined custom property there is invalid at
+       computed-value time and would blank that banner's fill entirely. */
+    --org-gold: var(--org-accent);
+
+    /* Section vs card separation. dev-os sets --bg-surface at 19% lightness
+       and --bg-panel at 18%, so a card inside a section was told apart only
+       by its hairline. Sections lift, cards recess, mixed off the same tokens
+       so premium themes keep their own canvas. */
+    --org-section-bg: color-mix(in oklab, var(--bg-surface, #14161c) 93%, white);
+    --org-section-raised: color-mix(in oklab, var(--bg-surface, #14161c) 88%, white);
+    --org-card-bg: color-mix(in oklab, var(--bg-panel, #0f1116) 88%, black);
+
+    --org-gap: clamp(16px, 2vw, 24px);
+}
+
+.org-hq .hq-main {
+    padding: clamp(16px, 2.4vw, 32px);
+    display: flex;
+    flex-direction: column;
+    gap: var(--org-gap);
+    min-width: 0;
+}
+
+.org-rail-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+@media (min-width: 901px) {
+    .org-rail-identity {
+        justify-content: center;
+    }
+}
+
+.org-switcher__mark {
+    background: var(--org-accent-solid) !important;
+    color: var(--org-accent-ink) !important;
+}
+
+/* ------------------------------------------------------------------ hero */
+.org-hero {
+    position: relative;
+    border-radius: var(--radius-lg, 16px);
+    overflow: hidden;
+    border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.08));
+    background: var(--org-section-bg);
+    box-shadow: var(--shadow-soft, 0 8px 30px rgba(0, 0, 0, 0.25));
+}
+
+/* Placeholder for orgs with no banner upload; a real banner image replaces it
+   through the inline background on the same element. A neutral vertical tone
+   shift, not an accent wash: a coloured radial bloom off the top-left corner
+   read as a graphic the org had chosen, and it was the only pool of saturated
+   colour on the surface. */
+.org-hero__banner {
+    height: clamp(112px, 16vw, 168px);
+    background: linear-gradient(180deg, var(--org-section-raised), var(--bg-panel, #0f1116));
+    background-size: cover;
+    background-position: center;
+}
+
+.org-hero__body {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    padding: 0 clamp(16px, 2.4vw, 24px) clamp(16px, 2.4vw, 24px);
+    margin-top: -48px;
+    flex-wrap: wrap;
+}
+
+.org-hero__avatar {
+    width: 88px;
+    height: 88px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    font: 600 32px/1 var(--font-display, inherit);
+    color: var(--org-accent-ink);
+    background: var(--org-accent-solid);
+    border: 3px solid var(--org-section-bg);
+    box-shadow: var(--shadow-strong, 0 10px 34px rgba(0, 0, 0, 0.4));
+    object-fit: cover;
+    flex: none;
+}
+
+.org-hero__identity {
+    flex: 1 1 260px;
+    min-width: 0;
+    padding-bottom: 4px;
+}
+
+.org-hero__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+    font-size: 13px;
+    letter-spacing: 0;
+    color: var(--text-subtle, #8a93a6);
+}
+
+.org-hero__name {
+    margin: 0;
+    font: 600 48px/1.05 var(--font-display, inherit);
+    color: var(--text-strong, #f4f6fb);
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+}
+
+.org-hero__tagline {
+    margin: 8px 0 0;
+    color: var(--text-muted, #aab2c2);
+    font-size: 17px;
+    line-height: 1.5;
+    max-width: 62ch;
+}
+
+.org-hero__actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    padding-bottom: 4px;
+}
+
+/* ------------------------------------------------------- trust / stats */
+.org-trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 48px;
+    padding: 16px clamp(16px, 2.4vw, 24px);
+    border-top: 1px solid var(--border-soft, rgba(255, 255, 255, 0.07));
+    background: color-mix(in srgb, var(--bg-panel, #0f1116) 60%, transparent);
+}
+
+.org-trust__item {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+
+.org-trust__value {
+    font: 600 24px/1 var(--font-display, inherit);
+    color: var(--text-strong, #f4f6fb);
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.org-trust__label {
+    font-size: 13px;
+    letter-spacing: 0;
+    color: var(--text-subtle, #8a93a6);
+    margin-top: 4px;
+}
+
+/* --------------------------------------------------------- section card */
+.org-section {
+    border-radius: var(--radius-lg, 16px);
+    border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.08));
+    background: var(--org-section-bg);
+    box-shadow: var(--shadow-soft, 0 8px 30px rgba(0, 0, 0, 0.25));
+    overflow: hidden;
+}
+
+.org-section__head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px clamp(16px, 2vw, 24px);
+    border-bottom: 1px solid var(--border-soft, rgba(255, 255, 255, 0.06));
+}
+
+.org-section__title {
+    margin: 0;
+    font: 600 24px/1.2 var(--font-display, inherit);
+    letter-spacing: -0.01em;
+    color: var(--text-strong, #f4f6fb);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.org-section__title svg {
+    width: 20px;
+    height: 20px;
+    color: var(--org-accent);
+}
+
+/* Radius comes off the same 6/8/10/12/16 scale as every other box here. A
+   stadium badge was the only 999px left on the surface and it bought nothing
+   a rounded rectangle does not already say. */
+.org-section__count {
+    font-size: 13px;
+    color: var(--text-subtle, #8a93a6);
+    background: color-mix(in srgb, var(--text-subtle, #8a93a6) 16%, transparent);
+    border-radius: 8px;
+    padding: 2px 8px;
+    font-weight: 600;
+}
+
+.org-section__actions {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.org-section__link {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--org-accent);
+    text-decoration: none;
+}
+
+.org-section__link:hover { text-decoration: underline; }
+
+.org-section__body {
+    padding: clamp(16px, 2vw, 24px);
+}
+
+/* Grid used by home to lay out section blocks two-up. */
+.org-home-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: var(--org-gap);
+    align-items: start;
+}
+
+@media (max-width: 1080px) {
+    .org-home-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* -------------------------------------------------------------- cards */
+.org-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+}
+
+/* Flat, recessed. No shadow: these sit many-to-a-section and a shadow on
+   each one turns the section into gravel. */
+.org-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border-radius: var(--radius-md, 12px);
+    border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.08));
+    background: var(--org-card-bg);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 180ms ease, transform 180ms ease;
+    min-width: 0;
+}
+
+a.org-card:hover {
+    border-color: color-mix(in srgb, var(--org-accent) 55%, transparent);
+    transform: translateY(-2px);
+}
+
+.org-card__title {
+    font-weight: 600;
+    color: var(--text-strong, #f4f6fb);
+    font-size: 16px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.org-card__meta {
+    font-size: 13px;
+    color: var(--text-subtle, #8a93a6);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.org-card__foot {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-subtle, #8a93a6);
+}
+
+/* --------------------------------------------------------- member card */
+/* Outlined, not filled: a member list is a roster, not a stack of tiles. */
+.org-member {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: var(--radius-md, 12px);
+    border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.07));
+    background: transparent;
+}
+
+.org-member__avatar {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--text-strong, #f4f6fb);
+    background: color-mix(in srgb, var(--org-accent) 24%, var(--org-card-bg));
+    flex: none;
+}
+
+.org-member__presence {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 12px;
+    height: 12px;
+    border-radius: var(--ds-radius-sm, 3px);
+    border: 2px solid var(--org-section-bg);
+    background: var(--text-subtle, #8a93a6);
+}
+
+.org-member__presence.is-online { background: var(--ds-success, #4ade9d); }
+
+.org-member__main { min-width: 0; flex: 1; }
+
+.org-member__name {
+    font-weight: 600;
+    color: var(--text-strong, #f4f6fb);
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* --------------------------------------------------------------- chips */
+/* Same 8px as .org-chip and .org-section__count: tags, chips and badges are
+   one family and were reading as two because half of them were stadiums. */
+.org-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--text-subtle, #8a93a6) 18%, transparent);
+    color: var(--text-muted, #aab2c2);
+    white-space: nowrap;
+}
+
+.org-pill--gold {
+    background: color-mix(in srgb, var(--org-accent) 20%, transparent);
+    color: var(--org-accent);
+}
+
+.org-pill--role {
+    background: color-mix(in srgb, var(--org-accent) 20%, transparent);
+    color: var(--org-accent);
+    text-transform: capitalize;
+}
+
+.org-pill--ok { background: color-mix(in srgb, var(--ds-success, #4ade9d) 18%, transparent); color: var(--ds-success, #4ade9d); }
+.org-pill--warn { background: color-mix(in srgb, var(--ds-warning, #f5a524) 18%, transparent); color: var(--ds-warning, #f5a524); }
+.org-pill--danger { background: color-mix(in srgb, var(--ds-danger, #ff6b6b) 18%, transparent); color: var(--ds-danger, #ff6b6b); }
+
+.org-chip {
+    display: inline-flex;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--org-accent) 12%, transparent);
+    color: color-mix(in srgb, var(--org-accent) 92%, var(--text-strong));
+    border: 1px solid color-mix(in srgb, var(--org-accent) 24%, transparent);
+}
+
+/* ----------------------------------------------------- capability cards */
+.cap-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 12px;
+}
+
+/* Outlined: capability cards answer yes/no, and the border carries that
+   answer, so a fill would only compete with it. */
+.cap-card {
+    display: flex;
+    gap: 12px;
+    padding: 16px;
+    border-radius: var(--radius-md, 12px);
+    border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.14));
+    background: transparent;
+}
+
+.cap-card__icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    flex: none;
+}
+
+.cap-card__icon svg { width: 20px; height: 20px; }
+
+.cap-card--can { border-color: color-mix(in srgb, var(--ds-success, #4ade9d) 30%, transparent); }
+.cap-card--can .cap-card__icon {
+    background: color-mix(in srgb, var(--ds-success, #4ade9d) 16%, transparent);
+    color: var(--ds-success, #4ade9d);
+}
+
+.cap-card--cannot { opacity: 0.72; }
+.cap-card--cannot .cap-card__icon {
+    background: color-mix(in srgb, var(--text-subtle, #8a93a6) 14%, transparent);
+    color: var(--text-subtle, #8a93a6);
+}
+
+.cap-card__title {
+    font-weight: 600;
+    color: var(--text-strong, #f4f6fb);
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cap-card__title::before {
+    content: "✓";
+    font-weight: 600;
+    color: var(--ds-success, #4ade9d);
+}
+
+.cap-card--cannot .cap-card__title::before {
+    content: "✕";
+    color: var(--text-subtle, #8a93a6);
+}
+
+.cap-card__desc {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--text-muted, #aab2c2);
+    line-height: 1.45;
+}
+
+.cap-card__ask {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--org-accent);
+}
+
+.cap-owner-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    border-radius: var(--radius-md, 12px);
+    background: color-mix(in srgb, var(--org-accent) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--org-accent) 40%, transparent);
+    color: var(--text-strong, #f4f6fb);
+    font-weight: 600;
+    font-size: 16px;
+}
+
+/* The banner is a flex row and its icon is a bare viewBox-only <svg>, so with
+   no size of its own it stretched to the row's full width and rendered the
+   house glyph ~600px tall. 20px matches the sibling .cap-card__icon svg, and
+   flex: none stops it competing with the label for the remaining space. */
+.cap-owner-banner svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+    flex: none;
+    color: var(--org-accent);
+}
+
+/* The matrix is rendered as a bare <table> with no wrapper, so the <details>
+   that contains it is the scroll container: on a narrow viewport the columns
+   scroll instead of pushing the whole page sideways. */
+.cap-advanced {
+    margin-top: 16px;
+    border-top: 1px solid var(--border-soft, rgba(255, 255, 255, 0.07));
+    padding-top: 12px;
+    overflow-x: auto;
+}
+
+.cap-advanced > summary {
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-subtle, #8a93a6);
+    list-style: none;
+}
+
+.cap-advanced > summary::-webkit-details-marker { display: none; }
+.cap-advanced[open] > summary { color: var(--text-muted, #aab2c2); margin-bottom: 12px; }
+
+.cap-matrix {
+    width: 100%;
+    min-width: 420px;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.cap-matrix th, .cap-matrix td {
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-soft, rgba(255, 255, 255, 0.06));
+}
+
+.cap-matrix th { color: var(--text-subtle, #8a93a6); font-weight: 600; text-transform: capitalize; }
+.cap-matrix code { font-family: var(--font-mono, monospace); font-size: 13px; color: var(--text-muted, #aab2c2); }
+.cap-matrix .yes { color: var(--ds-success, #4ade9d); }
+.cap-matrix .no { color: var(--text-subtle, #8a93a6); opacity: 0.5; }
+
+/* ------------------------------------------------------- activity feed */
+.org-activity { display: flex; flex-direction: column; }
+
+.org-activity__item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    position: relative;
+}
+
+.org-activity__item:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 28px;
+    bottom: -12px;
+    width: 2px;
+    background: var(--border-soft, rgba(255, 255, 255, 0.08));
+}
+
+.org-activity__dot {
+    width: 18px;
+    height: 18px;
+    border-radius: var(--ds-radius-sm, 3px);
+    flex: none;
+    display: grid;
+    place-items: center;
+    background: color-mix(in srgb, var(--org-accent) 22%, transparent);
+    margin-top: 4px;
+    z-index: 1;
+}
+
+.org-activity__dot span {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--ds-radius-sm, 3px);
+    background: var(--org-accent);
+}
+
+.org-activity__body { min-width: 0; flex: 1; }
+
+.org-activity__text {
+    font-size: 14px;
+    color: var(--text-muted, #aab2c2);
+    line-height: 1.45;
+}
+
+.org-activity__text b { color: var(--text-strong, #f4f6fb); font-weight: 600; }
+
+.org-activity__time {
+    font-size: 13px;
+    color: var(--text-subtle, #8a93a6);
+    margin-top: 4px;
+}
+
+/* Was an infinitely pulsing ring. A live indicator that never stops moving
+   is a permanent distraction on a page people keep open all day. */
+.org-activity__live {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ds-success, #4ade9d);
+}
+
+.org-activity__live::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: var(--ds-radius-sm, 3px);
+    background: var(--ds-success, #4ade9d);
+}
+
+/* --------------------------------------------------------- quick actions */
+.org-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+}
+
+.org-action {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: var(--radius-md, 12px);
+    border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.08));
+    background: var(--org-card-bg);
+    color: var(--text-strong, #f4f6fb);
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.org-action:hover {
+    border-color: color-mix(in srgb, var(--org-accent) 55%, transparent);
+    background: color-mix(in srgb, var(--org-accent) 8%, var(--org-card-bg));
+}
+
+.org-action svg { width: 18px; height: 18px; color: var(--org-accent); flex: none; }
+
+/* -------------------------------------------------------- buttons/util */
+.org-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.14));
+    background: var(--bg-panel, #0f1116);
+    color: var(--text-strong, #f4f6fb);
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 180ms ease, transform 180ms ease;
+}
+
+.org-btn:hover { border-color: color-mix(in srgb, var(--org-accent) 60%, transparent); }
+.org-btn svg { width: 16px; height: 16px; }
+.org-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.org-btn:disabled:hover { border-color: var(--border-strong, rgba(255, 255, 255, 0.14)); }
+
+/* The filled action. Named --gold from when this surface had a gold accent;
+   the class is on ten call sites across the section pages, so the name stays
+   and only the paint changes. Flat fill, no gradient. */
+.org-btn--gold,
+.org-btn--primary {
+    background: var(--org-accent-solid);
+    color: var(--org-accent-ink);
+    border-color: transparent;
+}
+
+.org-btn--gold:hover:not(:disabled),
+.org-btn--primary:hover:not(:disabled) {
+    background: var(--button-primary-hover, var(--org-accent-solid));
+    transform: translateY(-1px);
+}
+
+/* The secondary of a pair. It sits beside a filled primary, so it drops the
+   panel fill entirely: two buttons that both carry a surface read as two equal
+   offers, which is exactly the choice this page is trying not to imply. */
+.org-btn--quiet {
+    background: transparent;
+    border-color: var(--border-strong, rgba(255, 255, 255, 0.14));
+    color: var(--text-muted, #aab2c2);
+    /* The base only transitions border and transform, so the label would snap
+       while the border eased. */
+    transition: border-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.org-btn--quiet:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--org-accent) 60%, transparent);
+    color: var(--text-strong, #f4f6fb);
+}
+
+/* ---------------------------------------------------------- empty state */
+.org-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    padding: 32px 16px;
+    color: var(--text-subtle, #8a93a6);
+}
+
+.org-empty__icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: color-mix(in srgb, var(--text-subtle, #8a93a6) 12%, transparent);
+}
+
+.org-empty__icon svg { width: 24px; height: 24px; opacity: 0.7; }
+.org-empty__title { font-weight: 600; color: var(--text-muted, #aab2c2); font-size: 16px; }
+.org-empty__hint { font-size: 14px; max-width: 40ch; line-height: 1.45; }
+
+/* --------------------------------------------------------- sub sections */
+.org-page-head {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+}
+
+.org-page-head__titles { flex: 1 1 260px; min-width: 0; }
+.org-page-head__eyebrow {
+    margin: 0 0 8px;
+    font-size: 13px;
+    letter-spacing: 0;
+    color: var(--text-subtle, #8a93a6);
+}
+.org-page-head h1 {
+    margin: 0;
+    font: 600 36px/1.1 var(--font-display, inherit);
+    color: var(--text-strong, #f4f6fb);
+    letter-spacing: -0.01em;
+}
+.org-page-head__actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* -------------------------------------------------- billing purchase panel */
+/* One product at one rate, so this is a single full-width panel rather than a
+   grid of SKUs. The .org-plans grid, .org-plan__head/__name/__desc and the
+   struck-through .org-plan__was went with the two-card picker they existed to
+   lay out, a reference price nobody can buy is a deceptive pricing claim.
+   This is the one genuinely elevated surface on the billing page. */
+.org-plan {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px 48px;
+    align-items: start;
+    padding: 32px;
+    border-radius: 16px;
+    border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.14));
+    background: var(--org-section-raised);
+    box-shadow: var(--shadow-soft, 0 8px 30px rgba(0, 0, 0, 0.25));
+    min-width: 0;
+    /* Same raised surface as .org-price, same problem: --text-subtle is mixed
+       against the page canvas and only reaches 4.43:1 here. Declared with the
+       background it has to clear. */
+    --org-quiet: color-mix(in oklab, var(--text-muted, #aab2c2) 55%, var(--text-subtle, #8a93a6));
+}
+
+.org-plan__pricing { min-width: 0; }
+
+/* Capped measure. The panel went full-width when it stopped being a grid item,
+   which stretched the button to ~800px and ran the small print to a line length
+   nobody reads, a submit control that wide reads as a banner, not a button. */
+.org-plan__detail {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    max-width: 46ch;
+}
+
+.org-plan__price {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* The figure is the largest thing in the panel; nothing beside it competes. */
+.org-plan__price strong {
+    font: 600 48px/1 var(--font-display, inherit);
+    letter-spacing: -0.02em;
+    color: var(--text-strong, #f4f6fb);
+    font-variant-numeric: tabular-nums;
+}
+
+.org-plan__term {
+    font-size: 16px;
+    color: var(--org-quiet);
+}
+
+/* Which rate applies and why, the sentence that makes the figure make sense. */
+.org-plan__rate {
+    margin: 16px 0 0;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--text-muted, #aab2c2);
+    max-width: 40ch;
+}
+
+.org-plan__note {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--org-quiet);
+    max-width: 40ch;
+}
+
+.org-plan__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-muted, #aab2c2);
+}
+
+.org-plan__list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    line-height: 1.45;
+}
+
+.org-plan__list li::before {
+    content: "✓";
+    color: var(--org-accent);
+    font-weight: 600;
+    flex: none;
+}
+
+.org-plan__current {
+    margin: 0;
+    padding: 12px;
+    border-radius: var(--radius-md, 12px);
+    background: color-mix(in srgb, var(--org-accent) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--org-accent) 32%, transparent);
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--text-muted, #aab2c2);
+}
+
+.org-plan .org-btn {
+    justify-content: center;
+    width: 100%;
+    padding: 12px 24px;
+    font-size: 16px;
+}
+
+.org-plan__terms {
+    margin: 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-soft, rgba(255, 255, 255, 0.08));
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--org-quiet);
+}
+
+/* --------------------------------------------------------- billing state */
+.org-billing__state {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.org-billing__state > div:first-child {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.org-billing__tier {
+    font: 600 24px/1.2 var(--font-display, inherit);
+    letter-spacing: -0.01em;
+    color: var(--text-strong, #f4f6fb);
+}
+
+.org-billing__renewal {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--text-muted, #aab2c2);
+    max-width: 68ch;
+}
+
+.org-billing__facts {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+}
+
+.org-billing__facts > div {
+    padding: 12px;
+    border-radius: var(--radius-md, 12px);
+    border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.08));
+    background: var(--org-card-bg);
+}
+
+.org-billing__facts dt {
+    font-size: 13px;
+    letter-spacing: 0;
+    color: var(--text-subtle, #8a93a6);
+}
+
+.org-billing__facts dd {
+    margin: 4px 0 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-strong, #f4f6fb);
+}
+
+.org-billing__seller {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--text-subtle, #8a93a6);
+}
+
+.org-billing__seller a { color: var(--text-muted, #aab2c2); }
+
+.org-billing__ref {
+    font-family: var(--font-mono, monospace);
+    font-size: 13px;
+    color: var(--text-subtle, #8a93a6);
+    overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------------- table */
+.org-table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius-md, 12px);
+    border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.08));
+}
+
+.org-table {
+    width: 100%;
+    min-width: 480px;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.org-table th,
+.org-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-soft, rgba(255, 255, 255, 0.06));
+}
+
+.org-table th {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--text-subtle, #8a93a6);
+    white-space: nowrap;
+    background: color-mix(in srgb, var(--bg-panel, #0f1116) 60%, transparent);
+}
+
+.org-table td { color: var(--text-muted, #aab2c2); }
+/* Row headers carry a sentence, so they wrap and sit at body size, unlike the
+   nowrap column headers `.org-table th` is otherwise styled for. Previously an
+   inline style on the element, which outranked every rule here. */
+.org-table__rowhead {
+    text-transform: none;
+    white-space: normal;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted, #aab2c2);
+}
+.org-table tbody tr:last-child td { border-bottom: 0; }
+
+/* ------------------------------------------------------ notices / errors */
+.org-note {
+    padding: 12px 16px;
+    border-radius: var(--radius-md, 12px);
+    border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.08));
+    background: var(--org-card-bg);
+    color: var(--text-muted, #aab2c2);
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.org-note--ok {
+    border-color: color-mix(in srgb, var(--ds-success, #4ade9d) 20%, transparent);
+    background: color-mix(in srgb, var(--ds-success, #4ade9d) 12%, transparent);
+    color: var(--text-strong, #f4f6fb);
+}
+
+.org-note--warn {
+    border-color: color-mix(in srgb, var(--ds-warning, #f5a524) 20%, transparent);
+    background: color-mix(in srgb, var(--ds-warning, #f5a524) 12%, transparent);
+    color: var(--text-strong, #f4f6fb);
+}
+
+/* ---------------------------------------------------- forms / controls */
+.org-select {
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.14));
+    background: var(--bg-surface, #14161c);
+    color: var(--text-strong, #f4f6fb);
+    font-size: 14px;
+    text-transform: capitalize;
+}
+
+.org-input,
+.org-textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.14));
+    background: var(--bg-surface, #14161c);
+    color: var(--text-strong, #f4f6fb);
+    font: inherit;
+    font-size: 16px;
+}
+
+.org-textarea { min-height: 96px; resize: vertical; }
+.org-input:focus,
+.org-textarea:focus {
+    outline: none;
+    border-color: color-mix(in srgb, var(--org-accent) 60%, transparent);
+}
+
+/* A 60%-transparent border tint was the only focus cue here, which is well
+   under the contrast a focus indicator needs. Keyboard focus gets a real
+   ring; pointer focus keeps the quieter border-only treatment above. */
+.org-input:focus-visible,
+.org-textarea:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.org-field { display: block; margin-bottom: 16px; }
+.org-field > span {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted, #aab2c2);
+    margin-bottom: 8px;
+}
+.org-field__hint {
+    font-size: 13px;
+    color: var(--text-subtle, #8a93a6);
+    margin: 4px 0 0;
+}
+
+.org-permgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px 12px;
+}
+
+.org-permline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-muted, #aab2c2);
+}
+
+.org-permline code {
+    font-family: var(--font-mono, monospace);
+    font-size: 13px;
+}
+
+/* checkbox chips used by skills/focus multi-select */
+.org-checkgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 8px;
+    max-height: 320px;
+    overflow: auto;
+    padding: 4px;
+}
+
+.org-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.08));
+    background: var(--org-card-bg);
+    font-size: 14px;
+    color: var(--text-muted, #aab2c2);
+    cursor: pointer;
+}
+
+.org-check:has(input:checked) {
+    border-color: color-mix(in srgb, var(--org-accent) 55%, transparent);
+    background: color-mix(in srgb, var(--org-accent) 10%, var(--org-card-bg));
+    color: var(--text-strong, #f4f6fb);
+}
+
+.org-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px;
+    border-radius: var(--radius-md, 12px);
+    border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.08));
+    background: var(--org-card-bg);
+}
+
+.org-toggle__label { font-weight: 600; color: var(--text-strong, #f4f6fb); font-size: 16px; }
+.org-toggle__hint { font-size: 14px; color: var(--text-subtle, #8a93a6); margin-top: 4px; max-width: 52ch; line-height: 1.45; }
+
+/* ==========================================================================
+   /organizations/plans, the public pricing page.
+
+   Scoped by :has(> .org-lede) because this is the one org route that renders
+   without the section rail and is read by people who are not members yet. It
+   is a marketing page living in a console stylesheet, so it opts out of the
+   console's panel-everything default rather than adding a second stylesheet.
+   ========================================================================== */
+
+.org-hq .hq-main:has(> .org-lede) {
+    max-width: 1120px;
+    margin-inline: auto;
+    padding: 0 24px 96px;
+    /* Body sections sit 64 apart; the lede takes 96 (see the rule below). A
+       single uniform gap is what made four sections read as one stack. */
+    gap: 64px;
+}
+
+.hq-main:has(> .org-lede) > .org-lede + * { margin-top: 32px; }
+
+/* The seller byline is a footnote to the closing prose, not a fifth section. */
+.hq-main:has(> .org-lede) > .org-billing__seller { margin-top: -32px; }
+
+/* "See the full comparison" is an in-page jump and the shell's top bar is
+   position:sticky, so without this the section heading lands underneath it and
+   the reader arrives mid-table with no idea what they are looking at. 96 clears
+   the 61px bar with a line of air above the heading. */
+.hq-main:has(> .org-lede) > [id] { scroll-margin-top: 96px; }
+
+/* ------------------------------------------------------------------ lede */
+/* No panel. The page opens on type over the page background, the banner this
+   replaced drew a hard gradient edge straight through the heading. */
+.org-lede {
+    padding-top: 96px;
+    min-width: 0;
+}
+
+.org-lede__eyebrow {
+    margin: 0 0 16px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--org-accent);
+}
+
+.org-lede__title {
+    margin: 0;
+    font: 600 36px/1.05 var(--font-display, inherit);
+    letter-spacing: -0.02em;
+    color: var(--text-strong, #f4f6fb);
+    /* Long enough for the real title on one line, short enough that a longer
+       one wraps into a heading shape instead of a 1000px ribbon. */
+    max-width: 24ch;
+    overflow-wrap: break-word;
+}
+
+.org-lede__sub {
+    margin: 24px 0 0;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--text-muted, #aab2c2);
+    max-width: 64ch;
+}
+
+.org-lede__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 32px;
+}
+
+.org-lede__actions .org-btn {
+    padding: 12px 24px;
+    font-size: 16px;
+}
+
+/* Supporting data, not a scoreboard. Four boxed stat tiles with 32px numerals
+   would out-shout the sentence that actually makes the offer, so these are
+   body-sized and hang off a single hairline that closes the lede. */
+.org-lede__facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 24px 32px;
+    margin: 48px 0 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-soft, rgba(255, 255, 255, 0.08));
+}
+
+.org-lede__fact { min-width: 0; }
+
+.org-lede__fact dt {
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--text-subtle, #8a93a6);
+}
+
+.org-lede__fact dd {
+    margin: 8px 0 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text-strong, #f4f6fb);
+    font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------- section chrome */
+/* Four identical bordered panels stacked at one width is the most recognisable
+   generated-page tell. Here a section is only a heading plus a body, and what
+   separates them is treatment, measure and weight instead of four more boxes. */
+.hq-main:has(> .org-lede) .org-section {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+}
+
+.hq-main:has(> .org-lede) .org-section__head {
+    padding: 0 0 24px;
+    border-bottom: 0;
+}
+
+.hq-main:has(> .org-lede) .org-section__body {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 0;
+}
+
+/* ----------------------------------------------------------- price block */
+/* The one genuinely elevated surface on the page. Everything else is flat or
+   ruled, so elevation carries exactly one meaning: this is the part you buy. */
+.org-price {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 48px;
+    align-items: start;
+    padding: 32px;
+    border-radius: 16px;
+    border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.14));
+    background: var(--org-section-raised);
+    box-shadow: var(--shadow-soft, 0 8px 30px rgba(0, 0, 0, 0.25));
+    /* --text-subtle is calibrated against the page canvas; on this panel, which
+       is lifted 12% toward white, the same ink lands at 4.43:1 and misses AA for
+       the 13-16px it is used at. Declared here, with the background it has to
+       clear, so the quiet roles below stay a step under --text-muted and pass. */
+    --org-quiet: color-mix(in oklab, var(--text-muted, #aab2c2) 55%, var(--text-subtle, #8a93a6));
+}
+
+.org-price__lead { min-width: 0; }
+
+.org-price__figure {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.org-price__figure strong {
+    font: 600 48px/1 var(--font-display, inherit);
+    letter-spacing: -0.02em;
+    color: var(--text-strong, #f4f6fb);
+    font-variant-numeric: tabular-nums;
+}
+
+.org-price__term {
+    font-size: 16px;
+    color: var(--org-quiet);
+}
+
+.org-price__claim {
+    margin: 16px 0 0;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--text-muted, #aab2c2);
+    max-width: 38ch;
+}
+
+/* The catalog's eligibility note is optional, and an empty <p> here still
+   spends a line box plus its own margin between the figure and the button. */
+.org-price__claim:empty { display: none; }
+
+.org-price__cta {
+    margin-top: 24px;
+    padding: 12px 24px;
+    font-size: 16px;
+}
+
+.org-price__terms {
+    margin: 24px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--org-quiet);
+    max-width: 48ch;
+}
+
+/* Supporting, never selectable. Ruled 14px rows beside a 48px figure cannot be
+   mistaken for the second column of a picker this page no longer has. */
+.org-price__aside {
+    min-width: 0;
+    padding-left: 48px;
+    border-left: 1px solid var(--border-soft, rgba(255, 255, 255, 0.08));
+}
+
+.org-rate { margin: 0; }
+
+.org-rate__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-soft, rgba(255, 255, 255, 0.08));
+}
+
+.org-rate__row:first-child { padding-top: 0; }
+
+.org-rate__row dt {
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--org-quiet);
+}
+
+.org-rate__row dd {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-strong, #f4f6fb);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* The " a year" the template puts inside the figure is a unit, not the number. */
+.org-rate__row dd span {
+    font-weight: 400;
+    color: var(--org-quiet);
+}
+
+.org-price__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--text-muted, #aab2c2);
+}
+
+/* Only offset from the schedule when there is a schedule above it, with one
+   rate pack the list is the aside's first child and should start at the top. */
+.org-rate + .org-price__list { margin-top: 24px; }
+
+.org-price__list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.org-price__list li::before {
+    content: "✓";
+    color: var(--org-accent);
+    font-weight: 600;
+    flex: none;
+}
+
+/* ------------------------------------------------------ comparison table */
+/* Flat: rules between rows and nothing around them. The wrap keeps its scroll
+   container, without it the first column drags the whole page sideways. */
+.hq-main:has(> .org-lede) .org-table-wrap {
+    border: 0;
+    border-radius: 0;
+}
+
+.hq-main:has(> .org-lede) .org-table th,
+.hq-main:has(> .org-lede) .org-table td {
+    padding: 16px 24px 16px 0;
+    vertical-align: top;
+    line-height: 1.45;
+}
+
+/* render.css styles the bare elements with `th, td { font-size: 0.9rem }`,
+   which lands at 14.4px, the only fractional type left on the page. The
+   column headers already carry their own 13px, so only the cells need it. */
+.hq-main:has(> .org-lede) .org-table td { font-size: 14px; }
+
+.hq-main:has(> .org-lede) .org-table thead th {
+    padding-bottom: 12px;
+    background: none;
+    white-space: normal;
+    border-bottom: 1px solid var(--border-strong, rgba(255, 255, 255, 0.14));
+}
+
+/* The paid tier is what the page is arguing for, so its column is the one
+   thing in the table wearing the accent. */
+.hq-main:has(> .org-lede) .org-table thead th:nth-child(3) {
+    color: var(--org-accent);
+}
+
+/* The shared reset clears the last row's border on td only, which left a rule
+   running under the row header and stopping dead mid-table. With no panel
+   around it the table is bracketed by its own rules, so the last one closes it
+   across the full width instead. */
+.hq-main:has(> .org-lede) .org-table tbody tr:last-child th,
+.hq-main:has(> .org-lede) .org-table tbody tr:last-child td {
+    border-bottom: 1px solid var(--border-soft, rgba(255, 255, 255, 0.06));
+}
+
+.hq-main:has(> .org-lede) .org-table tbody th { width: 40%; }
+
+/* Eleven rows reading "Included" down the paid column is not information. The
+   differences all live in the free column, so the weight goes there and the
+   repetition recedes to a confirmation you can skim past. */
+.hq-main:has(> .org-lede) .org-table tbody td:nth-child(2) {
+    width: 30%;
+    font-weight: 500;
+    color: var(--text-strong, #f4f6fb);
+}
+
+/* Quieter than the free column, never quieter than body text. At --text-subtle
+   this column ran 5.4:1 against the free column's 18:1, and a 3x gap on the tier
+   the page is selling does not read as "skimmable", it reads as unavailable,
+   greying out "Up to 25" and the one caveat cell in the process. --text-muted is
+   the same ink as the prose around the table: calm, plainly on. */
+.hq-main:has(> .org-lede) .org-table tbody td:nth-child(3) {
+    width: 30%;
+    color: var(--text-muted, #aab2c2);
+}
+
+/* -------------------------------------------------- light-mode hierarchy */
+/* light-mode.css paints bare `dt` as a heading and bare `dd` as body text,
+   because in prose a term outranks its definition. Both description lists on
+   this page are the other way round: the label is the quiet part and the value
+  , the seat count, the rate, is the point. Left alone, light mode renders
+   "Each one after that" darker than "$299". These restate the intent at a
+   specificity that clears `html[data-color-mode="light"] :is(…, dd, dt, …)`,
+   in both themes, using the same theme tokens so nothing is hard-coded. */
+.org-lede .org-lede__fact dt { color: var(--text-subtle, #8a93a6); }
+.org-lede .org-lede__fact dd { color: var(--text-strong, #f4f6fb); }
+.org-price .org-rate__row dt { color: var(--org-quiet); }
+.org-price .org-rate__row dd { color: var(--text-strong, #f4f6fb); }
+/* Fine print, not a second claim: it must stay under .org-price__claim above it. */
+.org-price .org-price__terms { color: var(--org-quiet); }
+
+/* -------------------------------------------------------- closing prose */
+/* The quietest block on the page and the only one at a reading measure: an
+   epilogue about what happens after the sale, marked off by a single rule. */
+.hq-main:has(> .org-lede) > .org-section:last-of-type {
+    padding-top: 48px;
+    border-top: 1px solid var(--border-soft, rgba(255, 255, 255, 0.08));
+}
+
+.hq-main:has(> .org-lede) > .org-section:last-of-type .org-billing__renewal {
+    max-width: 58ch;
+}
+
+/* ---------------------------------------------------------- plans layout */
+@media (min-width: 768px) {
+    .org-lede__title { font-size: 44px; }
+}
+
+@media (min-width: 1100px) {
+    .org-lede__title { font-size: 52px; }
+}
+
+@media (max-width: 900px) {
+    .org-price {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 32px;
+    }
+
+    .org-price__aside {
+        padding-left: 0;
+        padding-top: 32px;
+        border-left: 0;
+        border-top: 1px solid var(--border-soft, rgba(255, 255, 255, 0.08));
+    }
+}
+
+@media (max-width: 640px) {
+    .org-hq .hq-main:has(> .org-lede) {
+        padding: 0 16px 64px;
+        gap: 48px;
+    }
+
+    .org-lede { padding-top: 48px; }
+    .org-lede__sub { font-size: 16px; }
+
+    /* The console drops section titles to 20px on phones. Three section
+       headings are the only structure this page has once it is one column, and
+       20px next to a 36px h1 is not a step a reader registers as a level. */
+    .hq-main:has(> .org-lede) .org-section__title { font-size: 24px; }
+
+    .org-lede__facts { margin-top: 32px; }
+    .org-price { padding: 24px; }
+    .org-price__figure strong { font-size: 40px; }
+    .org-price__claim { font-size: 16px; }
+    .hq-main:has(> .org-lede) > .org-section:last-of-type { padding-top: 32px; }
+
+    /* Three columns cannot fit a phone. Rather than sideways-scroll a column
+       that only ever peeks, a sliver reading "In"/"Up" tells a reader nothing
+      , each row becomes its own small card: the capability as its heading,
+       then one labelled line per tier. The labels come from data-col, which
+       plans.ts stamps with the real tier names, so the two never drift apart.
+       The header row is redundant once every cell carries its own label. */
+    .hq-main:has(> .org-lede) .org-table-wrap { overflow-x: visible; }
+    .hq-main:has(> .org-lede) .org-table,
+    .hq-main:has(> .org-lede) .org-table tbody,
+    .hq-main:has(> .org-lede) .org-table tr,
+    .hq-main:has(> .org-lede) .org-table th,
+    .hq-main:has(> .org-lede) .org-table td {
+        display: block;
+        width: auto;
+        min-width: 0;
+    }
+    .hq-main:has(> .org-lede) .org-table thead { display: none; }
+
+    .hq-main:has(> .org-lede) .org-table tbody tr {
+        padding: 16px 0;
+        border-bottom: 1px solid var(--border-soft, rgba(255, 255, 255, 0.08));
+    }
+    .hq-main:has(> .org-lede) .org-table tbody tr:last-child { border-bottom: 0; }
+
+    /* The column-header treatment (nowrap, subtle ink) is set by a rule specific
+       enough to beat .org-table__rowhead, and on a card the row header IS the
+       heading, so it is restated here rather than left to clip mid-sentence. */
+    .hq-main:has(> .org-lede) .org-table tbody th.org-table__rowhead {
+        padding: 0 0 8px;
+        border: 0;
+        font-size: 15px;
+        font-weight: 600;
+        text-transform: none;
+        white-space: normal;
+        letter-spacing: 0;
+        color: var(--text-strong, #f4f6fb);
+    }
+    /* Grid, not flex: the value is a bare text node, and as an anonymous flex
+       item it collapsed to the narrowest word ("Up / to / 3"). A fixed label
+       track leaves the rest of the width to the value. */
+    .hq-main:has(> .org-lede) .org-table tbody td {
+        display: grid;
+        grid-template-columns: 96px minmax(0, 1fr);
+        gap: 12px;
+        align-items: baseline;
+        padding: 4px 0;
+        border: 0;
+        text-align: left;
+    }
+    .hq-main:has(> .org-lede) .org-table tbody td::before {
+        content: attr(data-col);
+        font-size: 13px;
+        color: var(--text-subtle, #8a93a6);
+    }
+    /* The desktop column widths are set per nth-child, which carries more
+       specificity than the block reset above, left standing they squeeze each
+       stacked value into a 95px column and break it one word per line. */
+    .hq-main:has(> .org-lede) .org-table tbody th,
+    .hq-main:has(> .org-lede) .org-table tbody td:nth-child(2),
+    .hq-main:has(> .org-lede) .org-table tbody td:nth-child(3) {
+        width: auto;
+    }
+}
+
+/* -------------------------------------------------------- keyboard focus */
+/* Interactive surfaces had no focus indicator at all; the container rules
+   also fire on :has() so a card lights up when a control inside it is
+   focused, which is the only cue a keyboard user gets for where they are. */
+.org-hq .org-btn:focus-visible,
+.org-hq .org-action:focus-visible,
+.org-hq .org-card:focus-visible,
+.org-hq .cap-card:focus-visible,
+.org-hq .org-toggle:focus-visible,
+.org-hq .org-check:focus-within,
+.org-hq .org-select:focus-visible,
+.org-hq .cap-advanced > summary:focus-visible,
+.org-hq .org-card:has(:focus-visible),
+.org-hq .cap-card:has(:focus-visible),
+.org-hq .org-toggle:has(:focus-visible),
+.org-hq .org-plan:has(:focus-visible) {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+/* Plain prose links, the seller byline and the legal links under it, had no
+   focus cue of their own; the rule above only covers button-shaped things. */
+.org-hq .hq-main a:not(.org-btn):focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+/* --------------------------------------------------------- breakpoints */
+@media (min-width: 1100px) {
+    .org-hero__name { font-size: 56px; }
+}
+
+@media (max-width: 900px) {
+    .org-grid,
+    .cap-grid,
+    .org-actions { grid-template-columns: minmax(0, 1fr); }
+    .org-trust { gap: 16px 32px; }
+    .org-billing__facts { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+    .org-plan { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 24px; }
+}
+
+@media (max-width: 640px) {
+    .org-hero__body { margin-top: -32px; }
+    .org-hero__avatar { width: 64px; height: 64px; font-size: 24px; border-radius: 12px; }
+    .org-hero__name { font-size: 40px; }
+    .org-hero__tagline { font-size: 16px; }
+    .org-page-head h1 { font-size: 30px; }
+    .org-section__title { font-size: 20px; }
+    .org-plan { padding: 16px; }
+    .org-plan__price strong { font-size: 40px; }
+}
+
+/* --------------------------------------------------- reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .org-hq *,
+    .org-hq *::before,
+    .org-hq *::after {
+        transition-duration: 1ms !important;
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+    }
+
+    a.org-card:hover,
+    .org-btn--gold:hover:not(:disabled),
+    .org-btn--primary:hover:not(:disabled) { transform: none; }
+}

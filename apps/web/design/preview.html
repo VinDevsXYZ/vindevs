@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <title>VinDevs OS — system reference</title>
+        <link rel="stylesheet" href="./system.css" />
+        <style>
+            /* Reference-page scaffolding only. Nothing here is part of the
+               system; the system is system.css. Everything below consumes
+               --vd-* tokens so this page fails loudly if a token is wrong. */
+            .wrap {
+                max-width: 1120px;
+                margin: 0 auto;
+                padding: var(--vd-space-macro) var(--vd-gutter);
+                display: flex;
+                flex-direction: column;
+                gap: var(--vd-space-macro);
+            }
+            .sec {
+                display: flex;
+                flex-direction: column;
+                gap: var(--vd-space-base);
+            }
+            .sec > header {
+                display: flex;
+                flex-direction: column;
+                gap: var(--vd-space-micro);
+                padding-bottom: var(--vd-space-snug);
+                border-bottom: 1px solid var(--vd-border-subtle);
+            }
+            .sec > header p {
+                color: var(--vd-text-muted);
+                font-size: var(--vd-text-sm);
+            }
+            .eyebrow {
+                font-family: var(--vd-font-mono);
+                font-size: var(--vd-text-xs);
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: var(--vd-text-muted);
+            }
+            .row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: var(--vd-space-tight);
+                align-items: center;
+            }
+            .ramp {
+                display: grid;
+                grid-template-columns: 7rem repeat(12, minmax(0, 1fr));
+                gap: 2px;
+                align-items: stretch;
+            }
+            .ramp .name {
+                font-family: var(--vd-font-mono);
+                font-size: var(--vd-text-xs);
+                color: var(--vd-text-muted);
+                display: flex;
+                align-items: center;
+            }
+            .ramp i {
+                height: 40px;
+                display: block;
+                border: 1px solid var(--black-a4);
+            }
+            .grid {
+                display: grid;
+                gap: var(--vd-space-base);
+                grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            }
+
+            /* --- primitives, as the system defines them ------------------ */
+            .btn {
+                font: inherit;
+                font-size: var(--vd-text-sm);
+                font-weight: var(--vd-weight-label);
+                min-height: 36px;
+                padding: 0 var(--vd-space-snug);
+                display: inline-flex;
+                align-items: center;
+                gap: var(--vd-space-tight);
+                border: 1px solid transparent;
+                background: var(--vd-surface);
+                color: var(--vd-text);
+                cursor: pointer;
+                transition:
+                    background var(--vd-duration) var(--vd-ease),
+                    border-color var(--vd-duration) var(--vd-ease);
+            }
+            .btn--primary {
+                background: var(--vd-accent-solid);
+                color: var(--vd-accent-on-solid);
+            }
+            .btn--primary:hover {
+                background: var(--vd-accent-solid-hover);
+            }
+            .btn--ghost {
+                background: transparent;
+                border-color: var(--vd-control-border);
+                color: var(--vd-text);
+            }
+            .btn--ghost:hover {
+                background: var(--vd-surface-hover);
+                border-color: var(--vd-control-border-hover);
+            }
+            /* Destructive in context is OUTLINED, not filled. Two solid fills
+               in one view are indistinguishable in grayscale, so the solid
+               danger fill is reserved for the confirmation step, where it is
+               the primary action. */
+            .btn--danger {
+                background: transparent;
+                border-color: var(--vd-danger-border);
+                color: var(--vd-danger-text);
+            }
+            .btn--danger:hover {
+                background: var(--vd-danger-surface);
+            }
+            .btn--danger-solid {
+                background: var(--vd-danger-solid);
+                color: var(--vd-danger-on-solid);
+                border-color: transparent;
+            }
+            .btn--danger-solid:hover {
+                background: var(--vd-danger-solid-hover);
+            }
+            .btn:disabled {
+                opacity: 0.45;
+                cursor: not-allowed;
+            }
+            .btn--loading {
+                color: transparent;
+                position: relative;
+            }
+            .btn--loading::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                margin: auto;
+                width: 14px;
+                height: 14px;
+                border: 2px solid var(--black-a4);
+                border-top-color: var(--vd-accent-on-solid);
+                border-radius: var(--vd-radius-full);
+                animation: spin 600ms linear infinite;
+            }
+            @keyframes spin {
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+            .card {
+                /* A layer, so it takes the top step of the three. */
+                border-radius: var(--vd-radius-lg);
+                background: var(--vd-surface);
+                border: 1px solid var(--vd-border-subtle);
+                box-shadow: var(--vd-shadow-contact);
+                padding: var(--vd-surface-padding);
+                display: flex;
+                flex-direction: column;
+                gap: var(--vd-space-snug);
+            }
+            .field {
+                display: flex;
+                flex-direction: column;
+                gap: var(--vd-space-micro);
+            }
+            .field label,
+            .field .label {
+                font-size: var(--vd-text-sm);
+                font-weight: var(--vd-weight-label);
+                color: var(--vd-text);
+            }
+            .field input,
+            .field select {
+                font: inherit;
+                font-size: var(--vd-text-sm);
+                min-height: 36px;
+                padding: 0 var(--vd-space-tight);
+                background: var(--vd-canvas-subtle);
+                border: 1px solid var(--vd-control-border);
+                color: var(--vd-text);
+            }
+            .field input:hover,
+            .field select:hover {
+                border-color: var(--vd-control-border-hover);
+            }
+            .field .hint {
+                font-size: var(--vd-text-xs);
+                color: var(--vd-text-muted);
+            }
+            .badge {
+                border-radius: var(--vd-radius-sm);
+                font-size: var(--vd-text-xs);
+                font-weight: var(--vd-weight-label);
+                padding: 2px var(--vd-space-tight);
+                border: 1px solid;
+                display: inline-flex;
+                align-items: center;
+                gap: var(--vd-space-micro);
+            }
+            .badge--accent {
+                background: var(--vd-accent-surface);
+                border-color: var(--vd-accent-border);
+                color: var(--vd-accent-text);
+            }
+            .badge--success {
+                background: var(--vd-success-surface);
+                border-color: var(--vd-success-border);
+                color: var(--vd-success-text);
+            }
+            .badge--warning {
+                background: var(--vd-warning-surface);
+                border-color: var(--vd-warning-border);
+                color: var(--vd-warning-text);
+            }
+            .badge--danger {
+                background: var(--vd-danger-surface);
+                border-color: var(--vd-danger-border);
+                color: var(--vd-danger-text);
+            }
+            .badge--premium {
+                background: var(--vd-premium-surface);
+                border-color: var(--vd-premium-border);
+                color: var(--vd-premium-text);
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: var(--vd-text-sm);
+            }
+            th {
+                text-align: left;
+                font-weight: var(--vd-weight-label);
+                color: var(--vd-text-muted);
+                font-size: var(--vd-text-xs);
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                padding: var(--vd-space-tight);
+                border-bottom: 1px solid var(--vd-border);
+            }
+            td {
+                padding: var(--vd-space-tight);
+                border-bottom: 1px solid var(--vd-border-subtle);
+            }
+            .num {
+                text-align: right;
+            }
+            .empty {
+                border-radius: var(--vd-radius-lg);
+                border: 1px dashed var(--vd-border);
+                padding: var(--vd-space-divider);
+                text-align: center;
+                display: flex;
+                flex-direction: column;
+                gap: var(--vd-space-tight);
+                align-items: center;
+                color: var(--vd-text-muted);
+                font-size: var(--vd-text-sm);
+            }
+            .skel {
+                height: 10px;
+                background: linear-gradient(
+                    90deg,
+                    var(--vd-surface-hover),
+                    var(--vd-surface-active),
+                    var(--vd-surface-hover)
+                );
+                background-size: 200% 100%;
+                animation: shimmer 1.4s linear infinite;
+            }
+            @keyframes shimmer {
+                to {
+                    background-position: -200% 0;
+                }
+            }
+            .type-row {
+                display: flex;
+                /* The 38px specimen plus an 11rem meta column does not fit a
+                 * 375px phone. Wrapping is the honest fix: the reference page
+                 * has to survive the same widths the product does. */
+                flex-wrap: wrap;
+                align-items: baseline;
+                gap: var(--vd-space-base);
+                padding-bottom: var(--vd-space-tight);
+                border-bottom: 1px solid var(--vd-border-subtle);
+            }
+            .type-row .meta {
+                font-family: var(--vd-font-mono);
+                font-size: var(--vd-text-xs);
+                color: var(--vd-text-muted);
+                white-space: nowrap;
+                min-width: 11rem;
+            }
+            #contrast td:first-child {
+                font-family: var(--vd-font-mono);
+                font-size: var(--vd-text-xs);
+            }
+            .pass {
+                color: var(--vd-success-text);
+            }
+            .fail {
+                color: var(--vd-danger-text);
+            }
+            .swatch-chip {
+                width: 18px;
+                height: 18px;
+                display: inline-block;
+                border: 1px solid var(--black-a4);
+                vertical-align: -4px;
+                margin-right: var(--vd-space-micro);
+            }
+        </style>
+    </head>
+    <body>
+        <div class="wrap">
+            <header class="sec">
+                <span class="eyebrow">VinDevs OS</span>
+                <h1>System reference</h1>
+                <p style="color: var(--vd-text-muted)">
+                    Built on Radix Colors 3.0.0 (dark), the SF system stack, and
+                    an 8-point spacing language. This page is the visual
+                    contract: if a component you are building does not look like
+                    it belongs here, the component is wrong, not the system.
+                </p>
+            </header>
+
+            <section class="sec">
+                <header>
+                    <h2>Scales</h2>
+                    <p>
+                        Twelve steps per family. Pick by role, never by eye —
+                        1 canvas, 3 element, 6 subtle border, 7 border and focus
+                        ring, 9 solid, 11 low-contrast text, 12 text.
+                    </p>
+                </header>
+                <div class="ramp" id="ramps"></div>
+            </section>
+
+            <section class="sec">
+                <header>
+                    <h2>Measured contrast</h2>
+                    <p>
+                        Computed from the rendered composite, not from token
+                        strings. 4.5:1 for body text, 3:1 for large text and
+                        non-text state cues.
+                    </p>
+                </header>
+                <table id="contrast">
+                    <thead>
+                        <tr>
+                            <th>Pair</th>
+                            <th class="num">Ratio</th>
+                            <th class="num">Needs</th>
+                            <th>Verdict</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </section>
+
+            <section class="sec">
+                <header>
+                    <h2>Type</h2>
+                    <p>
+                        One family. Weight and size carry hierarchy; colour does
+                        not. Prose measures 68ch.
+                    </p>
+                </header>
+                <div>
+                    <div class="type-row">
+                        <span class="meta">3xl / 700 / hero</span>
+                        <span
+                            style="
+                                font-size: var(--vd-text-3xl);
+                                font-weight: var(--vd-weight-display);
+                                line-height: var(--vd-leading-tight);
+                                letter-spacing: -0.02em;
+                            "
+                            >Protected commissions</span
+                        >
+                    </div>
+                    <div class="type-row">
+                        <span class="meta">2xl / 600 / page title</span>
+                        <span style="font-size: var(--vd-text-2xl); font-weight: 600"
+                            >Deal workspace</span
+                        >
+                    </div>
+                    <div class="type-row">
+                        <span class="meta">xl / 600 / section</span>
+                        <span style="font-size: var(--vd-text-xl); font-weight: 600"
+                            >Milestones</span
+                        >
+                    </div>
+                    <div class="type-row">
+                        <span class="meta">lg / 600 / card title</span>
+                        <span style="font-size: var(--vd-text-lg); font-weight: 600"
+                            >Scope and deliverables</span
+                        >
+                    </div>
+                    <div class="type-row">
+                        <span class="meta">base / 400 / body</span>
+                        <span
+                            >Funds stay protected until each agreed milestone is
+                            reviewed.</span
+                        >
+                    </div>
+                    <div class="type-row">
+                        <span class="meta">sm / 500 / label</span>
+                        <span style="font-size: var(--vd-text-sm); font-weight: 500"
+                            >Delivery deadline</span
+                        >
+                    </div>
+                    <div class="type-row">
+                        <span class="meta">xs / 400 / meta</span>
+                        <span
+                            style="
+                                font-size: var(--vd-text-xs);
+                                color: var(--vd-text-muted);
+                            "
+                            >Updated 4 minutes ago</span
+                        >
+                    </div>
+                </div>
+            </section>
+
+            <section class="sec">
+                <header>
+                    <h2>Actions</h2>
+                    <p>
+                        Exactly one solid fill per view, and it is the primary
+                        action. Secondary actions are ghosts. Red means
+                        irreversible — never Cancel, never Close.
+                    </p>
+                </header>
+                <div class="row">
+                    <button class="btn btn--primary">Release payment</button>
+                    <button class="btn btn--ghost">View scope</button>
+                    <button class="btn btn--danger">Delete listing</button>
+                    <button class="btn btn--ghost" disabled>Submit milestone</button>
+                    <button class="btn btn--primary btn--loading">Saving</button>
+                </div>
+                <p style="font-size: var(--vd-text-sm); color: var(--vd-text-muted)">
+                    Tab through these: every control takes the same focus ring.
+                    View the row in grayscale — only the primary action stays
+                    filled, which is why destructive actions are outlined until
+                    the confirmation step.
+                </p>
+
+                <div
+                    class="card"
+                    style="max-width: 420px; box-shadow: var(--vd-shadow-overlay)"
+                >
+                    <h3>Delete this listing?</h3>
+                    <p style="font-size: var(--vd-text-sm); color: var(--vd-text-muted)">
+                        “Obby checkpoint system” and its 14 messages are removed
+                        for everyone. This cannot be undone.
+                    </p>
+                    <div class="row">
+                        <button class="btn btn--danger-solid">Delete listing</button>
+                        <button class="btn btn--ghost">Cancel</button>
+                    </div>
+                    <span style="font-size: var(--vd-text-xs); color: var(--vd-text-muted)"
+                        >Here the destructive action IS the primary action, so it
+                        takes the one solid fill.</span
+                    >
+                </div>
+            </section>
+
+            <section class="sec">
+                <header>
+                    <h2>Status</h2>
+                    <p>
+                        Colour is never the only cue — each badge carries a
+                        word. Gold is premium and nothing else.
+                    </p>
+                </header>
+                <div class="row">
+                    <span class="badge badge--accent">In review</span>
+                    <span class="badge badge--success">Payment released</span>
+                    <span class="badge badge--warning">Awaiting approval</span>
+                    <span class="badge badge--danger">Disputed</span>
+                    <span class="badge badge--premium">Premium</span>
+                </div>
+                <div class="row">
+                    <span
+                        class="badge"
+                        style="
+                            background: var(--vd-warning-solid);
+                            color: var(--vd-warning-on-solid);
+                            border-color: transparent;
+                        "
+                        >Solid amber</span
+                    >
+                    <span
+                        class="badge"
+                        style="
+                            background: var(--vd-success-solid);
+                            color: var(--vd-success-on-solid);
+                            border-color: transparent;
+                        "
+                        >Solid jade</span
+                    >
+                    <span
+                        class="badge"
+                        style="
+                            background: var(--vd-premium-solid);
+                            color: var(--vd-premium-on-solid);
+                            border-color: transparent;
+                        "
+                        >Solid gold</span
+                    >
+                    <span
+                        style="
+                            font-size: var(--vd-text-sm);
+                            color: var(--vd-text-muted);
+                        "
+                        >Every solid fill takes dark ink — white on step 9 fails
+                        4.5:1 on all five hues.</span
+                    >
+                </div>
+            </section>
+
+            <section class="sec">
+                <header>
+                    <h2>Surfaces and states</h2>
+                    <p>
+                        Depth comes from a layered surface plus a border that
+                        lightens one step — not from glow.
+                    </p>
+                </header>
+                <div class="grid">
+                    <div class="card">
+                        <span class="eyebrow">Milestone 2</span>
+                        <h3>Playable build</h3>
+                        <p
+                            style="
+                                font-size: var(--vd-text-sm);
+                                color: var(--vd-text-muted);
+                            "
+                        >
+                            Delivery submitted. Waiting for your review.
+                        </p>
+                        <div class="row">
+                            <button class="btn btn--primary">Review delivery</button>
+                            <button class="btn btn--ghost">Open files</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="field">
+                            <label for="amt">Milestone amount</label>
+                            <input id="amt" value="250.00" class="vd-tabular" />
+                            <span class="hint">Held until you approve the delivery.</span>
+                        </div>
+                        <div class="field">
+                            <span class="label" id="due-label">Due</span>
+                            <div class="vd-select" data-vd-select>
+                                <button
+                                    type="button"
+                                    class="vd-select__trigger"
+                                    aria-haspopup="listbox"
+                                    aria-expanded="false"
+                                    aria-controls="due-options"
+                                    aria-labelledby="due-label due-value"
+                                >
+                                    <span class="vd-select__value" id="due-value"
+                                        >On approval</span
+                                    >
+                                    <svg
+                                        class="vd-select__chevron"
+                                        viewBox="0 0 16 16"
+                                        aria-hidden="true"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.5"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    >
+                                        <path d="M4 6l4 4 4-4" />
+                                    </svg>
+                                </button>
+                                <div
+                                    id="due-options"
+                                    class="vd-select__panel"
+                                    role="listbox"
+                                    aria-labelledby="due-label"
+                                    tabindex="-1"
+                                    hidden
+                                >
+                                    <div
+                                        class="vd-select__option"
+                                        role="option"
+                                        id="due-opt-approval"
+                                        aria-selected="true"
+                                        data-value="approval"
+                                    >
+                                        <svg
+                                            class="vd-select__check"
+                                            viewBox="0 0 16 16"
+                                            aria-hidden="true"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                        >
+                                            <path d="M3 8.5l3.5 3.5L13 5" />
+                                        </svg>
+                                        On approval
+                                    </div>
+                                    <div
+                                        class="vd-select__option"
+                                        role="option"
+                                        id="due-opt-net14"
+                                        aria-selected="false"
+                                        data-value="net14"
+                                    >
+                                        <svg
+                                            class="vd-select__check"
+                                            viewBox="0 0 16 16"
+                                            aria-hidden="true"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                        >
+                                            <path d="M3 8.5l3.5 3.5L13 5" />
+                                        </svg>
+                                        14 days after delivery
+                                    </div>
+                                </div>
+                                <input type="hidden" name="due" value="approval" />
+                            </div>
+                            <span class="hint"
+                                >Native select popups are drawn by the OS and cannot be
+                                styled. This one is ours.</span
+                            >
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>Loading</h3>
+                        <div class="skel" style="width: 80%"></div>
+                        <div class="skel" style="width: 60%"></div>
+                        <div class="skel" style="width: 70%"></div>
+                        <p
+                            style="
+                                font-size: var(--vd-text-xs);
+                                color: var(--vd-text-muted);
+                            "
+                        >
+                            Skeletons over spinners: the layout holds its place.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="empty">
+                    <strong style="color: var(--vd-text)">No delivery submitted</strong>
+                    <span>The developer can upload it from this milestone.</span>
+                    <button class="btn btn--ghost">Message the developer</button>
+                </div>
+            </section>
+
+            <section class="sec">
+                <header>
+                    <h2>Data</h2>
+                    <p>Tabular numerals on anything compared down a column.</p>
+                </header>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Commission</th>
+                            <th>Stage</th>
+                            <th class="num">Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Obby checkpoint system</td>
+                            <td><span class="badge badge--success">Delivered</span></td>
+                            <td class="num">$1,250.00</td>
+                        </tr>
+                        <tr>
+                            <td>UI pass, lobby + shop</td>
+                            <td><span class="badge badge--warning">Awaiting approval</span></td>
+                            <td class="num">$840.00</td>
+                        </tr>
+                        <tr>
+                            <td>Datastore migration</td>
+                            <td><span class="badge badge--accent">In review</span></td>
+                            <td class="num">$2,100.00</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section class="sec">
+                <header>
+                    <h2>Imagery</h2>
+                    <p>
+                        Three layers and nothing else: a generated stage, a
+                        frame for real work, and a plate — the only legal
+                        backdrop for text over an image. The stage costs zero
+                        bytes; the worst case under a plate is measured below.
+                    </p>
+                </header>
+
+                <div
+                    class="vd-stage vd-stage--baseplate vd-stage--horizon"
+                    style="
+                        border: 1px solid var(--vd-border-subtle);
+                        border-radius: var(--vd-radius-lg);
+                        overflow: hidden;
+                        padding: var(--vd-space-macro) var(--vd-space-section);
+                        min-height: 260px;
+                        display: flex;
+                        flex-direction: column;
+                        justify-content: center;
+                        gap: var(--vd-space-snug);
+                    "
+                >
+                    <div class="vd-viewport"><div class="vd-viewport__floor"></div></div>
+                    <h3 id="stage-heading" style="font-size: var(--vd-text-2xl)">
+                        Commission work, from people who ship on Roblox
+                    </h3>
+                    <p id="stage-body" style="color: var(--vd-text-muted)">
+                        The lattice is Studio's baseplate at 24px — one stud —
+                        with the major line every sixth. Recognisable if you
+                        have opened Studio, invisible if you are reading.
+                    </p>
+                    <div class="row" style="gap: var(--vd-space-tight); align-items: center">
+                        <span class="vd-stud-mark" aria-hidden="true"></span>
+                        <span style="font-size: var(--vd-text-sm); color: var(--vd-text-muted)"
+                            >One stud, as an ornament</span
+                        >
+                    </div>
+                </div>
+
+                <div class="grid" style="margin-top: var(--vd-space-section)">
+                    <figure class="vd-frame">
+                        <img
+                            src="./images/baseplate-iso.svg"
+                            alt="An isometric studded baseplate with three bricks on it"
+                        />
+                        <span class="vd-frame__chip">$1,250</span>
+                        <figcaption class="vd-frame__caption">
+                            Placeholder cover — authored, not stock
+                        </figcaption>
+                    </figure>
+
+                    <div class="vd-frame vd-frame--empty">
+                        <span class="vd-stud-mark" aria-hidden="true"></span>
+                        <span>No capture uploaded yet</span>
+                    </div>
+                </div>
+
+                <!-- The worst cases. A photograph is not a token, so the only
+                     honest test of a translucent plate is the brightest and
+                     darkest thing that can sit under it. -->
+                <div class="grid" style="margin-top: var(--vd-space-section)">
+                    <div class="vd-frame" style="background: #ffffff">
+                        <div
+                            class="vd-plate"
+                            id="plate-probe"
+                            style="position: absolute; inset: var(--vd-space-base)"
+                        >
+                            <strong>Body text on a plate</strong>
+                            <div style="color: var(--vd-text-muted); font-size: var(--vd-text-sm)">
+                                over a pure-white photograph
+                            </div>
+                        </div>
+                    </div>
+                    <div class="vd-frame" style="background: #000000">
+                        <div
+                            class="vd-plate"
+                            style="position: absolute; inset: var(--vd-space-base)"
+                        >
+                            <strong>Body text on a plate</strong>
+                            <div style="color: var(--vd-text-muted); font-size: var(--vd-text-sm)">
+                                over a pure-black photograph
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="sec">
+                <header>
+                    <h2>Space</h2>
+                    <p>4 / 8 / 12 / 16 / 24 / 32 / 48. Nothing in between.</p>
+                </header>
+                <div id="space" class="row" style="align-items: flex-end"></div>
+            </section>
+        </div>
+
+        <script>
+            // ---- scale ramps ------------------------------------------------
+            const families = ["slate", "blue", "jade", "amber", "red", "gold"];
+            const ramps = document.getElementById("ramps");
+            for (const fam of families) {
+                const name = document.createElement("span");
+                name.className = "name";
+                name.textContent = fam;
+                ramps.append(name);
+                for (let i = 1; i <= 12; i++) {
+                    const cell = document.createElement("i");
+                    cell.style.background = `var(--${fam}-${i})`;
+                    cell.title = `--${fam}-${i}`;
+                    ramps.append(cell);
+                }
+            }
+
+            // ---- spacing ----------------------------------------------------
+            const spaceNames = [
+                ["micro", 4],
+                ["tight", 8],
+                ["snug", 12],
+                ["base", 16],
+                ["section", 24],
+                ["divider", 32],
+                ["macro", 48],
+            ];
+            const spaceEl = document.getElementById("space");
+            for (const [n, px] of spaceNames) {
+                const col = document.createElement("div");
+                col.style.textAlign = "center";
+                col.innerHTML =
+                    `<div style="width:${px}px;height:${px}px;background:var(--vd-accent-solid);margin:0 auto"></div>` +
+                    `<div style="font-family:var(--vd-font-mono);font-size:var(--vd-text-xs);color:var(--vd-text-muted);margin-top:8px">${n}<br>${px}</div>`;
+                spaceEl.append(col);
+            }
+
+            // ---- measured contrast ------------------------------------------
+            // Resolve through a 1x1 canvas so what is measured is the composite
+            // the eye sees, not the token string. Measuring getComputedStyle
+            // output is how the premium-badge sheen bug got shipped.
+            const probe = document.createElement("canvas");
+            probe.width = probe.height = 1;
+            const ctx = probe.getContext("2d", { willReadFrequently: true });
+
+            // `base` is what sits UNDER the colour being measured. It
+            // matters for anything translucent: a plate over a white photo and
+            // the same plate over a black one are different backdrops, and the
+            // guarantee has to hold for both.
+            function rgb(cssColor, base = "#000") {
+                ctx.clearRect(0, 0, 1, 1);
+                ctx.fillStyle = base;
+                ctx.fillRect(0, 0, 1, 1);
+                ctx.fillStyle = cssColor;
+                ctx.fillRect(0, 0, 1, 1);
+                const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+                return [r, g, b];
+            }
+
+            // Stack several translucent layers in paint order and return what
+            // the eye actually gets, as an rgb() string.
+            function stack(layers) {
+                ctx.clearRect(0, 0, 1, 1);
+                for (const layer of layers) {
+                    ctx.fillStyle = layer;
+                    ctx.fillRect(0, 0, 1, 1);
+                }
+                const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+                return `rgb(${r} ${g} ${b})`;
+            }
+            function lum([r, g, b]) {
+                const f = (c) => {
+                    c /= 255;
+                    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+                };
+                return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+            }
+            function ratio(fg, bg) {
+                const a = lum(rgb(fg));
+                const b = lum(rgb(bg));
+                const [hi, lo] = a > b ? [a, b] : [b, a];
+                return (hi + 0.05) / (lo + 0.05);
+            }
+            const V = (name) =>
+                getComputedStyle(document.documentElement)
+                    .getPropertyValue(name)
+                    .trim();
+
+            const pairs = [
+                ["body text on canvas", "--vd-text", "--vd-canvas", 4.5],
+                ["muted text on canvas", "--vd-text-muted", "--vd-canvas", 4.5],
+                ["muted text on surface", "--vd-text-muted", "--vd-surface", 4.5],
+                ["body text on surface", "--vd-text", "--vd-surface", 4.5],
+                ["ink on accent solid", "--vd-accent-on-solid", "--vd-accent-solid", 4.5],
+                ["ink on accent hover", "--vd-accent-on-solid", "--vd-accent-solid-hover", 4.5],
+                ["accent text on canvas", "--vd-accent-text", "--vd-canvas", 4.5],
+                ["ink on danger solid", "--vd-danger-on-solid", "--vd-danger-solid", 4.5],
+                ["danger text on surface", "--vd-danger-text", "--vd-surface", 4.5],
+                ["ink on success solid", "--vd-success-on-solid", "--vd-success-solid", 4.5],
+                ["success text on surface", "--vd-success-text", "--vd-surface", 4.5],
+                ["ink on warning solid", "--vd-warning-on-solid", "--vd-warning-solid", 4.5],
+                ["warning text on surface", "--vd-warning-text", "--vd-surface", 4.5],
+                ["ink on premium solid", "--vd-premium-on-solid", "--vd-premium-solid", 4.5],
+                ["premium text on surface", "--vd-premium-text", "--vd-surface", 4.5],
+                ["focus ring on canvas", "--vd-focus-ring", "--vd-canvas", 3],
+                ["focus ring on surface", "--vd-focus-ring", "--vd-surface", 3],
+                // 1.4.11 applies where the boundary IS the control. An input's
+                // border is measured against the input's own fill; a card's
+                // decorative edge is not a control and is not tested here.
+                ["control border on its fill", "--vd-control-border", "--vd-canvas-subtle", 3],
+                ["control border on canvas", "--vd-control-border", "--vd-canvas", 3],
+                ["control border on surface", "--vd-control-border", "--vd-surface", 3],
+                ["accent solid on canvas", "--vd-accent-solid", "--vd-canvas", 3],
+                // The select panel. Its rows sit on --vd-surface, the selected
+                // one on --vd-surface-active, and the check is the non-colour
+                // cue that says which row is chosen, so it is held to 3:1.
+                ["option text on panel", "--vd-text", "--vd-surface", 4.5],
+                ["option text on selected row", "--vd-text", "--vd-surface-active", 4.5],
+                ["select check on selected row", "--vd-accent-text", "--vd-surface-active", 3],
+            ];
+
+            const tbody = document.querySelector("#contrast tbody");
+            const results = [];
+            for (const [label, fgVar, bgVar, need] of pairs) {
+                const r = ratio(V(fgVar), V(bgVar));
+                const ok = r >= need;
+                results.push({ label, ratio: +r.toFixed(2), need, ok });
+                const tr = document.createElement("tr");
+                tr.innerHTML =
+                    `<td><span class="swatch-chip" style="background:var(${bgVar})"></span>${label}</td>` +
+                    `<td class="num">${r.toFixed(2)}:1</td>` +
+                    `<td class="num">${need}:1</td>` +
+                    `<td class="${ok ? "pass" : "fail"}">${ok ? "pass" : "FAIL"}</td>`;
+                tbody.append(tr);
+            }
+
+            // ---- imagery ----------------------------------------------------
+            // These are measured off real mounted elements rather than token
+            // strings, because the plate's guarantee comes from its composited
+            // background-color and nothing else.
+            const plateFill = getComputedStyle(
+                document.getElementById("plate-probe"),
+            ).backgroundColor;
+
+            // The stage's worst local backdrop for text: canvas, plus a major
+            // grid line where one happens to fall, plus the lightest the grain
+            // pass can go. Text sits directly on this, so it is held to 4.5:1.
+            const stageWorst = stack([
+                V("--vd-canvas"),
+                V("--vd-grid-line-major"),
+                `rgba(255,255,255,${V("--vd-grain-opacity")})`,
+            ]);
+
+            const imageryPairs = [
+                // label, foreground, backdrop, needs, what is under the backdrop
+                ["body text on a plate, white photo under", V("--vd-text"), plateFill, 4.5, "#ffffff"],
+                ["muted text on a plate, white photo under", V("--vd-text-muted"), plateFill, 4.5, "#ffffff"],
+                ["body text on a plate, black photo under", V("--vd-text"), plateFill, 4.5, "#000000"],
+                ["muted text on a plate, black photo under", V("--vd-text-muted"), plateFill, 4.5, "#000000"],
+                // The chip carries no prose, so it is a UI component at 3:1 —
+                // but it is on the same plate fill, so it clears 4.5 anyway.
+                ["frame chip border, white photo under", V("--vd-border-a"), plateFill, 3, "#ffffff"],
+                // Text on the generated stage, at the stage's lightest point.
+                ["body text on the stage", V("--vd-text"), stageWorst, 4.5],
+                ["muted text on the stage", V("--vd-text-muted"), stageWorst, 4.5],
+            ];
+
+            for (const [label, fg, bg, need, under] of imageryPairs) {
+                const a = lum(rgb(fg, under ?? "#000"));
+                const b = lum(rgb(bg, under ?? "#000"));
+                const [hi, lo] = a > b ? [a, b] : [b, a];
+                const r = (hi + 0.05) / (lo + 0.05);
+                const ok = r >= need;
+                results.push({ label, ratio: +r.toFixed(2), need, ok });
+                const tr = document.createElement("tr");
+                tr.innerHTML =
+                    `<td><span class="swatch-chip" style="background:${bg}"></span>${label}</td>` +
+                    `<td class="num">${r.toFixed(2)}:1</td>` +
+                    `<td class="num">${need}:1</td>` +
+                    `<td class="${ok ? "pass" : "fail"}">${ok ? "pass" : "FAIL"}</td>`;
+                tbody.append(tr);
+            }
+
+            window.__contrast = results;
+        </script>
+            <script type="module">
+            import { mountSelects } from "./select.js";
+            mountSelects();
+        </script>
+    </body>
+</html>

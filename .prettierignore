@@ -1,0 +1,15 @@
+node_modules
+generated
+prisma/generated
+dist
+leaflet-2.0.0-alpha.1
+go
+public
+data
+secret
+certs
+*.gif
+*.svg
+*.lockb
+package-lock.json
+bun.lockb

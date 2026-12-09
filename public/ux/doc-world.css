@@ -1,0 +1,5713 @@
+/* =====================================================================
+   VinDevs Document Worlds, /ux/doc-world.css
+   =====================================================================
+   Every .dw-* class for the rebuilt document experience (workspace +
+   staff). Consumes shell tokens only (dev-os.css is the token authority);
+   literal colors appear ONLY inside atmosphere scene gradients and the
+   local material props defined on .dw (sticky tints, atmosphere identity
+   tints, premium gold lock), those are scene materials, not UI chrome.
+
+   TABLE OF CONTENTS
+     1. Root + local derived props (.dw, .dw-home)
+     2. Interactive baseline (focus rings, buttons, kbd, switches,
+        selection, scrollbars)
+     3. Atmosphere layer (.dw-atmos + 10 scenes + keyframes)
+     4. Floating top bar (.dw-bar, .dw-views, .dw-status)
+     5. Sidebar drawer (.dw-side)
+     6. Stage + document view (.dw-doc, .dw-block, prose, block types,
+        tools, mentions)
+     7. Canvas view (.dw-canvas, .dw-node, .dw-edges, .dw-frame)
+     8. Outline view (.dw-outline)
+     9. Board view (.dw-board)
+    10. Present mode (.dw-present)
+    11. Read mode (.dw--read)
+    12. AI dock (.dw-ai)
+    13. Command palette (.dw-palette)
+    14. Popovers (.dw-slash, .dw-mentionmenu, .dw-menu, .dw-atmosmenu)
+    15. Home (.dw-home, .dw-type, .dw-rail, .dw-shelf, .dw-card, .dw-quick)
+    16. States (.dw-skeleton, .dw-empty, .dw-fallback)
+    17. Light mode (html[data-color-mode="light"])
+    18. Responsive (≤900px, ≤600px)
+    19. Print
+    20. Reduced motion
+    21. Engine bridge (doc-world.js emitted selectors with no earlier
+        analogue; everything else is comma-aliased in place)
+
+   SUB-CLASS API (element names the engine/SSR should emit; stateful
+   things accept BOTH a class and a data attribute so either style works):
+     bar:      .dw-bar__back .dw-bar__title .dw-views (>button)
+               .dw-bar__actions .dw-status .dw-status__dot .dw-kbd
+     side:     .dw-side__section .dw-side__label .dw-side__toc
+               .dw-side__row .dw-side__close
+     blocks:   .dw-block[data-type][data-level][data-tone][data-color]
+               .dw-block__tools .dw-block__handle .dw-block__body
+               .dw-block__lang .dw-dropline
+     canvas:   .dw-canvas__plane .dw-node[data-type] .dw-node__resize
+               .dw-node__port .dw-edges .dw-edge__label .dw-frame
+               .dw-frame__title .dw-marquee
+     outline:  .dw-outline__node[data-depth] .dw-outline__row
+               .dw-outline__toggle .dw-outline__count
+     board:    .dw-board__col[data-status] .dw-board__head
+               .dw-board__count .dw-board__card .dw-board__chip
+               .dw-board__drop
+     present:  .dw-present__slide .dw-present__count
+               .dw-present__progress .dw-present__nav
+     ai:       .dw-ai__orb .dw-ai__panel .dw-ai__head .dw-ai__actions
+               .dw-ai__action .dw-ai__prompt .dw-ai__thinking
+               .dw-ai__result .dw-ai__note .dw-ai__foot
+     palette:  .dw-palette__box .dw-palette__input .dw-palette__list
+               .dw-palette__group .dw-palette__item .dw-palette__empty
+     popover:  .dw-popover__hint (shared footer), .dw-atmosmenu__grid
+               .dw-atmosmenu__swatch[data-atmosphere] .dw-atmosmenu__name
+               .dw-atmosmenu__lock .dw-atmosmenu__sound
+     home:     .dw-home__hero .dw-types (or .dw-constellation)
+               .dw-type (svg + .dw-type__name + .dw-type__tag)
+               .dw-home__rails .dw-rail .dw-rail__title .dw-rail__item
+               .dw-rail__time .dw-home__shelf .dw-shelf__row
+               .dw-shelf__title .dw-card .dw-card__icon .dw-card__title
+               .dw-card__summary .dw-card__meta .dw-card__dot
+               .dw-card__watermark .dw-quick .dw-quick__input
+     open/active states: .is-open / [data-open="true"],
+               .is-active / [aria-pressed="true"] / [aria-selected="true"],
+               .is-dragging, .is-selected / [data-selected="true"],
+               .is-saving|.is-saved|.is-error / [data-state="…"]
+   ===================================================================== */
+
+/* =====================================================================
+   1. ROOT + LOCAL DERIVED PROPS
+   ===================================================================== */
+
+.dw,
+.dw-home {
+    /* prose + surface props derive from shell tokens so the Developer OS
+       layer, hype themes, and white mode all flow through; the "paper"
+       atmosphere re-points these locally without fighting the theme. */
+    --dw-prose-font: "Manrope", var(--font-sans);
+    --dw-surface: var(--bg-panel);
+    --dw-surface-raised: var(--ds-surface-hover, var(--bg-surface));
+    --dw-canvas: var(--ds-canvas, var(--bg-primary));
+    --dw-ink: var(--text-strong);
+    --dw-ink-muted: var(--text-muted);
+    --dw-ink-subtle: var(--text-subtle);
+    --dw-line: var(--border-soft);
+    --dw-line-strong: var(--border-strong);
+    --dw-glass: var(--bg-glass);
+    --dw-glass-line: var(--glass-border, var(--border-soft));
+    --dw-accent: var(--accent-primary);
+    --dw-accent-ink: var(--button-primary-ink, var(--ds-accent-ink));
+    /* Alias only. The ring itself is --focus-ring, defined once in
+       design-system.css; this name stays so existing call sites resolve. */
+    --dw-focus: var(--focus-ring);
+    --dw-shadow: var(--shadow-soft);
+    --dw-shadow-strong: var(--shadow-strong);
+    --dw-grid-dot: color-mix(in oklab, var(--text-subtle) 24%, transparent);
+    --dw-hover-wash: color-mix(in oklab, var(--text-strong) 5%, transparent);
+    --dw-raise-wash: color-mix(in oklab, var(--text-strong) 8%, transparent);
+    /* sticky note materials: 6 muted paper tints + one shared dark ink.
+       These are physical materials (paper), not chrome, literal oklch
+       is sanctioned here, same as atmosphere scenes. */
+    --dw-sticky-ink: oklch(28% 0.025 80);
+    --dw-sticky-ink-soft: oklch(38% 0.03 80);
+    --dw-sticky-1: oklch(88% 0.07 95);
+    --dw-sticky-2: oklch(87% 0.06 55);
+    --dw-sticky-3: oklch(87% 0.055 145);
+    --dw-sticky-4: oklch(87% 0.05 225);
+    --dw-sticky-5: oklch(87% 0.055 310);
+    --dw-sticky-6: oklch(88% 0.028 260);
+    /* atmosphere identity tints, used for shelf-card dots and picker
+       swatches; they represent the scenes, so literal values allowed. */
+    --dw-atmo-minimal: oklch(70% 0.02 252);
+    --dw-atmo-library: oklch(75% 0.1 75);
+    --dw-atmo-cyber-lab: oklch(72% 0.14 230);
+    --dw-atmo-command: oklch(74% 0.09 150);
+    --dw-atmo-coffee: oklch(70% 0.07 60);
+    --dw-atmo-forest: oklch(64% 0.1 150);
+    --dw-atmo-night-city: oklch(64% 0.12 290);
+    --dw-atmo-paper: oklch(92% 0.03 90);
+    --dw-atmo-snow: oklch(92% 0.03 240);
+    --dw-atmo-office: oklch(80% 0.04 230);
+    --dw-atmo-luxury: oklch(78% 0.12 85);
+    /* premium gold (locks only, sanctioned premium color) */
+    --dw-gold: #e8b64c;
+    font-family: var(--font-sans);
+    color: var(--dw-ink);
+}
+
+/* The editor root is an app frame: it full-bleeds inside .hq-main by
+   eating the container padding, owns its own scroll (stage scrolls,
+   chrome floats), and isolates its z-index stack. contain: layout makes
+   position: fixed children resolve against .dw, which is exactly what
+   the floating chrome wants. */
+.dw {
+    position: relative;
+    isolation: isolate;
+    contain: layout style;
+    margin: calc(-1 * var(--surface-padding, 20px));
+    height: calc(100vh - var(--vd-top-h, 72px) - 16px);
+    height: calc(100dvh - var(--vd-top-h, 72px) - 16px);
+    min-height: 480px;
+    overflow: hidden;
+    border-radius: var(--radius-lg, 12px);
+    background: var(--dw-canvas);
+    /* The writing sheet: a page floating on the atmosphere. Derived from the
+       local surface tokens so it adapts to every atmosphere (incl. paper). */
+    --dw-sheet: color-mix(in oklab, var(--dw-surface) 72%, var(--dw-canvas));
+    --dw-sheet-line: color-mix(in oklab, var(--dw-ink) 11%, transparent);
+    --dw-sheet-shadow:
+        0 1px 0 color-mix(in oklab, #fff 5%, transparent),
+        0 30px 70px -28px color-mix(in oklab, #000 70%, transparent),
+        0 8px 24px -16px color-mix(in oklab, #000 60%, transparent);
+}
+
+/* Full-viewport editor: no workspace rail, no top bar. The floating .dw-bar
+   is the only chrome; the atmosphere fills the surround. */
+body.vd-immersive .dw,
+.dw--immersive {
+    margin: 0;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
+    border-radius: 0;
+}
+
+/* =====================================================================
+   2. INTERACTIVE BASELINE
+   ===================================================================== */
+
+.dw :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+.dw-home :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+.dw :is(input, textarea, select):focus-visible,
+.dw-home :is(input, textarea, select):focus-visible {
+    outline-offset: -2px;
+}
+.dw [contenteditable]:focus,
+.dw [contenteditable]:focus-visible {
+    outline: none;
+    caret-color: var(--dw-accent);
+}
+
+.dw ::selection,
+.dw-home ::selection {
+    background: color-mix(in oklab, var(--dw-accent) 30%, transparent);
+}
+
+.dw button,
+.dw-home button {
+    font-family: inherit;
+    color: inherit;
+}
+
+/* Quiet button primitives used across chrome */
+.dw-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 7px 13px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--dw-ink);
+    background: var(--dw-hover-wash);
+    border: 1px solid var(--dw-line);
+    border-radius: var(--radius-sm, 8px);
+    cursor: pointer;
+    transition:
+        background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        transform var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-btn:hover {
+    background: var(--dw-raise-wash);
+    border-color: var(--dw-line-strong);
+}
+.dw-btn:active {
+    transform: scale(0.98);
+}
+.dw-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+    transform: none;
+}
+.dw-btn--primary {
+    color: var(--dw-accent-ink);
+    background: var(--dw-accent);
+    border-color: transparent;
+}
+.dw-btn--primary:hover {
+    background: var(--ds-accent-hover, var(--dw-accent));
+    border-color: transparent;
+}
+
+.dw-iconbtn,
+.dw-bar__action,
+.dw-block__tool,
+.dw-ai__close,
+.dw-present__close {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    color: var(--dw-ink-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm, 8px);
+    cursor: pointer;
+    transition:
+        background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        transform var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+:is(.dw-iconbtn, .dw-bar__action, .dw-block__tool, .dw-ai__close, .dw-present__close) svg {
+    width: 16px;
+    height: 16px;
+}
+:is(.dw-iconbtn, .dw-bar__action, .dw-block__tool, .dw-ai__close, .dw-present__close):hover {
+    color: var(--dw-ink);
+    background: var(--dw-hover-wash);
+}
+:is(.dw-iconbtn, .dw-bar__action, .dw-block__tool, .dw-ai__close, .dw-present__close):active {
+    transform: scale(0.94);
+}
+:is(.dw-iconbtn, .dw-bar__action, .dw-block__tool, .dw-ai__close, .dw-present__close):disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+:is(.dw-iconbtn, .dw-bar__action).is-active,
+:is(.dw-iconbtn, .dw-bar__action)[aria-pressed="true"] {
+    color: var(--dw-accent);
+    background: color-mix(in oklab, var(--dw-accent) 12%, transparent);
+}
+
+.dw-kbd,
+.dw-bar__hint kbd {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 5px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.3;
+    color: var(--dw-ink-subtle);
+    background: var(--dw-hover-wash);
+    border: 1px solid var(--dw-line);
+    border-radius: 6px;
+}
+
+/* Toggle switch (atmosphere sound, inspector flags) */
+.dw-switch {
+    position: relative;
+    width: 34px;
+    height: 20px;
+    flex: none;
+    padding: 0;
+    background: var(--dw-raise-wash);
+    border: 1px solid var(--dw-line);
+    border-radius: var(--ds-radius-sm, 3px);
+    cursor: pointer;
+    transition: background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: var(--ds-radius-sm, 3px);
+    background: var(--dw-ink-muted);
+    transition: translate var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-switch[aria-checked="true"],
+.dw-switch.is-on {
+    background: var(--dw-accent);
+    border-color: transparent;
+}
+.dw-switch[aria-checked="true"]::after,
+.dw-switch.is-on::after {
+    translate: 14px 0;
+    background: var(--dw-accent-ink);
+}
+
+/* Thin quiet scrollbars inside the app frame */
+.dw *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+.dw *::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--dw-ink-subtle) 35%, transparent);
+    border: 3px solid transparent;
+    background-clip: padding-box;
+    border-radius: var(--ds-radius-sm, 3px);
+}
+.dw *::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* =====================================================================
+   3. ATMOSPHERE LAYER
+   ---------------------------------------------------------------------
+   .dw-atmos sits behind everything; each [data-atmosphere] scene is
+   2-3 layered gradients + at most one slow (20-60s) keyframe whose
+   opacity amplitude never exceeds 6%, plus optional particle
+   pseudo-elements. Literal colors are the scene itself.
+   ===================================================================== */
+
+.dw-atmos {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+.dw-atmos__scene {
+    position: absolute;
+    inset: -2%;
+}
+.dw-atmos__scene::before,
+.dw-atmos__scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+.dw-atmos__vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(120% 90% at 50% 38%, transparent 55%, rgba(0, 0, 0, 0.26) 100%);
+}
+
+@keyframes dw-atmos-breathe {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.94;
+    }
+}
+
+/* ---- minimal: the canvas token as-is, one whisper of top light ---- */
+.dw[data-atmosphere="minimal"] .dw-atmos__scene {
+    background: radial-gradient(60% 40% at 50% 0%, color-mix(in oklab, var(--dw-accent) 4%, transparent), transparent 70%);
+}
+.dw[data-atmosphere="minimal"] .dw-atmos__vignette {
+    opacity: 0.5;
+}
+
+/* ---- library: warm amber lamplight, dust motes ---- */
+.dw[data-atmosphere="library"] .dw-atmos__scene {
+    background:
+        radial-gradient(48% 44% at 18% 18%, rgba(214, 158, 84, 0.17), transparent 68%),
+        radial-gradient(70% 60% at 84% 90%, rgba(112, 74, 40, 0.12), transparent 70%),
+        linear-gradient(180deg, #171209 0%, #100c08 58%, #0b0906 100%);
+    animation: dw-atmos-breathe 38s ease-in-out infinite;
+}
+.dw[data-atmosphere="library"] .dw-atmos__scene::after {
+    background-image:
+        radial-gradient(2px 2px at 22% 30%, rgba(232, 194, 126, 0.4), transparent 100%),
+        radial-gradient(1.5px 1.5px at 44% 62%, rgba(232, 194, 126, 0.28), transparent 100%),
+        radial-gradient(2px 2px at 68% 24%, rgba(232, 194, 126, 0.32), transparent 100%),
+        radial-gradient(1px 1px at 82% 52%, rgba(232, 194, 126, 0.24), transparent 100%),
+        radial-gradient(1.5px 1.5px at 12% 76%, rgba(232, 194, 126, 0.22), transparent 100%);
+    background-size: 420px 480px;
+    background-repeat: repeat;
+    opacity: 0.34;
+    animation: dw-motes-rise 52s linear infinite;
+}
+@keyframes dw-motes-rise {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(-16px, -480px, 0);
+    }
+}
+
+/* ---- cyber-lab: blue grid horizon ---- */
+.dw[data-atmosphere="cyber-lab"] .dw-atmos__scene {
+    background:
+        radial-gradient(80% 34% at 50% 80%, rgba(64, 120, 255, 0.15), transparent 72%),
+        linear-gradient(180deg, #0a0f1e 0%, #0b1226 56%, #0a1020 100%);
+    animation: dw-atmos-breathe 34s ease-in-out infinite;
+}
+.dw[data-atmosphere="cyber-lab"] .dw-atmos__scene::before {
+    inset: auto 0 0 0;
+    height: 52%;
+    background-image:
+        linear-gradient(rgba(96, 144, 255, 0.13) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(96, 144, 255, 0.13) 1px, transparent 1px);
+    background-size: 46px 46px;
+    transform: perspective(620px) rotateX(58deg);
+    transform-origin: 50% 100%;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 55%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 55%);
+}
+
+/* ---- command: near-black, faint scanline sweep ---- */
+.dw[data-atmosphere="command"] .dw-atmos__scene {
+    background:
+        radial-gradient(70% 50% at 50% 30%, rgba(120, 200, 150, 0.05), transparent 72%),
+        linear-gradient(180deg, #060708 0%, #08090b 100%);
+}
+.dw[data-atmosphere="command"] .dw-atmos__scene::after {
+    top: -34%;
+    height: 30%;
+    background: linear-gradient(180deg, transparent 0%, rgba(140, 255, 190, 0.045) 50%, transparent 100%);
+    animation: dw-scan-sweep 26s linear infinite;
+}
+@keyframes dw-scan-sweep {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(0, 460%, 0);
+    }
+}
+
+/* ---- coffee: sepia window light ---- */
+.dw[data-atmosphere="coffee"] .dw-atmos__scene {
+    background:
+        radial-gradient(52% 44% at 82% 12%, rgba(255, 196, 120, 0.13), transparent 70%),
+        linear-gradient(200deg, #191009 0%, #120c07 55%, #0d0906 100%);
+    animation: dw-atmos-breathe 42s ease-in-out infinite;
+}
+.dw[data-atmosphere="coffee"] .dw-atmos__scene::before {
+    background: linear-gradient(
+        115deg,
+        transparent 30%,
+        rgba(255, 196, 120, 0.09) 41%,
+        transparent 47%,
+        transparent 53%,
+        rgba(255, 196, 120, 0.06) 61%,
+        transparent 67%
+    );
+}
+
+/* ---- forest: deep green, slow leaf shadows ---- */
+.dw[data-atmosphere="forest"] .dw-atmos__scene {
+    background:
+        radial-gradient(56% 46% at 30% 12%, rgba(52, 110, 70, 0.16), transparent 70%),
+        linear-gradient(180deg, #0a120c 0%, #08100b 55%, #060c08 100%);
+    animation: dw-atmos-breathe 46s ease-in-out infinite;
+}
+.dw[data-atmosphere="forest"] .dw-atmos__scene::after {
+    background-image:
+        radial-gradient(38% 30% at 20% 18%, rgba(0, 0, 0, 0.28), transparent 100%),
+        radial-gradient(30% 26% at 66% 10%, rgba(0, 0, 0, 0.24), transparent 100%),
+        radial-gradient(34% 28% at 88% 40%, rgba(0, 0, 0, 0.2), transparent 100%);
+    animation: dw-leaves-drift 56s ease-in-out infinite alternate;
+}
+@keyframes dw-leaves-drift {
+    from {
+        transform: translate3d(-18px, -8px, 0);
+    }
+    to {
+        transform: translate3d(18px, 10px, 0);
+    }
+}
+
+/* ---- night-city: indigo, distant bokeh ---- */
+.dw[data-atmosphere="night-city"] .dw-atmos__scene {
+    background:
+        radial-gradient(64% 46% at 50% 8%, rgba(110, 90, 255, 0.13), transparent 72%),
+        linear-gradient(180deg, #0a0a18 0%, #0d0c22 58%, #080714 100%);
+    animation: dw-atmos-breathe 40s ease-in-out infinite;
+}
+.dw[data-atmosphere="night-city"] .dw-atmos__scene::after {
+    background-image:
+        radial-gradient(4px 4px at 16% 68%, rgba(255, 190, 120, 0.2), transparent 100%),
+        radial-gradient(3px 3px at 34% 78%, rgba(120, 160, 255, 0.18), transparent 100%),
+        radial-gradient(5px 5px at 58% 72%, rgba(255, 170, 140, 0.14), transparent 100%),
+        radial-gradient(3px 3px at 76% 82%, rgba(150, 180, 255, 0.16), transparent 100%),
+        radial-gradient(4px 4px at 90% 70%, rgba(255, 200, 150, 0.12), transparent 100%);
+    background-size: 560px 420px;
+    background-repeat: repeat;
+    filter: blur(1.5px);
+    opacity: 0.7;
+    animation: dw-bokeh-drift 60s linear infinite;
+}
+@keyframes dw-bokeh-drift {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(-560px, 0, 0);
+    }
+}
+
+/* ---- paper: the light scene. Re-points the .dw local surface/ink
+   props to warm paper values so every surface inside goes light. ---- */
+.dw[data-atmosphere="paper"] {
+    --dw-surface: oklch(97% 0.018 90);
+    --dw-surface-raised: oklch(99% 0.01 95);
+    --dw-canvas: oklch(94% 0.024 90);
+    --dw-ink: oklch(25% 0.02 75);
+    --dw-ink-muted: oklch(41% 0.025 75);
+    --dw-ink-subtle: oklch(53% 0.03 80);
+    --dw-line: oklch(58% 0.045 85 / 0.34);
+    --dw-line-strong: oklch(48% 0.05 85 / 0.52);
+    --dw-glass: oklch(97% 0.018 92 / 0.82);
+    --dw-glass-line: oklch(55% 0.05 85 / 0.4);
+    --dw-shadow: 0 1px 0 oklch(100% 0 0 / 0.55), 0 10px 24px oklch(40% 0.05 80 / 0.16);
+    --dw-shadow-strong: 0 1px 0 oklch(100% 0 0 / 0.6), 0 22px 48px oklch(38% 0.05 80 / 0.24);
+    --dw-grid-dot: oklch(50% 0.04 85 / 0.3);
+    --dw-hover-wash: oklch(45% 0.04 85 / 0.08);
+    --dw-raise-wash: oklch(45% 0.04 85 / 0.13);
+    color-scheme: light;
+}
+.dw[data-atmosphere="paper"] .dw-atmos__scene {
+    background:
+        radial-gradient(70% 50% at 50% 0%, rgba(255, 255, 255, 0.55), transparent 68%),
+        linear-gradient(180deg, #f4ead8 0%, #efe3cd 58%, #e9dcc2 100%);
+}
+.dw[data-atmosphere="paper"] .dw-atmos__vignette {
+    background: radial-gradient(120% 90% at 50% 38%, transparent 60%, rgba(120, 90, 40, 0.12) 100%);
+}
+
+/* ---- snow: the bright winter scene. Light like paper but cool white,
+   with two drifting snowflake layers. Re-points the local surface/ink props
+   so every surface inside goes light, same technique as paper. ---- */
+.dw[data-atmosphere="snow"] {
+    --dw-surface: oklch(98% 0.006 240);
+    --dw-surface-raised: oklch(100% 0.004 240);
+    --dw-canvas: oklch(95% 0.013 240);
+    --dw-ink: oklch(28% 0.03 250);
+    --dw-ink-muted: oklch(44% 0.03 250);
+    --dw-ink-subtle: oklch(56% 0.03 245);
+    --dw-line: oklch(62% 0.04 245 / 0.32);
+    --dw-line-strong: oklch(52% 0.05 245 / 0.5);
+    --dw-glass: oklch(98% 0.01 240 / 0.82);
+    --dw-glass-line: oklch(60% 0.04 245 / 0.4);
+    --dw-shadow: 0 1px 0 oklch(100% 0 0 / 0.6), 0 10px 24px oklch(50% 0.06 250 / 0.14);
+    --dw-shadow-strong: 0 1px 0 oklch(100% 0 0 / 0.65), 0 22px 48px oklch(48% 0.06 250 / 0.2);
+    --dw-grid-dot: oklch(55% 0.04 245 / 0.28);
+    --dw-hover-wash: oklch(50% 0.05 250 / 0.07);
+    --dw-raise-wash: oklch(50% 0.05 250 / 0.11);
+    color-scheme: light;
+}
+.dw[data-atmosphere="snow"] .dw-atmos__scene {
+    background:
+        radial-gradient(78% 55% at 50% 0%, rgba(255, 255, 255, 0.7), transparent 66%),
+        linear-gradient(180deg, #eaf1fa 0%, #dde8f5 55%, #d3e0f0 100%);
+}
+/* near flake layer, bigger, faster */
+.dw[data-atmosphere="snow"] .dw-atmos__scene::before {
+    background-image:
+        radial-gradient(2.4px 2.4px at 12% 18%, rgba(255, 255, 255, 0.95), transparent 100%),
+        radial-gradient(2.8px 2.8px at 34% 42%, rgba(255, 255, 255, 0.9), transparent 100%),
+        radial-gradient(2px 2px at 58% 26%, rgba(255, 255, 255, 0.9), transparent 100%),
+        radial-gradient(2.6px 2.6px at 78% 54%, rgba(255, 255, 255, 0.92), transparent 100%),
+        radial-gradient(1.8px 1.8px at 90% 30%, rgba(255, 255, 255, 0.85), transparent 100%),
+        radial-gradient(2.2px 2.2px at 22% 72%, rgba(255, 255, 255, 0.9), transparent 100%);
+    background-size: 340px 420px;
+    background-repeat: repeat;
+    opacity: 0.92;
+    animation: dw-snow-near 13s linear infinite;
+}
+/* far flake layer, softer, slower, blurred for depth */
+.dw[data-atmosphere="snow"] .dw-atmos__scene::after {
+    background-image:
+        radial-gradient(3.4px 3.4px at 20% 24%, rgba(255, 255, 255, 0.8), transparent 100%),
+        radial-gradient(3.8px 3.8px at 48% 60%, rgba(255, 255, 255, 0.78), transparent 100%),
+        radial-gradient(3px 3px at 72% 38%, rgba(255, 255, 255, 0.8), transparent 100%),
+        radial-gradient(3.4px 3.4px at 86% 66%, rgba(255, 255, 255, 0.76), transparent 100%);
+    background-size: 480px 560px;
+    background-repeat: repeat;
+    opacity: 0.7;
+    filter: blur(0.5px);
+    animation: dw-snow-far 24s linear infinite;
+}
+.dw[data-atmosphere="snow"] .dw-atmos__vignette {
+    background: radial-gradient(120% 90% at 50% 30%, transparent 62%, rgba(90, 120, 170, 0.14) 100%);
+}
+/* Y translate is exactly one tile height, so the repeating field loops
+   seamlessly as it falls (no horizontal drift = no restart hitch). */
+@keyframes dw-snow-near {
+    from { transform: translate3d(0, -420px, 0); }
+    to { transform: translate3d(0, 0, 0); }
+}
+@keyframes dw-snow-far {
+    from { transform: translate3d(0, -560px, 0); }
+    to { transform: translate3d(0, 0, 0); }
+}
+
+/* ---- office: cool daylight gradient ---- */
+.dw[data-atmosphere="office"] .dw-atmos__scene {
+    background:
+        radial-gradient(70% 44% at 50% 0%, rgba(170, 200, 255, 0.11), transparent 70%),
+        radial-gradient(40% 50% at 6% 40%, rgba(190, 215, 255, 0.06), transparent 72%),
+        linear-gradient(180deg, #10141c 0%, #0e1218 55%, #0b0e14 100%);
+    animation: dw-atmos-breathe 36s ease-in-out infinite;
+}
+
+/* ---- luxury: gold-trimmed edge light (premium) ---- */
+.dw[data-atmosphere="luxury"] .dw-atmos__scene {
+    background:
+        radial-gradient(60% 20% at 50% 0%, rgba(232, 182, 76, 0.16), transparent 72%),
+        linear-gradient(180deg, #0e0c0a 0%, #100d09 55%, #0a0806 100%);
+    animation: dw-atmos-breathe 44s ease-in-out infinite;
+}
+.dw[data-atmosphere="luxury"] .dw-atmos__scene::before {
+    box-shadow:
+        inset 0 0 0 1px rgba(232, 182, 76, 0.12),
+        inset 0 40px 120px -60px rgba(232, 182, 76, 0.16);
+    border-radius: inherit;
+}
+
+/* =====================================================================
+   4. FLOATING TOP BAR
+   ===================================================================== */
+
+.dw-bar {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    translate: -50% 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: min(960px, calc(100% - 24px));
+    padding: 7px 10px;
+    background: var(--dw-glass);
+    border: 1px solid var(--dw-glass-line);
+    border-radius: 12px;
+    box-shadow: var(--dw-shadow);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    transition: opacity var(--motion-duration-medium, 180ms) var(--motion-ease-standard);
+}
+
+.dw--chrome-hidden .dw-bar,
+.dw--chrome-hidden .dw-side,
+.dw--chrome-hidden .dw-ai {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.dw-bar__back {
+    color: var(--dw-ink-muted);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    line-height: 1;
+    border-radius: 0;
+    transition:
+        background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-bar__back:hover {
+    color: var(--dw-ink);
+    background: var(--dw-hover-wash);
+}
+.dw-bar__back svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+    flex: none;
+    margin: auto;
+}
+
+.dw-bar__title {
+    min-width: 60px;
+    max-width: 260px;
+    padding: 6px 8px;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--dw-ink);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-sm, 8px);
+    text-overflow: ellipsis;
+    transition: background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-bar__title::placeholder {
+    color: var(--dw-ink-subtle);
+    font-weight: 500;
+}
+.dw-bar__title:hover {
+    background: var(--dw-hover-wash);
+}
+
+/* View switcher, segmented control, accent pill on active */
+.dw-views {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    background: var(--dw-hover-wash);
+    border-radius: 10px;
+}
+.dw-views > button {
+    padding: 5px 11px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--dw-ink-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+        color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-views > button:hover {
+    color: var(--dw-ink);
+}
+.dw-views > button.is-active,
+.dw-views > button[aria-pressed="true"] {
+    color: var(--dw-accent-ink);
+    background: var(--dw-accent);
+}
+
+/* Small-viewport fallback: engine swaps the segmented control for a
+   select below 600px (hidden by default). */
+.dw-viewselect {
+    display: none;
+    padding: 6px 10px;
+    font-size: 13px;
+    color: var(--dw-ink);
+    background: var(--dw-hover-wash);
+    border: 1px solid var(--dw-line);
+    border-radius: var(--radius-sm, 8px);
+}
+
+.dw-bar__actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+/* Status pill: Editing… → Saving… → Saved / error */
+.dw-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 6px;
+    font-size: 12.5px;
+    color: var(--dw-ink-muted);
+    white-space: nowrap;
+}
+.dw-status__dot {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: var(--ds-radius-sm, 3px);
+    background: var(--dw-ink-subtle);
+    transition: background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-status.is-saving .dw-status__dot,
+.dw-status[data-state="saving"] .dw-status__dot {
+    background: var(--dw-accent);
+    animation: dw-status-pulse 1.1s var(--motion-ease-standard) infinite;
+}
+.dw-status.is-saved .dw-status__dot,
+.dw-status[data-state="saved"] .dw-status__dot {
+    background: var(--ds-success, var(--dw-accent));
+}
+.dw-status.is-error .dw-status__dot,
+.dw-status[data-state="error"] .dw-status__dot {
+    background: var(--ds-danger);
+}
+.dw-status.is-error,
+.dw-status[data-state="error"] {
+    color: var(--ds-danger);
+}
+@keyframes dw-status-pulse {
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.55;
+        transform: scale(0.8);
+    }
+}
+
+/* =====================================================================
+   5. SIDEBAR DRAWER
+   ===================================================================== */
+
+.dw-side {
+    position: absolute;
+    top: 76px;
+    bottom: 14px;
+    left: 14px;
+    z-index: 30;
+    width: 264px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 14px;
+    overflow-y: auto;
+    background: var(--dw-surface);
+    border: 1px solid var(--dw-line);
+    border-radius: var(--radius-lg, 12px);
+    box-shadow: var(--dw-shadow);
+    transform: translateX(calc(-100% - 28px));
+    transition:
+        transform var(--motion-duration-medium, 180ms) var(--motion-ease-decelerate),
+        opacity var(--motion-duration-medium, 180ms) var(--motion-ease-standard);
+}
+.dw-side.is-open,
+.dw-side[data-open="true"] {
+    transform: translateX(0);
+}
+
+.dw-side__section {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.dw-side__label,
+.dw-side__head {
+    margin: 0 0 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--dw-ink-subtle);
+}
+.dw-side__close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+}
+
+/* Outline TOC inside the drawer (anchor children in SSR, the engine
+   emits button.dw-side__toc rows directly) */
+.dw-side__toc a,
+button.dw-side__toc {
+    display: block;
+    width: 100%;
+    padding: 5px 8px;
+    font-size: 13px;
+    font-family: inherit;
+    line-height: 1.4;
+    text-align: left;
+    color: var(--dw-ink-muted);
+    text-decoration: none;
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-side__toc a:hover,
+button.dw-side__toc:hover {
+    color: var(--dw-ink);
+    background: var(--dw-hover-wash);
+}
+.dw-side__toc a.is-active,
+.dw-side__toc a[aria-current="true"],
+button.dw-side__toc.is-active {
+    color: var(--dw-accent);
+    background: color-mix(in oklab, var(--dw-accent) 9%, transparent);
+}
+.dw-side__toc a[data-depth="2"],
+.dw-side__toc--h2 {
+    padding-left: 20px;
+    font-size: 12.5px;
+}
+.dw-side__toc a[data-depth="3"],
+.dw-side__toc--h3 {
+    padding-left: 32px;
+    font-size: 12.5px;
+}
+
+/* Connected rail + inspector rows */
+.dw-side__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 8px;
+    font-size: 12.5px;
+    color: var(--dw-ink-muted);
+    border-radius: 8px;
+}
+.dw-side__row strong {
+    font-weight: 600;
+    color: var(--dw-ink);
+}
+a.dw-side__row {
+    text-decoration: none;
+    transition: background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+a.dw-side__row:hover {
+    background: var(--dw-hover-wash);
+}
+
+/* =====================================================================
+   6. STAGE + DOCUMENT VIEW
+   ===================================================================== */
+
+.dw-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-padding-top: 96px;
+}
+
+/* SSR fallback article shares the prose styles below; the engine hides
+   it once mounted. */
+.dw.is-ready .dw-fallback,
+.dw[data-ready="true"] .dw-fallback,
+.dw--live .dw-fallback {
+    display: none;
+}
+
+/* The writing sheet owns the viewport: full height, docked to the bottom
+   edge, with slim atmosphere gutters at the sides. The prose measure is
+   carved out with the padding-inline max(), the sheet is wide, the text
+   column stays readable and centered. Clicking the open space below the
+   last block starts writing (wired in doc-world.js). */
+.dw-doc,
+.dw-fallback {
+    box-sizing: border-box;
+    width: calc(100% - clamp(24px, 3.5vw, 72px));
+    min-height: calc(100% - 74px);
+    margin: 74px auto 0;
+    padding: clamp(44px, 6vh, 76px)
+        max(calc((100% - 820px) / 2), clamp(36px, 5vw, 96px)) 24vh;
+    font-family: var(--dw-prose-font);
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--dw-ink);
+    background: var(--dw-sheet);
+    border: 1px solid var(--dw-sheet-line);
+    border-bottom: 0;
+    border-radius: 20px 20px 0 0;
+    box-shadow: var(--dw-sheet-shadow);
+}
+.dw-doc {
+    cursor: text;
+}
+/* Wider viewports: let the measure breathe a little more. */
+@media (min-width: 1500px) {
+    .dw-doc,
+    .dw-fallback {
+        padding-inline: max(
+            calc((100% - 880px) / 2),
+            clamp(36px, 5vw, 96px)
+        );
+    }
+}
+.dw-fallback img.dw-fallback__cover {
+    width: 100%;
+    max-height: 240px;
+    object-fit: cover;
+    border-radius: var(--radius-lg, 12px);
+    border: 1px solid var(--dw-line);
+}
+
+/* ---------------------------------------------------------- prose --- */
+:is(.dw-doc, .dw-fallback, .dw-present__slide, .dw-node, .dw-board__card) :is(h1, h2, h3) {
+    font-family: var(--dw-prose-font);
+    color: var(--dw-ink);
+    letter-spacing: -0.012em;
+    line-height: 1.25;
+}
+:is(.dw-doc, .dw-fallback) h1 {
+    margin: 1.1em 0 0.35em;
+    font-size: 28px;
+    font-weight: 700;
+}
+:is(.dw-doc, .dw-fallback) h2 {
+    margin: 1em 0 0.3em;
+    font-size: 21px;
+    font-weight: 600;
+}
+:is(.dw-doc, .dw-fallback) h3 {
+    margin: 0.9em 0 0.25em;
+    font-size: 17px;
+    font-weight: 600;
+}
+:is(.dw-doc, .dw-fallback) :is(h1, h2, h3):first-child {
+    margin-top: 0;
+}
+:is(.dw-doc, .dw-fallback, .dw-present__slide) p {
+    margin: 0.4em 0;
+}
+:is(.dw-doc, .dw-fallback, .dw-present__slide, .dw-node) a:not(.dw-mention) {
+    color: var(--dw-accent);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--dw-accent) 40%, transparent);
+    text-underline-offset: 2px;
+    transition: text-decoration-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+:is(.dw-doc, .dw-fallback, .dw-present__slide, .dw-node) a:not(.dw-mention):hover {
+    text-decoration-color: var(--dw-accent);
+}
+:is(.dw-doc, .dw-fallback, .dw-present__slide, .dw-node) :is(ul, ol) {
+    margin: 0.4em 0;
+    padding-left: 1.4em;
+}
+:is(.dw-doc, .dw-fallback, .dw-present__slide, .dw-node) li {
+    margin: 0.18em 0;
+}
+:is(.dw-doc, .dw-fallback, .dw-present__slide, .dw-node) li::marker {
+    color: var(--dw-ink-subtle);
+}
+:is(.dw-doc, .dw-fallback, .dw-node, .dw-board__card) code {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 1px 5px;
+    border-radius: 6px;
+    background: var(--dw-hover-wash);
+    border: 1px solid var(--dw-line);
+}
+:is(.dw-doc, .dw-fallback) pre {
+    margin: 0.6em 0;
+    padding: 14px 16px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-x: auto;
+    background: color-mix(in oklab, var(--dw-ink) 5%, transparent);
+    border: 1px solid var(--dw-line);
+    border-radius: 10px;
+}
+:is(.dw-doc, .dw-fallback) pre code {
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+/* quote: full 2px border + inset padding, never a side stripe */
+:is(.dw-doc, .dw-fallback, .dw-present__slide) blockquote,
+blockquote.dw-quote {
+    margin: 0.7em 0;
+    padding: 12px 16px;
+    font-style: italic;
+    color: var(--dw-ink-muted);
+    border: 2px solid var(--dw-line);
+    border-radius: 10px;
+}
+:is(.dw-doc, .dw-fallback, .dw-present__slide) blockquote p,
+blockquote.dw-quote p {
+    margin: 0.2em 0;
+}
+/* divider: hairline with a center dot */
+:is(.dw-doc, .dw-fallback) hr {
+    position: relative;
+    height: 1px;
+    margin: 1.4em 0;
+    border: 0;
+    background: var(--dw-line);
+    overflow: visible;
+}
+:is(.dw-doc, .dw-fallback) hr::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 5px;
+    height: 5px;
+    translate: -50% -50%;
+    border-radius: var(--ds-radius-sm, 3px);
+    background: var(--dw-line-strong);
+}
+:is(.dw-doc, .dw-fallback) img,
+.dw-image img {
+    max-width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--dw-line);
+}
+:is(.dw-doc, .dw-fallback, .dw-table) table {
+    width: 100%;
+    margin: 0.6em 0;
+    border-collapse: collapse;
+    font-size: 14px;
+    line-height: 1.5;
+}
+:is(.dw-doc, .dw-fallback, .dw-table) th {
+    padding: 8px 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: left;
+    color: var(--dw-ink-muted);
+    border-bottom: 1px solid var(--dw-line-strong);
+}
+:is(.dw-doc, .dw-fallback, .dw-table) td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--dw-line);
+    vertical-align: top;
+}
+:is(.dw-doc, .dw-fallback, .dw-table) tbody tr:hover td {
+    background: var(--dw-hover-wash);
+}
+
+/* checklist markup (ul.doc-check emitted by renderBlocksHtml) */
+:is(.dw-doc, .dw-fallback, .dw-present__slide) ul.doc-check {
+    list-style: none;
+    padding-left: 0;
+}
+:is(.dw-doc, .dw-fallback, .dw-present__slide) ul.doc-check li {
+    position: relative;
+    padding-left: 27px;
+    margin: 0.3em 0;
+}
+:is(.dw-doc, .dw-fallback, .dw-present__slide) ul.doc-check li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.28em;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--dw-line-strong);
+    border-radius: 6px;
+    background: transparent;
+    transition:
+        background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+:is(.dw-doc, .dw-fallback, .dw-present__slide) ul.doc-check li[data-checked="true"]::before {
+    background: var(--dw-accent);
+    border-color: var(--dw-accent);
+}
+:is(.dw-doc, .dw-fallback, .dw-present__slide) ul.doc-check li[data-checked="true"]::after {
+    content: "";
+    position: absolute;
+    left: 5.5px;
+    top: 0.42em;
+    width: 4px;
+    height: 8px;
+    border-right: 2px solid var(--dw-accent-ink);
+    border-bottom: 2px solid var(--dw-accent-ink);
+    transform: rotate(43deg);
+}
+:is(.dw-doc, .dw-fallback, .dw-present__slide) ul.doc-check li[data-checked="true"] {
+    color: var(--dw-ink-subtle);
+}
+
+/* callout markup (div.doc-callout in fragments) */
+:is(.dw-doc, .dw-fallback, .dw-present__slide) .doc-callout {
+    margin: 0.6em 0;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: color-mix(in oklab, var(--dw-accent) 8%, transparent);
+    border: 1px solid color-mix(in oklab, var(--dw-accent) 25%, transparent);
+}
+
+/* --------------------------------------------------------- blocks --- */
+.dw-block {
+    position: relative;
+    padding: 2px 6px;
+    margin: 0 -6px;
+    border-radius: 8px;
+    transition: background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-block:focus-within,
+.dw-block.is-focused {
+    background: color-mix(in oklab, var(--dw-ink) 3%, transparent);
+}
+.dw-block.is-dragging {
+    opacity: 0.45;
+}
+.dw-block.is-selected,
+.dw-block[data-selected="true"] {
+    background: color-mix(in oklab, var(--dw-accent) 8%, transparent);
+}
+
+/* drop indicator between blocks */
+.dw-dropline,
+.dw-doc__drop {
+    height: 2px;
+    margin: 2px 0;
+    border-radius: 2px;
+    background: var(--dw-accent);
+}
+
+/* hover action pill, floats at the block's top-right on hover */
+.dw-block__tools {
+    position: absolute;
+    top: -14px;
+    right: 4px;
+    z-index: 3;
+    display: flex;
+    gap: 1px;
+    padding: 3px;
+    background: var(--dw-surface);
+    border: 1px solid var(--dw-line);
+    border-radius: 10px;
+    box-shadow: var(--dw-shadow);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(2px);
+    transition:
+        opacity var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        transform var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-block:hover .dw-block__tools,
+.dw-block:focus-within .dw-block__tools,
+.dw-block__tools:focus-within {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+.dw-block__tools :is(.dw-iconbtn, .dw-block__tool) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    color: var(--dw-ink-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    transition:
+        background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-block__tools :is(.dw-iconbtn, .dw-block__tool):hover {
+    background: var(--dw-hover-wash);
+    color: var(--dw-ink);
+}
+.dw-block__tools :is(.dw-iconbtn, .dw-block__tool) svg {
+    width: 15px;
+    height: 15px;
+}
+
+/* left-gutter drag grip: small, quiet, revealed on block hover only */
+.dw-block__handle {
+    position: absolute;
+    top: 3px;
+    left: -32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    color: var(--dw-ink-subtle);
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    cursor: grab;
+    opacity: 0;
+    touch-action: none;
+    transition:
+        opacity var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-block:hover .dw-block__handle,
+.dw-block:focus-within .dw-block__handle {
+    opacity: 1;
+}
+.dw-block__handle:hover {
+    background: var(--dw-hover-wash);
+    color: var(--dw-ink-muted);
+}
+.dw-block__handle:active {
+    cursor: grabbing;
+}
+.dw-block__handle svg {
+    width: 15px;
+    height: 15px;
+}
+/* On narrow sheets the gutter collapses; tuck the grip just inside. */
+@media (max-width: 720px) {
+    .dw-block__handle {
+        left: -26px;
+    }
+}
+
+.dw-block__body {
+    min-height: 1.2em;
+}
+/* Placeholders are driven by an `is-empty` class that doc-world.js toggles in
+   makeEditable() from the live textContent. Pure-CSS :empty/:has heuristics
+   gave false positives: contenteditable frequently leaves the seeded <p></p>
+   beside newly typed text, so :has(> p:only-child:empty) kept matching and the
+   grey hint overlapped real content. The class is authoritative. */
+.dw-block__body.is-empty[data-placeholder],
+.dw-block__body [data-placeholder].is-empty {
+    position: relative;
+}
+.dw-block__body.is-empty[data-placeholder]::before,
+.dw-block__body [data-placeholder].is-empty::before {
+    content: attr(data-placeholder);
+    position: absolute;
+    inset: 0 auto auto 0;
+    color: var(--dw-ink-subtle);
+    pointer-events: none;
+}
+/* Quote chrome has its own padding, sit the hint where the caret is. */
+blockquote.dw-block__body.is-empty[data-placeholder]::before {
+    inset: 12px auto auto 16px;
+}
+
+/* code block: lang chip pinned top-right */
+.dw-block[data-type="code"],
+.dw-block--code {
+    position: relative;
+}
+.dw-block__lang,
+.dw-block[data-lang]:not([data-lang=""])::after {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    padding: 2px 7px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dw-ink-subtle);
+    background: var(--dw-surface);
+    border: 1px solid var(--dw-line);
+    border-radius: 6px;
+    pointer-events: none;
+}
+.dw-block[data-lang]:not([data-lang=""])::after {
+    content: attr(data-lang);
+}
+
+/* sticky note: muted paper tint, dark ink, faint alternating rotation */
+.dw-block[data-type="sticky"],
+.dw-block--sticky,
+.dw-node[data-type="sticky"] {
+    --dw-sticky-c: var(--dw-sticky-1);
+    padding: 14px 16px;
+    margin: 0.5em -6px;
+    color: var(--dw-sticky-ink);
+    background: var(--dw-sticky-c);
+    border-radius: 6px;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 6px 14px rgba(0, 0, 0, 0.28);
+    rotate: -0.4deg;
+}
+:is(.dw-block[data-type="sticky"], .dw-block--sticky, .dw-node[data-type="sticky"]):nth-of-type(even) {
+    rotate: 0.4deg;
+}
+:is(.dw-block[data-type="sticky"], .dw-node[data-type="sticky"]) :is(a, code) {
+    color: var(--dw-sticky-ink);
+    border-color: color-mix(in oklab, var(--dw-sticky-ink) 25%, transparent);
+    background: color-mix(in oklab, var(--dw-sticky-ink) 8%, transparent);
+}
+:is(.dw-block, .dw-node)[data-color="1"] { --dw-sticky-c: var(--dw-sticky-1); }
+:is(.dw-block, .dw-node)[data-color="2"] { --dw-sticky-c: var(--dw-sticky-2); }
+:is(.dw-block, .dw-node)[data-color="3"] { --dw-sticky-c: var(--dw-sticky-3); }
+:is(.dw-block, .dw-node)[data-color="4"] { --dw-sticky-c: var(--dw-sticky-4); }
+:is(.dw-block, .dw-node)[data-color="5"] { --dw-sticky-c: var(--dw-sticky-5); }
+:is(.dw-block, .dw-node)[data-color="6"] { --dw-sticky-c: var(--dw-sticky-6); }
+:is(.dw-block, .dw-node)[data-type="sticky"] :is(p, div):first-child {
+    margin-top: 0;
+}
+:is(.dw-block, .dw-node)[data-type="sticky"] :is(p, div):last-child {
+    margin-bottom: 0;
+}
+
+/* sticky color dots (per-block color picker) */
+.dw-colordot {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: var(--ds-radius-sm, 3px);
+    cursor: pointer;
+    background: var(--dw-sticky-c, var(--dw-sticky-1));
+    transition: transform var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-colordot:hover {
+    transform: scale(1.06);
+}
+.dw-colordot.is-active,
+.dw-colordot[aria-pressed="true"] {
+    box-shadow: 0 0 0 2px var(--dw-accent);
+}
+
+/* callout tones on the block wrapper */
+.dw-block[data-type="callout"],
+.dw-block--callout,
+.dw-node[data-type="callout"] {
+    margin: 0.5em -6px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: color-mix(in oklab, var(--dw-accent) 8%, transparent);
+    border: 1px solid color-mix(in oklab, var(--dw-accent) 25%, transparent);
+}
+:is(.dw-block, .dw-node)[data-tone="warn"] {
+    background: color-mix(in oklab, var(--ds-warning, var(--dw-accent)) 9%, transparent);
+    border-color: color-mix(in oklab, var(--ds-warning, var(--dw-accent)) 28%, transparent);
+}
+:is(.dw-block, .dw-node)[data-tone="success"] {
+    background: color-mix(in oklab, var(--ds-success, var(--dw-accent)) 9%, transparent);
+    border-color: color-mix(in oklab, var(--ds-success, var(--dw-accent)) 28%, transparent);
+}
+:is(.dw-block, .dw-node)[data-type="callout"] :is(p, div):first-child {
+    margin-top: 0;
+}
+:is(.dw-block, .dw-node)[data-type="callout"] :is(p, div):last-child {
+    margin-bottom: 0;
+}
+
+/* embed block: quiet link card */
+.dw-block[data-type="embed"] .dw-embed,
+.dw-embed {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0.5em 0;
+    padding: 11px 14px;
+    color: var(--dw-ink);
+    text-decoration: none;
+    background: var(--dw-surface);
+    border: 1px solid var(--dw-line);
+    border-radius: 10px;
+    transition:
+        border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        transform var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-embed:hover {
+    border-color: var(--dw-line-strong);
+    transform: translateY(-1px);
+}
+.dw-embed svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: var(--dw-ink-subtle);
+}
+.dw-embed small {
+    margin-left: auto;
+    font-size: 11.5px;
+    color: var(--dw-ink-subtle);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 40%;
+}
+
+/* AI-authored block: quiet glow ring + attribution on hover, no stripe */
+.dw-block[data-ai="true"]:hover,
+.dw-block--ai:hover {
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--dw-accent) 30%, transparent);
+}
+/* canvas nodes keep their depth shadow under the ring */
+.dw-node--ai:not(.is-selected):hover {
+    box-shadow:
+        0 0 0 1px color-mix(in oklab, var(--dw-accent) 30%, transparent),
+        var(--dw-shadow);
+}
+.dw-block[data-ai="true"]:hover::after,
+.dw-block--ai:hover::after,
+.dw-node--ai:hover::after {
+    content: "Astral";
+    position: absolute;
+    top: -8px;
+    right: 8px;
+    padding: 1px 7px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--dw-accent);
+    background: var(--dw-surface);
+    border: 1px solid color-mix(in oklab, var(--dw-accent) 30%, transparent);
+    border-radius: var(--ds-radius-sm, 3px);
+    pointer-events: none;
+}
+
+/* inline image insert panel (replaces window.prompt) */
+.dw-inlinepanel {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 0.4em 0;
+    padding: 8px;
+    background: var(--dw-surface);
+    border: 1px solid var(--dw-line-strong);
+    border-radius: 10px;
+    box-shadow: var(--dw-shadow);
+}
+.dw-inlinepanel input,
+.dw-url-panel__input,
+.dw-edge-editor__input,
+.dw-icon-picker__input {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 10px;
+    font-size: 13px;
+    color: var(--dw-ink);
+    background: var(--dw-hover-wash);
+    border: 1px solid var(--dw-line);
+    border-radius: 8px;
+    transition: border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-inlinepanel input::placeholder,
+:is(.dw-url-panel__input, .dw-edge-editor__input, .dw-icon-picker__input)::placeholder {
+    color: var(--dw-ink-subtle);
+}
+:is(.dw-url-panel__input, .dw-edge-editor__input, .dw-icon-picker__input):hover {
+    border-color: var(--dw-line-strong);
+}
+
+/* ------------------------------------------------------- mentions --- */
+.dw-mention {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+    padding: 0 6px;
+    color: var(--dw-accent);
+    font-weight: 500;
+    text-decoration: none;
+    background: color-mix(in oklab, var(--dw-accent) 8%, transparent);
+    border-radius: 6px;
+    transition:
+        background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        transform var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-mention:hover {
+    background: color-mix(in oklab, var(--dw-accent) 15%, transparent);
+    transform: translateY(-1px);
+}
+
+/* =====================================================================
+   7. CANVAS VIEW
+   ===================================================================== */
+
+.dw-canvas {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.dw-canvas.is-panning,
+.dw-canvas[data-panning="true"] {
+    cursor: grabbing;
+}
+.dw-canvas.is-connecting,
+.dw-canvas[data-connecting="true"] {
+    cursor: crosshair;
+}
+
+/* plane carries the camera transform; the dot grid lives here so it
+   scales with zoom for free */
+.dw-canvas__plane {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transform-origin: 0 0;
+    background-image: radial-gradient(circle, var(--dw-grid-dot) 1px, transparent 1.5px);
+    background-size: 28px 28px;
+}
+
+.dw-node {
+    position: absolute;
+    min-width: 120px;
+    padding: 12px 14px;
+    font-family: var(--dw-prose-font);
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--dw-ink);
+    background: var(--dw-surface);
+    border: 1px solid var(--dw-line);
+    border-radius: 12px;
+    box-shadow: var(--dw-shadow);
+    transition:
+        border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        box-shadow var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-node:hover {
+    border-color: var(--dw-line-strong);
+}
+.dw-node.is-selected,
+.dw-node[data-selected="true"] {
+    box-shadow:
+        0 0 0 2px var(--dw-accent),
+        var(--dw-shadow);
+}
+.dw-node.is-dragging {
+    box-shadow: var(--dw-shadow-strong);
+    cursor: grabbing;
+    z-index: 5;
+    transition: none;
+}
+.dw-node :is(h1, h2, h3) {
+    margin: 0 0 0.25em;
+    font-size: 15.5px;
+    font-weight: 600;
+}
+.dw-node p {
+    margin: 0.2em 0;
+}
+.dw-node pre {
+    margin: 0.3em 0;
+    padding: 10px 12px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    overflow-x: auto;
+    background: color-mix(in oklab, var(--dw-ink) 5%, transparent);
+    border: 1px solid var(--dw-line);
+    border-radius: 8px;
+}
+
+/* right-edge resize handle */
+.dw-node__resize {
+    position: absolute;
+    top: 18%;
+    bottom: 18%;
+    right: -4px;
+    width: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    cursor: ew-resize;
+    touch-action: none;
+    transition: background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-node:hover .dw-node__resize,
+.dw-node__resize:hover,
+.dw-node__resize:focus-visible {
+    background: color-mix(in oklab, var(--dw-accent) 45%, transparent);
+}
+
+/* connection ports */
+.dw-node__port {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    padding: 0;
+    border: 1.5px solid var(--dw-accent);
+    border-radius: var(--ds-radius-sm, 3px);
+    background: var(--dw-canvas);
+    cursor: crosshair;
+    opacity: 0;
+    transition:
+        opacity var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        transform var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-node:hover .dw-node__port,
+.dw-node.is-selected .dw-node__port,
+.dw-node__port:focus-visible,
+.dw-canvas.is-connecting .dw-node__port {
+    opacity: 1;
+}
+.dw-node__port:hover {
+    transform: scale(1.08);
+}
+.dw-node__port[data-side="left"] {
+    left: -6px;
+    top: calc(50% - 5.5px);
+}
+.dw-node__port[data-side="right"] {
+    right: -6px;
+    top: calc(50% - 5.5px);
+}
+.dw-node__port[data-side="top"] {
+    top: -6px;
+    left: calc(50% - 5.5px);
+}
+.dw-node__port[data-side="bottom"] {
+    bottom: -6px;
+    left: calc(50% - 5.5px);
+}
+
+/* edges SVG layer */
+.dw-edges {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: visible;
+    pointer-events: none;
+}
+.dw-edges path {
+    fill: none;
+    stroke: var(--ds-border-strong, var(--dw-line-strong));
+    stroke-width: 1.5;
+}
+.dw-edges path.is-active,
+.dw-edges path[data-selected="true"] {
+    stroke: var(--dw-accent);
+}
+.dw-edges marker path,
+.dw-edges .dw-edge__arrow {
+    fill: var(--ds-border-strong, var(--dw-line-strong));
+    stroke: none;
+}
+.dw-edges text,
+.dw-edge__label {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    fill: var(--dw-ink-muted);
+}
+/* HTML label pill variant (when engine renders labels as divs) */
+div.dw-edge__label {
+    position: absolute;
+    translate: -50% -50%;
+    padding: 2px 8px;
+    color: var(--dw-ink-muted);
+    background: var(--dw-surface);
+    border: 1px solid var(--dw-line);
+    border-radius: var(--ds-radius-sm, 3px);
+    pointer-events: auto;
+    white-space: nowrap;
+}
+
+/* frames: canvas group rects */
+.dw-frame {
+    position: absolute;
+    border: 1.5px dashed var(--dw-line-strong);
+    border-radius: 12px;
+    background: color-mix(in oklab, var(--dw-ink) 2%, transparent);
+    transition: border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-frame:hover {
+    border-color: color-mix(in oklab, var(--dw-accent) 55%, transparent);
+}
+.dw-frame__title {
+    position: absolute;
+    top: 0;
+    left: 12px;
+    translate: 0 -50%;
+    max-width: calc(100% - 24px);
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--dw-ink-muted);
+    background: var(--dw-surface);
+    border: 1px solid var(--dw-line);
+    border-radius: 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* marquee selection */
+.dw-marquee {
+    position: absolute;
+    border: 1px solid var(--dw-accent);
+    background: color-mix(in oklab, var(--dw-accent) 10%, transparent);
+    border-radius: 4px;
+    pointer-events: none;
+}
+
+/* zoom readout chip */
+.dw-canvas__zoom {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    padding: 4px 9px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--dw-ink-subtle);
+    background: var(--dw-surface);
+    border: 1px solid var(--dw-line);
+    border-radius: 8px;
+    pointer-events: none;
+}
+
+/* empty canvas teaching copy */
+.dw-canvas__hint,
+.dw-canvas__empty {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    font-size: 13.5px;
+    color: var(--dw-ink-subtle);
+    pointer-events: none;
+}
+
+/* =====================================================================
+   8. OUTLINE VIEW
+   ===================================================================== */
+
+.dw-outline {
+    width: min(72ch, calc(100% - 40px));
+    margin-inline: auto;
+    padding: 88px 0 30vh;
+    font-family: var(--dw-prose-font);
+}
+.dw-outline__node {
+    position: relative;
+}
+.dw-outline__node[data-depth="2"] {
+    margin-left: 24px;
+}
+.dw-outline__node[data-depth="3"] {
+    margin-left: 48px;
+}
+.dw-outline__row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-outline__row:hover {
+    background: var(--dw-hover-wash);
+}
+.dw-outline__row.is-active,
+.dw-outline__row[aria-current="true"] {
+    color: var(--dw-accent);
+    background: color-mix(in oklab, var(--dw-accent) 8%, transparent);
+}
+:is(.dw-outline__node[data-level="1"], .dw-outline__node--h1) > .dw-outline__row {
+    font-size: 18px;
+    font-weight: 600;
+}
+:is(.dw-outline__node[data-level="2"], .dw-outline__node--h2) > .dw-outline__row {
+    font-size: 15.5px;
+    font-weight: 600;
+}
+:is(.dw-outline__node[data-level="3"], .dw-outline__node--h3) > .dw-outline__row {
+    font-size: 14px;
+    font-weight: 600;
+}
+.dw-outline__toggle,
+.dw-outline__caret {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    flex: none;
+    padding: 0;
+    color: var(--dw-ink-subtle);
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    transition:
+        transform var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-outline__toggle::before {
+    content: "";
+    width: 0;
+    height: 0;
+    border-left: 5px solid currentColor;
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+}
+.dw-outline__toggle:hover,
+.dw-outline__caret:hover {
+    color: var(--dw-ink);
+}
+.dw-outline__caret svg {
+    width: 13px;
+    height: 13px;
+}
+.dw-outline__node.is-open > .dw-outline__row .dw-outline__toggle,
+.dw-outline__node[data-open="true"] > .dw-outline__row .dw-outline__toggle,
+.dw-outline__toggle[aria-expanded="true"],
+.dw-outline__caret[aria-expanded="true"] {
+    transform: rotate(90deg);
+}
+.dw-outline__count {
+    margin-left: auto;
+    padding: 1px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--dw-ink-subtle);
+    background: var(--dw-hover-wash);
+    border-radius: var(--ds-radius-sm, 3px);
+}
+.dw-outline__children {
+    overflow: hidden;
+}
+.dw-outline__node:not(.is-open):not([data-open="true"]):not(:has(> .dw-outline__row .dw-outline__caret)) > .dw-outline__children,
+.dw-outline__node.is-collapsed > .dw-outline__children {
+    display: none;
+}
+/* non-heading content preview lines under a heading */
+.dw-outline__leaf,
+.dw-outline__item {
+    padding: 3px 10px 3px 38px;
+    font-size: 13px;
+    color: var(--dw-ink-muted);
+    border-radius: 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.dw-outline__leaf:hover,
+.dw-outline__item:hover {
+    background: var(--dw-hover-wash);
+    color: var(--dw-ink);
+}
+
+/* =====================================================================
+   9. BOARD VIEW
+   ===================================================================== */
+
+.dw-board {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(230px, 1fr));
+    gap: 14px;
+    align-items: start;
+    min-height: 100%;
+    padding: 88px 20px 32px;
+    /* Four 230px columns need ~1010px; scroll instead of clipping inside
+       the overflow-hidden stage when the frame is narrower. */
+    overflow-x: auto;
+}
+.dw-board__col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 220px;
+    padding: 10px;
+    background: color-mix(in oklab, var(--dw-ink) 3%, transparent);
+    border: 1px solid var(--dw-line);
+    border-radius: 12px;
+}
+.dw-board__col.is-dropover,
+.dw-board__col.is-drop,
+.dw-board__col[data-dropover="true"] {
+    border-color: color-mix(in oklab, var(--dw-accent) 50%, transparent);
+    background: color-mix(in oklab, var(--dw-accent) 5%, transparent);
+}
+.dw-board__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--dw-ink-muted);
+}
+.dw-board__head::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: var(--ds-radius-sm, 3px);
+    background: var(--dw-ink-subtle);
+}
+.dw-board__col[data-status="doing"] .dw-board__head::before {
+    background: var(--dw-accent);
+}
+.dw-board__col[data-status="done"] .dw-board__head::before {
+    background: var(--ds-success, var(--dw-accent));
+}
+.dw-board__count {
+    margin-left: auto;
+    min-width: 20px;
+    padding: 1px 7px;
+    font-size: 11px;
+    text-align: center;
+    letter-spacing: 0;
+    color: var(--dw-ink-subtle);
+    background: var(--dw-surface);
+    border-radius: var(--ds-radius-sm, 3px);
+}
+.dw-board__card {
+    padding: 10px 12px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--dw-ink);
+    background: var(--dw-surface);
+    border: 1px solid var(--dw-line);
+    border-radius: 10px;
+    box-shadow: var(--dw-shadow);
+    cursor: grab;
+    transition:
+        transform var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-board__card:hover {
+    transform: translateY(-1px);
+    border-color: var(--dw-line-strong);
+}
+.dw-board__card:active {
+    cursor: grabbing;
+}
+.dw-board__card.is-dragging {
+    opacity: 0.55;
+}
+.dw-board__col[data-status="done"] .dw-board__card {
+    opacity: 0.72;
+}
+.dw-board__col[data-status="done"] .dw-board__card:hover {
+    opacity: 1;
+}
+.dw-board__drop {
+    height: 2px;
+    margin: 0 4px;
+    border-radius: 2px;
+    background: var(--dw-accent);
+}
+/* Notes column: read-only chips for non-todo blocks */
+.dw-board__chip {
+    padding: 8px 10px;
+    font-size: 12.5px;
+    color: var(--dw-ink-muted);
+    border: 1px dashed var(--dw-line);
+    border-radius: 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.dw-board__empty {
+    padding: 18px 8px;
+    font-size: 12.5px;
+    text-align: center;
+    color: var(--dw-ink-subtle);
+}
+
+/* =====================================================================
+   10. PRESENT MODE
+   ===================================================================== */
+
+.dw-present {
+    position: absolute;
+    inset: 0;
+    z-index: 80;
+    display: grid;
+    place-items: center;
+    background: var(--dw-canvas);
+}
+.dw-present__slide {
+    width: min(60ch, calc(100% - 80px));
+    max-height: calc(100% - 120px);
+    overflow-y: auto;
+    font-family: var(--dw-prose-font);
+    font-size: 19px;
+    line-height: 1.75;
+    color: var(--dw-ink);
+    animation: dw-slide-in var(--motion-duration-medium, 220ms) var(--motion-ease-decelerate);
+}
+.dw-present__slide h1 {
+    margin: 0 0 0.5em;
+    font-size: 38px;
+    font-weight: 600;
+    letter-spacing: -0.016em;
+    line-height: 1.15;
+}
+.dw-present__slide h2 {
+    margin: 0 0 0.5em;
+    font-size: 29px;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.2;
+}
+.dw-present__slide h3 {
+    font-size: 22px;
+    font-weight: 600;
+}
+@keyframes dw-slide-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.dw-present__count,
+.dw-present__counter {
+    position: absolute;
+    right: 22px;
+    bottom: 18px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--dw-ink-subtle);
+}
+.dw-present__progress {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 2px;
+    background: var(--dw-accent);
+    /* width is a layout property; never transition it. The engine sets width
+       per slide and the change snaps (one slide-width, imperceptible). */
+    transition: none;
+}
+.dw-present__nav {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    gap: 4px;
+    opacity: 0.4;
+    transition: opacity var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-present__nav:hover,
+.dw-present__nav:focus-within {
+    opacity: 1;
+}
+
+/* =====================================================================
+   11. READ MODE
+   ===================================================================== */
+
+.dw--read .dw-bar,
+.dw--read .dw-side,
+.dw--read .dw-ai,
+.dw--read .dw-block__tools {
+    opacity: 0;
+    pointer-events: none;
+}
+.dw--read .dw-doc {
+    /* Keep the full-bleed sheet; narrow only the measure. The base rule's
+       percentage padding resolves against the stage, so a width override
+       without a padding override would crush the text to a sliver. */
+    padding-inline: max(calc((100% - 680px) / 2), clamp(36px, 5vw, 96px));
+    padding-top: 64px;
+    font-size: 17px;
+    line-height: 1.8;
+}
+.dw--read .dw-block:focus-within {
+    background: transparent;
+}
+/* one quiet exit affordance stays visible */
+.dw--read .dw-readexit {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 41;
+    opacity: 0.55;
+}
+.dw--read .dw-readexit:hover {
+    opacity: 1;
+}
+
+/* =====================================================================
+   12. AI DOCK
+   ===================================================================== */
+
+.dw-ai {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    z-index: 45;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    transition: opacity var(--motion-duration-medium, 180ms) var(--motion-ease-standard);
+}
+
+.dw-ai__orb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    color: var(--dw-accent);
+    background: var(--dw-surface);
+    border: 1px solid color-mix(in oklab, var(--dw-accent) 45%, transparent);
+    border-radius: var(--ds-radius-sm, 3px);
+    box-shadow: var(--dw-shadow);
+    cursor: pointer;
+    transition:
+        border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        transform var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-ai__orb svg {
+    width: 18px;
+    height: 18px;
+}
+.dw-ai__orb:hover {
+    border-color: var(--dw-accent);
+    transform: translateY(-1px);
+}
+.dw-ai__orb:active {
+    transform: scale(0.96);
+}
+/* idle shimmer: soft accent halo, 8s, subtle */
+.dw-ai__orb::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+    border-radius: inherit;
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--dw-accent) 26%, transparent), transparent 72%);
+    opacity: 0;
+    pointer-events: none;
+    animation: dw-orb-shimmer 8s var(--motion-ease-standard) infinite;
+}
+@keyframes dw-orb-shimmer {
+    0%,
+    100% {
+        opacity: 0;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+.dw-ai.is-thinking .dw-ai__orb,
+.dw-ai[data-thinking="true"] .dw-ai__orb {
+    border-color: var(--dw-accent);
+}
+
+.dw-ai__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 320px;
+    max-height: min(480px, calc(100dvh - 200px));
+    padding: 12px;
+    overflow-y: auto;
+    background: var(--dw-surface);
+    border: 1px solid var(--dw-line-strong);
+    border-radius: 12px;
+    box-shadow: var(--dw-shadow-strong);
+    transform-origin: 100% 100%;
+    animation: dw-pop var(--motion-duration-medium, 220ms) var(--motion-ease-decelerate);
+}
+.dw-ai:not(.is-open):not([data-open="true"]) .dw-ai__panel {
+    display: none;
+}
+@keyframes dw-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.dw-ai__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dw-ink);
+}
+
+.dw-ai__actions {
+    display: grid;
+    gap: 4px;
+}
+.dw-ai__action {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 10px;
+    font-size: 13.5px;
+    text-align: left;
+    color: var(--dw-ink);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    cursor: pointer;
+    transition:
+        background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-ai__action svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: var(--dw-accent);
+}
+.dw-ai__action:hover {
+    background: var(--dw-hover-wash);
+    border-color: var(--dw-line);
+}
+.dw-ai__action:active {
+    background: var(--dw-raise-wash);
+}
+.dw-ai__action:disabled {
+    opacity: 0.45;
+    cursor: default;
+    background: transparent;
+    border-color: transparent;
+}
+.dw-ai__action small {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--dw-ink-subtle);
+}
+
+/* Ask input row */
+.dw-ai__prompt,
+.dw-ai__askrow {
+    display: flex;
+    gap: 6px;
+}
+.dw-ai__prompt input,
+.dw-ai__ask {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    font-size: 13px;
+    color: var(--dw-ink);
+    background: var(--dw-hover-wash);
+    border: 1px solid var(--dw-line);
+    border-radius: 8px;
+    transition: border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-ai__prompt input::placeholder,
+.dw-ai__ask::placeholder {
+    color: var(--dw-ink-subtle);
+}
+.dw-ai__prompt input:hover,
+.dw-ai__ask:hover {
+    border-color: var(--dw-line-strong);
+}
+
+/* progress state: named phase + elapsed + a bar that eases toward done */
+.dw-ai__progress {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 7px 4px 4px;
+}
+/* author display: wins over the UA [hidden] rule, restore it explicitly */
+.dw-ai__progress[hidden] {
+    display: none;
+}
+.dw-ai__progresshead {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+    color: var(--dw-ink-muted);
+}
+.dw-ai__phase {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.dw-ai__elapsed {
+    flex: none;
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--dw-ink-subtle);
+}
+.dw-ai__bar {
+    height: 4px;
+    border-radius: var(--ds-radius-sm, 3px);
+    background: var(--dw-line);
+    overflow: hidden;
+}
+.dw-ai__bar > i {
+    display: block;
+    width: 4%;
+    height: 100%;
+    border-radius: var(--ds-radius-sm, 3px);
+    background: linear-gradient(
+        90deg,
+        color-mix(in oklab, var(--dw-accent) 70%, var(--dw-ink)),
+        var(--dw-accent)
+    );
+    transition: width 260ms var(--motion-ease-standard);
+}
+.dw-ai__progress[data-done="true"] .dw-ai__bar > i {
+    background: var(--ds-success, var(--dw-accent));
+}
+.dw-ai__progress[data-done="true"] .dw-ai__dots {
+    display: none;
+}
+.dw-ai__dots i {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--ds-radius-sm, 3px);
+    background: var(--dw-accent);
+    animation: dw-dots 1.2s var(--motion-ease-standard) infinite;
+}
+.dw-ai__dots i:nth-child(2) {
+    animation-delay: 0.15s;
+}
+.dw-ai__dots i:nth-child(3) {
+    animation-delay: 0.3s;
+}
+@keyframes dw-dots {
+    0%,
+    100% {
+        opacity: 0.35;
+        transform: translateY(0);
+    }
+    40% {
+        opacity: 1;
+        transform: translateY(-2px);
+    }
+}
+
+/* result preview */
+.dw-ai__result {
+    max-height: 220px;
+    padding: 10px 12px;
+    overflow-y: auto;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--dw-ink);
+    background: color-mix(in oklab, var(--dw-ink) 3%, transparent);
+    border: 1px solid var(--dw-line);
+    border-radius: 10px;
+}
+.dw-ai__result p {
+    margin: 0.3em 0;
+}
+.dw-ai__resultactions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+/* quiet inline message (errors, not-configured) */
+.dw-ai__note,
+.dw-ai__status {
+    padding: 8px 10px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--dw-ink-muted);
+    background: var(--dw-hover-wash);
+    border-radius: 8px;
+}
+.dw-ai__note.is-error,
+.dw-ai__note[data-tone="error"] {
+    color: var(--ds-danger);
+    background: color-mix(in oklab, var(--ds-danger) 8%, transparent);
+}
+.dw-ai__status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.dw-ai__status:empty {
+    display: none;
+}
+.dw-ai__statustext {
+    flex: 1;
+    min-width: 0;
+}
+.dw-ai__retry,
+.dw-ai__resultbtn {
+    flex: none;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--dw-accent);
+    background: color-mix(in oklab, var(--dw-accent) 10%, transparent);
+    border: 1px solid color-mix(in oklab, var(--dw-accent) 30%, transparent);
+    border-radius: var(--ds-radius-sm, 3px);
+    cursor: pointer;
+    transition: background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-ai__retry:hover,
+.dw-ai__resultbtn:hover {
+    background: color-mix(in oklab, var(--dw-accent) 16%, transparent);
+}
+.dw-ai__resultbtn--quiet {
+    color: var(--dw-ink-muted);
+    background: transparent;
+    border-color: var(--dw-line);
+}
+.dw-ai__resultbtn--quiet:hover {
+    background: var(--dw-hover-wash);
+}
+
+.dw-ai__foot {
+    font-size: 11px;
+    text-align: right;
+    color: var(--dw-ink-subtle);
+}
+
+/* =====================================================================
+   13. COMMAND PALETTE
+   ===================================================================== */
+
+.dw-palette {
+    position: absolute;
+    inset: 0;
+    z-index: 70;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: min(14vh, 120px);
+    background: color-mix(in oklab, var(--dw-canvas) 45%, transparent);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+.dw-palette[hidden] {
+    display: none;
+}
+.dw-palette__box {
+    display: flex;
+    flex-direction: column;
+    width: min(600px, calc(100% - 32px));
+    max-height: min(480px, 70vh);
+    overflow: hidden;
+    background: var(--dw-surface);
+    border: 1px solid var(--dw-line-strong);
+    border-radius: 12px;
+    box-shadow: var(--dw-shadow-strong);
+    animation: dw-pop var(--motion-duration-short, 180ms) var(--motion-ease-decelerate);
+}
+.dw-palette__input {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 15px;
+    color: var(--dw-ink);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--dw-line);
+}
+.dw-palette__input::placeholder {
+    color: var(--dw-ink-subtle);
+}
+.dw-palette__list,
+.dw-palette__results {
+    padding: 6px;
+    overflow-y: auto;
+}
+.dw-palette__group {
+    padding: 8px 10px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--dw-ink-subtle);
+}
+.dw-palette__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 13.5px;
+    text-align: left;
+    color: var(--dw-ink);
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-palette__item svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: var(--dw-ink-muted);
+}
+.dw-palette__item:hover {
+    background: var(--dw-hover-wash);
+}
+.dw-palette__item.is-active,
+.dw-palette__item[aria-selected="true"] {
+    background: color-mix(in oklab, var(--dw-accent) 12%, transparent);
+}
+.dw-palette__item .dw-kbd {
+    margin-left: auto;
+}
+.dw-palette__empty {
+    padding: 24px;
+    font-size: 13px;
+    text-align: center;
+    color: var(--dw-ink-muted);
+}
+
+/* =====================================================================
+   14. POPOVERS, slash menu, mention menu, generic menus, atmosphere
+   picker. Shared raised-surface base.
+   ===================================================================== */
+
+.dw-slash,
+.dw-mentionmenu,
+.dw-menu,
+.dw-atmosmenu,
+.dw-popover {
+    position: absolute;
+    z-index: 60;
+    min-width: 224px;
+    max-width: 320px;
+    max-height: 340px;
+    padding: 6px;
+    overflow-y: auto;
+    background: var(--dw-surface);
+    border: 1px solid var(--dw-line-strong);
+    border-radius: 10px;
+    box-shadow: var(--dw-shadow-strong);
+    animation: dw-pop var(--motion-duration-short, 160ms) var(--motion-ease-decelerate);
+}
+:is(.dw-slash, .dw-mentionmenu, .dw-menu, .dw-popover)[hidden] {
+    display: none;
+}
+
+:is(.dw-slash, .dw-mentionmenu, .dw-menu) button:not(.dw-iconbtn),
+.dw-slash__item,
+.dw-mentionmenu__item,
+.dw-menu__item,
+.dw-popover__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 7px 9px;
+    font-size: 13.5px;
+    text-align: left;
+    color: var(--dw-ink);
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+:is(.dw-slash, .dw-mentionmenu, .dw-menu) button:not(.dw-iconbtn):hover,
+:is(.dw-slash__item, .dw-mentionmenu__item, .dw-menu__item, .dw-popover__item):hover,
+:is(.dw-slash__item, .dw-mentionmenu__item, .dw-menu__item, .dw-popover__item).is-active,
+:is(.dw-slash__item, .dw-mentionmenu__item, .dw-menu__item, .dw-popover__item)[aria-selected="true"] {
+    background: var(--dw-hover-wash);
+}
+:is(.dw-slash__item, .dw-mentionmenu__item, .dw-menu__item, .dw-popover__item).is-active,
+:is(.dw-slash__item, .dw-mentionmenu__item, .dw-menu__item, .dw-popover__item)[aria-selected="true"] {
+    background: color-mix(in oklab, var(--dw-accent) 12%, transparent);
+}
+
+/* slash items carry an icon tile so the menu scans by shape */
+.dw-slash__icon {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex: none;
+    color: var(--dw-ink-muted);
+    background: var(--dw-hover-wash);
+    border: 1px solid var(--dw-line);
+    border-radius: 8px;
+}
+.dw-slash__icon svg {
+    width: 15px;
+    height: 15px;
+}
+.dw-slash__label {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+.dw-slash__label small {
+    font-size: 11.5px;
+    color: var(--dw-ink-subtle);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.dw-slash__group,
+.dw-popover__head {
+    padding: 7px 9px 3px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--dw-ink-subtle);
+}
+
+/* mention menu rows: doc icon + title */
+.dw-mentionmenu__item span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.dw-mentionmenu__icon {
+    flex: none;
+    font-size: 14px;
+    line-height: 1;
+}
+
+/* shared kbd hint footer */
+.dw-popover__hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    padding: 7px 9px 3px;
+    font-size: 11px;
+    color: var(--dw-ink-subtle);
+    border-top: 1px solid var(--dw-line);
+}
+
+/* ------------------------------------------- atmosphere picker ------ */
+.dw-atmosmenu,
+.dw-atmos-picker {
+    min-width: 312px;
+    max-width: 340px;
+    /* 11 swatches + the ambience mixer; scrolls if the frame is short. */
+    max-height: min(560px, calc(100dvh - 96px));
+}
+.dw-atmosmenu__grid,
+.dw-atmos-picker__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    padding: 4px;
+}
+.dw-atmosmenu__swatch {
+    position: relative;
+    height: 64px;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--dw-line);
+    border-radius: 10px;
+    background: transparent;
+    cursor: pointer;
+    transition:
+        border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        transform var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-atmosmenu__swatch::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        160deg,
+        color-mix(in oklab, var(--dw-swatch, var(--dw-atmo-minimal)) 32%, var(--dw-canvas)),
+        var(--dw-canvas) 82%
+    );
+}
+.dw-atmosmenu__swatch:hover {
+    border-color: var(--dw-line-strong);
+    transform: translateY(-1px);
+}
+.dw-atmosmenu__swatch.is-active,
+.dw-atmosmenu__swatch[aria-pressed="true"] {
+    border-color: var(--dw-accent);
+    box-shadow: 0 0 0 1px var(--dw-accent);
+}
+.dw-atmosmenu__swatch[data-atmosphere="minimal"] { --dw-swatch: var(--dw-atmo-minimal); }
+.dw-atmosmenu__swatch[data-atmosphere="library"] { --dw-swatch: var(--dw-atmo-library); }
+.dw-atmosmenu__swatch[data-atmosphere="cyber-lab"] { --dw-swatch: var(--dw-atmo-cyber-lab); }
+.dw-atmosmenu__swatch[data-atmosphere="command"] { --dw-swatch: var(--dw-atmo-command); }
+.dw-atmosmenu__swatch[data-atmosphere="coffee"] { --dw-swatch: var(--dw-atmo-coffee); }
+.dw-atmosmenu__swatch[data-atmosphere="forest"] { --dw-swatch: var(--dw-atmo-forest); }
+.dw-atmosmenu__swatch[data-atmosphere="night-city"] { --dw-swatch: var(--dw-atmo-night-city); }
+.dw-atmosmenu__swatch[data-atmosphere="paper"] { --dw-swatch: var(--dw-atmo-paper); }
+.dw-atmosmenu__swatch[data-atmosphere="office"] { --dw-swatch: var(--dw-atmo-office); }
+.dw-atmosmenu__swatch[data-atmosphere="luxury"] { --dw-swatch: var(--dw-atmo-luxury); }
+.dw-atmosmenu__swatch[data-atmosphere="paper"]::before {
+    background: linear-gradient(160deg, #f4ead8, #e9dcc2 82%);
+}
+.dw-atmosmenu__name {
+    position: absolute;
+    left: 8px;
+    bottom: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--dw-ink);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.dw-atmosmenu__swatch[data-atmosphere="paper"] .dw-atmosmenu__name {
+    color: oklch(30% 0.03 80);
+    text-shadow: none;
+}
+/* premium lock: gold, links to /premium */
+.dw-atmosmenu__lock,
+.dw-atmos-picker__lock {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--dw-gold);
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid color-mix(in oklab, var(--dw-gold) 55%, transparent);
+    border-radius: var(--ds-radius-sm, 3px);
+    text-decoration: none;
+}
+.dw-atmosmenu__lock svg,
+.dw-atmos-picker__lock svg {
+    width: 10px;
+    height: 10px;
+}
+.dw-atmosmenu__swatch.is-locked::before,
+.dw-atmosmenu__swatch[data-locked="true"]::before {
+    opacity: 0.55;
+}
+/* ambient sound toggle row */
+.dw-atmosmenu__sound {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 4px;
+    padding: 9px 9px 5px;
+    font-size: 12.5px;
+    color: var(--dw-ink-muted);
+    border-top: 1px solid var(--dw-line);
+}
+
+/* =====================================================================
+   15. HOME, the desk
+   ===================================================================== */
+
+/* Vertical stack: hero → type constellation → body. The earlier
+   grid-template-areas layout ("hero/quick/rails/shelf") went stale when the
+   markup moved rails + shelf inside .dw-home__body and added .dw-constellation
+  , only `hero` still bound, so .dw-home__body auto-placed into the 280px rails
+   column and the doc shelf collapsed on top of the rails on scroll. A flex
+   column that matches the real DOM cannot overlap. (.docs-app.dw-home, the
+   staff library, overrides this at higher specificity, untouched.) */
+.dw-home {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    align-items: stretch;
+}
+
+/* Section rhythm is deliberately NOT uniform. 24px (the base gap) links the
+   hero to the constellation it answers; the bands below are a different
+   subject, what you already own, so they open to 48px (24 gap + 24). The
+   JS-injected filter belongs TO the shelf, so the body tightens back under
+   it instead of taking the section break twice. */
+.dw-shared,
+.dw-homefilter,
+.dw-home__body,
+.dw-home__empty {
+    margin-top: 24px;
+}
+.dw-shared + .dw-home__body,
+.dw-homefilter + .dw-home__body {
+    margin-top: 0;
+}
+
+.dw-home__hero {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+/* eyebrow → title → deck: one thought, so it stays tight and steps by role
+   (4px label→title, 8px title→deck) rather than sharing the hero's gap. */
+.dw-home__intro {
+    max-width: 60ch;
+}
+.dw-home__eyebrow {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--dw-ink-subtle);
+}
+
+/* body: the doc shelf (fluid) beside a sticky rail column of shortcuts.
+   Areas, assigned to the real .dw-shelf / .dw-home__rails classes, place
+   them regardless of DOM order (markup is rails-first). */
+.dw-home__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    grid-template-areas: "shelf rails";
+    gap: 24px;
+    align-items: start;
+}
+.dw-home__hero h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    color: var(--dw-ink);
+}
+.dw-home__hero > p,
+.dw-home__intro > p {
+    margin: 8px 0 0;
+    max-width: 60ch;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--dw-ink-muted);
+}
+.dw-home__empty {
+    margin-bottom: 0;
+    max-width: 60ch;
+    padding: 24px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--dw-ink-muted);
+    background: var(--dw-surface);
+    border: 1px solid var(--dw-line);
+    border-radius: 12px;
+}
+
+/* type constellation */
+.dw-types,
+.dw-constellation {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+}
+.dw-type {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-height: 96px;
+    padding: 16px;
+    color: var(--dw-ink);
+    text-decoration: none;
+    background: var(--dw-surface);
+    border: 1px solid var(--dw-line);
+    border-radius: var(--radius-md, 12px);
+    transition:
+        transform var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-type:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in oklab, var(--dw-accent) 55%, transparent);
+    background: var(--dw-surface-raised);
+}
+.dw-type:active {
+    transform: translateY(0);
+}
+/* the glyph is its own zone (12px away from the label pair); the label and
+   its tagline are one unit (4px), so the tile reads as icon + caption. */
+.dw-type__icon {
+    display: flex;
+    align-items: center;
+    height: 24px;
+    margin-bottom: 12px;
+}
+.dw-type svg {
+    width: 24px;
+    height: 24px;
+    flex: none;
+    color: var(--dw-type-tint, var(--dw-accent));
+    transition: transform var(--motion-duration-short, 120ms) var(--motion-ease-decelerate);
+}
+.dw-type:hover svg {
+    transform: translateY(-1px) scale(1.06);
+}
+.dw-type__name {
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+.dw-type__tag {
+    margin-top: 4px;
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: var(--dw-ink-subtle);
+}
+/* icon tint families, tiles vary by what kind of thinking they hold */
+.dw-type:is(
+    [data-type="brainstorm"],
+    [data-type="mind-map"],
+    [data-type="whiteboard"],
+    [data-type="game-design"]
+) {
+    --dw-type-tint: var(--dw-accent);
+}
+.dw-type:is(
+    [data-type="story"],
+    [data-type="journal"],
+    [data-type="script"],
+    [data-type="ai-conversation"]
+) {
+    --dw-type-tint: color-mix(in oklab, var(--ds-success, var(--dw-accent)) 85%, var(--dw-ink));
+}
+.dw-type:is(
+    [data-type="meeting"],
+    [data-type="project-plan"],
+    [data-type="changelog"],
+    [data-type="proposal"]
+) {
+    --dw-type-tint: color-mix(in oklab, var(--ds-warning, var(--dw-accent)) 80%, var(--dw-ink));
+}
+.dw-type:is(
+    [data-type="research"],
+    [data-type="study-notes"],
+    [data-type="wiki"],
+    [data-type="knowledge-base"],
+    [data-type="tech-doc"]
+) {
+    --dw-type-tint: color-mix(in oklab, var(--dw-accent) 55%, var(--dw-ink-muted));
+}
+.dw-type:is([data-type="listing"], [data-type="portfolio"], [data-type="contract"]) {
+    --dw-type-tint: var(--dw-ink-muted);
+}
+
+/* quick note */
+.dw-quick {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 8px;
+    background: var(--dw-surface);
+    border: 1px solid var(--dw-line);
+    border-radius: var(--radius-md, 12px);
+}
+.dw-quick input,
+.dw-quick__input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 12px;
+    font-size: 13.5px;
+    font-family: inherit;
+    color: var(--dw-ink);
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+}
+.dw-quick input::placeholder {
+    color: var(--dw-ink-subtle);
+}
+/* the capture CTA: one accent, flat fill, no gradient and no coloured glow */
+.dw-quick__btn {
+    flex: none;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    color: var(--dw-accent-ink, #fff);
+    background: var(--dw-accent);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color var(--motion-duration-short, 120ms)
+        var(--motion-ease-standard);
+}
+.dw-quick__btn:hover {
+    background: color-mix(in oklab, var(--dw-accent) 88%, var(--dw-ink));
+}
+
+/* rails column, sticky beside the shelf */
+.dw-home__rails {
+    grid-area: rails;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: sticky;
+    top: calc(var(--vd-top-h, 72px) + 12px);
+    min-width: 0;
+}
+.dw-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    /* rail items hold nowrap titles; without this their min-content
+       contribution inflates the wrapped rail tracks past the page */
+    min-width: 0;
+    padding: 12px;
+    background: var(--dw-surface);
+    border: 1px solid var(--dw-line);
+    border-radius: var(--radius-lg, 12px);
+}
+/* markup emits .dw-rail__label; .dw-rail__title is the legacy name and was
+   the ONLY styled one, so every rail heading rendered as a raw <h2>. */
+.dw-rail__title,
+.dw-rail__label {
+    margin: 0 0 8px;
+    padding: 0 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--dw-ink-subtle);
+}
+.dw-rail__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    font-size: 13px;
+    color: var(--dw-ink-muted);
+    text-decoration: none;
+    border-radius: 8px;
+    transition:
+        background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-rail__item:hover {
+    color: var(--dw-ink);
+    background: var(--dw-hover-wash);
+}
+.dw-rail__item svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    color: var(--dw-ink-subtle);
+}
+.dw-rail__item span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+/* the emoji/glyph sits 8px from its label (tight = "these are one row");
+   the label stacks over its timestamp at 4px (tighter still). */
+.dw-rail__icon {
+    flex: none;
+    width: 16px;
+    font-size: 14px;
+    line-height: 1;
+    text-align: center;
+}
+.dw-rail__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+}
+.dw-rail__meta > * {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.dw-rail__meta strong {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dw-ink);
+}
+.dw-rail__meta small,
+.dw-rail__time {
+    font-size: 11px;
+    color: var(--dw-ink-subtle);
+}
+.dw-rail__empty {
+    padding: 8px;
+    font-size: 12px;
+    color: var(--dw-ink-subtle);
+}
+
+/* shelf: rows grouped by type (the markup class is .dw-shelf; the old
+   .dw-home__shelf selector never matched, which is what let it collapse) */
+.dw-shelf {
+    grid-area: shelf;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    min-width: 0;
+}
+/* THE DEAD ZONE: .dw-shelf__row carried the card grid, but the real markup
+   is <section><h2><div class="dw-shelf__cards">…cards…</div></section>, so
+   the ONE unstyled .dw-shelf__cards div was a single grid item pinned to a
+   single 220px track, with its cards stacked in a block flow inside it and
+   the row's remaining auto-fill tracks left empty across the page. The card
+   grid belongs on the element that actually holds the cards. */
+.dw-shelf__row,
+.dw-shared {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+.dw-shelf__cards {
+    display: grid;
+    /* min() keeps a single narrow column from overflowing its track */
+    grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+    gap: 12px;
+    /* query context for the pinned span below, so a card only claims two
+       tracks when two tracks actually exist */
+    container-type: inline-size;
+}
+.dw-shelf__title,
+.dw-shelf__label,
+.dw-shelf__row > :is(h2, h3) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--dw-ink-muted);
+}
+.dw-shelf__title small,
+.dw-shelf__count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 8px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--dw-ink-subtle);
+    background: var(--dw-hover-wash);
+    border-radius: var(--ds-radius-sm, 3px);
+}
+
+/* document card, deliberately non-uniform: pinned cards grow, the type
+   icon watermarks the corner, the atmosphere shows as an edge dot */
+.dw-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 16px;
+    overflow: hidden;
+    color: var(--dw-ink);
+    text-decoration: none;
+    background: var(--dw-surface);
+    border: 1px solid var(--dw-line);
+    border-radius: var(--radius-md, 12px);
+    box-shadow: var(--dw-shadow);
+    transition:
+        transform var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--dw-line-strong);
+}
+.dw-card:active {
+    transform: translateY(0);
+}
+.dw-card--pinned,
+.dw-card[data-pinned="true"] {
+    padding: 24px;
+    background: var(--dw-surface-raised);
+    border-color: color-mix(in oklab, var(--dw-accent) 24%, var(--dw-line));
+}
+/* pinned cards grow to two tracks ONLY where two tracks fit (220 + 12 + 220);
+   below that the span would mint an implicit column and overflow the shelf. */
+@container (min-width: 452px) {
+    .dw-card--pinned,
+    .dw-card[data-pinned="true"] {
+        grid-column: span 2;
+    }
+}
+/* icon row: its own zone, 12px off the title block. The shared-band card
+   has no .dw-card__top wrapper, so a bare icon child gets the same step. */
+.dw-card__top,
+.dw-card > .dw-card__icon {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.dw-card__icon {
+    font-size: 18px;
+    line-height: 1;
+}
+.dw-card__title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--dw-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+.dw-card--pinned .dw-card__title,
+.dw-card[data-pinned="true"] .dw-card__title {
+    font-size: 15.5px;
+}
+/* title → summary is one thought: 4px. */
+.dw-card__summary {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--dw-ink-muted);
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+/* the timestamp is metadata, not prose: it drops to the card floor and keeps
+   at least 16px of air from the summary however tall the card grows. */
+.dw-card__meta,
+.dw-card__time {
+    display: block;
+    margin-top: auto;
+    padding-top: 16px;
+    font-size: 11.5px;
+    color: var(--dw-ink-subtle);
+}
+/* was inline (a bare <span>), so width/height were ignored and the
+   atmosphere dot never painted. */
+.dw-card__dot {
+    display: block;
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-radius: var(--ds-radius-sm, 3px);
+    background: var(--dw-swatch, var(--dw-atmo-minimal));
+}
+.dw-card__dot[data-atmosphere="minimal"],
+.dw-card[data-atmosphere="minimal"] .dw-card__dot { background: var(--dw-atmo-minimal); }
+.dw-card__dot[data-atmosphere="library"],
+.dw-card[data-atmosphere="library"] .dw-card__dot { background: var(--dw-atmo-library); }
+.dw-card__dot[data-atmosphere="cyber-lab"],
+.dw-card[data-atmosphere="cyber-lab"] .dw-card__dot { background: var(--dw-atmo-cyber-lab); }
+.dw-card__dot[data-atmosphere="command"],
+.dw-card[data-atmosphere="command"] .dw-card__dot { background: var(--dw-atmo-command); }
+.dw-card__dot[data-atmosphere="coffee"],
+.dw-card[data-atmosphere="coffee"] .dw-card__dot { background: var(--dw-atmo-coffee); }
+.dw-card__dot[data-atmosphere="forest"],
+.dw-card[data-atmosphere="forest"] .dw-card__dot { background: var(--dw-atmo-forest); }
+.dw-card__dot[data-atmosphere="night-city"],
+.dw-card[data-atmosphere="night-city"] .dw-card__dot { background: var(--dw-atmo-night-city); }
+.dw-card__dot[data-atmosphere="paper"],
+.dw-card[data-atmosphere="paper"] .dw-card__dot { background: var(--dw-atmo-paper); }
+.dw-card__dot[data-atmosphere="snow"],
+.dw-card[data-atmosphere="snow"] .dw-card__dot { background: var(--dw-atmo-snow); }
+.dw-card__dot[data-atmosphere="office"],
+.dw-card[data-atmosphere="office"] .dw-card__dot { background: var(--dw-atmo-office); }
+.dw-card__dot[data-atmosphere="luxury"],
+.dw-card[data-atmosphere="luxury"] .dw-card__dot { background: var(--dw-atmo-luxury); }
+.dw-card__watermark {
+    position: absolute;
+    right: -8px;
+    bottom: -8px;
+    width: 64px;
+    height: 64px;
+    color: var(--dw-ink);
+    opacity: 0.06;
+    pointer-events: none;
+}
+/* the type glyph is a viewBox-only SVG: pin it to the box or it balloons */
+.dw-card__watermark svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Between ~900 and ~1080 the 280px rail column starves the shelf below two
+   card tracks, which is the same "one lonely column" shape the dead zone
+   had. Hand the width back to the shelf early and let the rails wrap
+   underneath. (The 900px block below repeats these values; both agree.) */
+@media (max-width: 1080px) {
+    .dw-home__body {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "shelf"
+            "rails";
+    }
+    .dw-home__rails {
+        position: static;
+        display: grid;
+        /* explicit track floor: `auto` would resolve to the rails' min-content
+           (a nowrap doc title) and push the grid past its own box */
+        grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+        align-items: start;
+    }
+}
+
+/* =====================================================================
+   16. STATES, skeleton, empty, misc
+   ===================================================================== */
+
+.dw-skeleton {
+    border-radius: 8px;
+    background: linear-gradient(
+        100deg,
+        var(--dw-hover-wash) 40%,
+        var(--dw-raise-wash) 50%,
+        var(--dw-hover-wash) 60%
+    );
+    background-size: 200% 100%;
+    animation: dw-shimmer 1.4s linear infinite;
+}
+@keyframes dw-shimmer {
+    from {
+        background-position: 120% 0;
+    }
+    to {
+        background-position: -80% 0;
+    }
+}
+
+.dw-empty,
+.dw-outline__empty {
+    padding: 32px 20px;
+    font-size: 13.5px;
+    text-align: center;
+    color: var(--dw-ink-muted);
+}
+.dw-empty p {
+    margin: 0;
+}
+
+/* =====================================================================
+   18. RESPONSIVE
+   ===================================================================== */
+
+@media (max-width: 900px) {
+    .dw {
+        height: calc(100vh - var(--vd-top-h, 64px) - 8px);
+        height: calc(100dvh - var(--vd-top-h, 64px) - 8px);
+        border-radius: var(--radius-md, 12px);
+    }
+    /* bar wraps to two rows, pinned edge to edge */
+    .dw-bar {
+        left: 10px;
+        right: 10px;
+        translate: 0 0;
+        max-width: none;
+        flex-wrap: wrap;
+        row-gap: 6px;
+        justify-content: space-between;
+    }
+    .dw-bar__title {
+        max-width: none;
+        flex: 1;
+        order: -1;
+        width: calc(100% - 80px);
+    }
+    /* sidebar becomes a bottom sheet */
+    .dw-side {
+        top: auto;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        width: auto;
+        max-height: 60dvh;
+        border-radius: var(--radius-lg, 12px);
+        transform: translateY(calc(100% + 24px));
+    }
+    .dw-side.is-open,
+    .dw-side[data-open="true"] {
+        transform: translateY(0);
+    }
+    /* doc measure goes full width with 20px gutters */
+    .dw-doc,
+    .dw-fallback,
+    .dw-outline {
+        width: auto;
+        margin-inline: 20px;
+        padding-top: 110px;
+    }
+    .dw-block__tools {
+        left: auto;
+        right: 0;
+        top: -14px;
+    }
+    /* board scrolls horizontally with snap */
+    .dw-board {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding: 110px 16px 24px;
+        gap: 12px;
+    }
+    .dw-board__col {
+        flex: 0 0 min(300px, 82vw);
+        scroll-snap-align: start;
+    }
+    .dw-present__slide {
+        width: calc(100% - 40px);
+        font-size: 17px;
+    }
+    .dw-ai__panel {
+        width: min(320px, calc(100vw - 48px));
+    }
+    /* home stacks: the doc shelf leads, shortcut rails follow as a wrap grid */
+    .dw-home__body {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "shelf"
+            "rails";
+    }
+    .dw-home__rails {
+        position: static;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    /* view switcher collapses into a dropdown */
+    .dw-views {
+        display: none;
+    }
+    .dw-viewselect {
+        display: inline-flex;
+    }
+    .dw-bar {
+        padding: 6px 8px;
+    }
+    .dw-status span {
+        display: none;
+    }
+    .dw-doc,
+    .dw-fallback,
+    .dw-outline {
+        margin-inline: 14px;
+    }
+    .dw-types,
+    .dw-constellation {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .dw-home__rails {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    /* the card grid moved off .dw-shelf__row onto .dw-shelf__cards */
+    .dw-shelf__cards {
+        grid-template-columns: 1fr;
+    }
+    /* belt-and-braces with the @container guard on the span */
+    .dw-card--pinned,
+    .dw-card[data-pinned="true"] {
+        grid-column: auto;
+        padding: 16px;
+    }
+    .dw-palette {
+        padding-top: 8vh;
+    }
+    .dw-palette__box {
+        width: calc(100% - 20px);
+    }
+    .dw-ai {
+        right: 10px;
+        bottom: 10px;
+    }
+    .dw-ai__panel {
+        width: calc(100vw - 40px);
+    }
+}
+
+/* =====================================================================
+   19. PRINT, chrome gone, document linearized
+   ===================================================================== */
+
+@media print {
+    .dw {
+        position: static;
+        contain: none;
+        height: auto;
+        min-height: 0;
+        margin: 0;
+        overflow: visible;
+        background: transparent;
+        border-radius: 0;
+    }
+    .dw-stage {
+        position: static;
+        overflow: visible;
+    }
+    .dw-atmos,
+    .dw-bar,
+    .dw-side,
+    .dw-ai,
+    .dw-palette,
+    .dw-slash,
+    .dw-mentionmenu,
+    .dw-menu,
+    .dw-atmosmenu,
+    .dw-popover,
+    .dw-block__tools,
+    .dw-doc__append,
+    .dw-doc__drop,
+    .dw-board__add,
+    .dw-image__change,
+    .dw-embed__change,
+    .dw-canvas__zoom,
+    .dw-present__nav {
+        display: none !important;
+    }
+    .dw-doc,
+    .dw-fallback {
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        color: #000;
+    }
+    .dw-block {
+        break-inside: avoid;
+    }
+    :is(.dw-block, .dw-node)[data-type="sticky"] {
+        rotate: none;
+        box-shadow: none;
+        border: 1px solid #999;
+    }
+    .dw-mention {
+        background: transparent;
+        color: #000;
+        text-decoration: underline;
+    }
+}
+
+/* =====================================================================
+   20. REDUCED MOTION, everything static, opacity-only transitions
+   ===================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .dw *,
+    .dw *::before,
+    .dw *::after,
+    .dw-home *,
+    .dw-home *::before,
+    .dw-home *::after,
+    .dw-atmos__scene,
+    .dw-atmos__scene::before,
+    .dw-atmos__scene::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+    .dw-type:hover,
+    .dw-card:hover,
+    .dw-embed:hover,
+    .dw-board__card:hover,
+    .dw-mention:hover,
+    .dw-ai__orb:hover,
+    .dw-atmosmenu__swatch:hover {
+        transform: none;
+    }
+    .dw-ai__orb::after {
+        animation: none;
+        opacity: 0;
+    }
+}
+
+/* =====================================================================
+   21. ENGINE BRIDGE
+   ---------------------------------------------------------------------
+   Selectors emitted by the live client engine (doc-world.js) that have
+   no earlier analogue. Everything here consumes the same local --dw-*
+   props; where an analogue existed above it was comma-aliased in place,
+   these are the genuinely new structures. Same bans apply: no side
+   stripes, no gradient text, no bounce easings.
+   ===================================================================== */
+
+/* render.css forces min-height: 38px on every button/input; inside the
+   app frame all controls size themselves (18px todo boxes, 20px switch,
+   24-30px icon buttons), so neutralize it at the scope boundary. */
+.dw :is(button, input),
+.dw-home :is(button, input) {
+    min-height: 0;
+}
+
+/* ---- top bar: emoji icon button, view buttons, ⌘K hint ------------- */
+.dw-bar__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    flex: none;
+    padding: 0;
+    font-size: 16px;
+    line-height: 1;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm, 8px);
+    cursor: pointer;
+    transition: background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-bar__icon:hover {
+    background: var(--dw-hover-wash);
+}
+.dw-bar__icon:disabled {
+    cursor: default;
+    background: transparent;
+}
+
+.dw-views__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.dw-views__btn svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+}
+
+/* AI entry stays accent-tinted even at rest */
+.dw-bar__action--ai {
+    color: var(--dw-accent);
+}
+.dw-bar__action--ai:hover {
+    color: var(--dw-accent);
+    background: color-mix(in oklab, var(--dw-accent) 12%, transparent);
+}
+
+.dw-bar__hint {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 4px;
+    flex: none;
+}
+
+.dw-status__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 12ch;
+}
+
+/* ---- sidebar drawer: engine section bodies -------------------------- */
+/* outline grows to fill the drawer; connected + inspector settle below */
+.dw-side__outline {
+    flex: 1 0 auto;
+}
+.dw-side__connected,
+.dw-side__inspector {
+    flex: none;
+    padding-top: 12px;
+    border-top: 1px solid var(--dw-line);
+}
+.dw-side__empty {
+    padding: 5px 8px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--dw-ink-subtle);
+}
+.dw-side__mention {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 8px;
+    font-size: 13px;
+    color: var(--dw-ink-muted);
+    text-decoration: none;
+    border-radius: 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition:
+        color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-side__mention::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    flex: none;
+    border-radius: var(--ds-radius-sm, 3px);
+    background: color-mix(in oklab, var(--dw-accent) 55%, transparent);
+}
+a.dw-side__mention:hover {
+    color: var(--dw-ink);
+    background: var(--dw-hover-wash);
+}
+.dw-side__key {
+    font-size: 12px;
+    color: var(--dw-ink-subtle);
+    flex: none;
+}
+.dw-side__val {
+    font-weight: 600;
+    color: var(--dw-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---- doc view: column, ghost append row, engine block bodies -------- */
+.dw-doc__column {
+    position: relative;
+    min-width: 0;
+}
+.dw-doc__append {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 10px;
+    padding: 9px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    text-align: left;
+    color: var(--dw-ink-subtle);
+    background: transparent;
+    border: 1px dashed transparent;
+    border-radius: 10px;
+    cursor: pointer;
+    transition:
+        color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-doc__append:hover {
+    color: var(--dw-ink-muted);
+    background: var(--dw-hover-wash);
+    border-color: var(--dw-line);
+}
+.dw-doc__append svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+}
+
+.dw-text {
+    min-height: 1.2em;
+    min-width: 0;
+}
+
+/* to-do row: custom accent checkbox */
+.dw-todo {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+}
+.dw-todo__box {
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    flex: none;
+    margin-top: 0.24em;
+    padding: 0;
+    color: transparent;
+    background: transparent;
+    border: 1.5px solid var(--dw-line-strong);
+    border-radius: 6px;
+    cursor: pointer;
+    transition:
+        background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-todo__box svg {
+    width: 11px;
+    height: 11px;
+}
+.dw-todo__box:hover {
+    border-color: color-mix(in oklab, var(--dw-accent) 65%, var(--dw-line-strong));
+}
+.dw-todo__box[aria-checked="true"] {
+    color: var(--dw-accent-ink);
+    background: var(--dw-accent);
+    border-color: var(--dw-accent);
+}
+.dw-todo__text {
+    flex: 1;
+    min-width: 0;
+    min-height: 1.2em;
+}
+.dw-todo.is-checked .dw-todo__text {
+    color: var(--dw-ink-subtle);
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in oklab, var(--dw-ink-subtle) 55%, transparent);
+}
+
+/* code block: editable lang chip pinned top-right over the pre */
+.dw-code {
+    position: relative;
+}
+.dw-code__head {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    z-index: 1;
+    display: flex;
+}
+.dw-code__lang {
+    width: 76px;
+    padding: 2px 7px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.01em;
+    text-align: right;
+    color: var(--dw-ink-subtle);
+    background: var(--dw-surface);
+    border: 1px solid var(--dw-line);
+    border-radius: 6px;
+    transition: border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-code__lang::placeholder {
+    color: var(--dw-ink-subtle);
+    opacity: 0.7;
+}
+.dw-code__lang:hover,
+.dw-code__lang:focus {
+    border-color: var(--dw-line-strong);
+    color: var(--dw-ink-muted);
+}
+.dw-code .dw-code__pre {
+    margin: 0.35em 0;
+    padding: 14px 96px 14px 16px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-x: auto;
+    background: color-mix(in oklab, var(--dw-ink) 5%, transparent);
+    border: 1px solid var(--dw-line);
+    border-radius: 10px;
+}
+.dw-code .dw-code__pre code {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    outline: none;
+    min-height: 1.2em;
+}
+
+/* callout body: tone tag over the text (box chrome lives on the block) */
+.dw-callout {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+.dw-callout__tone {
+    justify-self: start;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: color-mix(in oklab, var(--dw-accent) 80%, var(--dw-ink));
+}
+.dw-callout[data-tone="warn"] .dw-callout__tone {
+    color: color-mix(in oklab, var(--ds-warning, var(--dw-accent)) 80%, var(--dw-ink));
+}
+.dw-callout[data-tone="success"] .dw-callout__tone {
+    color: color-mix(in oklab, var(--ds-success, var(--dw-accent)) 80%, var(--dw-ink));
+}
+.dw-callout__text {
+    min-width: 0;
+    min-height: 1.2em;
+}
+
+/* sticky body (paper chrome lives on the block/node wrapper) */
+.dw-sticky {
+    min-width: 0;
+}
+.dw-sticky__text {
+    min-height: 1.2em;
+}
+.dw-sticky [data-placeholder]:empty::before,
+.dw-sticky__text:empty::before {
+    color: var(--dw-sticky-ink-soft);
+}
+
+/* divider: engine emits a div + span, mirror the hr hairline + dot */
+.dw-divider {
+    position: relative;
+    padding: 0.7em 0;
+}
+.dw-divider span {
+    display: block;
+    height: 1px;
+    background: var(--dw-line);
+}
+.dw-divider::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 5px;
+    height: 5px;
+    translate: -50% -50%;
+    border-radius: var(--ds-radius-sm, 3px);
+    background: var(--dw-line-strong);
+}
+
+/* table wrapper: wide tables scroll inside the measure */
+.dw-table {
+    min-width: 0;
+    overflow-x: auto;
+}
+
+/* image figure: hover-reveal change chip, dashed empty state */
+.dw-image {
+    position: relative;
+    margin: 0.5em 0;
+    min-width: 0;
+}
+.dw-image img {
+    display: block;
+}
+.dw-image__change,
+.dw-embed__change {
+    padding: 4px 11px;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--dw-ink-muted);
+    background: var(--dw-surface);
+    border: 1px solid var(--dw-line);
+    border-radius: var(--ds-radius-sm, 3px);
+    cursor: pointer;
+    transition:
+        color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        opacity var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+:is(.dw-image__change, .dw-embed__change):hover {
+    color: var(--dw-ink);
+    border-color: var(--dw-line-strong);
+}
+.dw-image__change {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    opacity: 0;
+    box-shadow: var(--dw-shadow);
+}
+.dw-image:hover .dw-image__change,
+.dw-image__change:focus-visible {
+    opacity: 1;
+}
+.dw-image__empty,
+.dw-embed__empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 16px 14px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--dw-ink-muted);
+    background: color-mix(in oklab, var(--dw-ink) 2%, transparent);
+    border: 1.5px dashed var(--dw-line-strong);
+    border-radius: 10px;
+    cursor: pointer;
+    transition:
+        color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+:is(.dw-image__empty, .dw-embed__empty):hover:not(:disabled) {
+    color: var(--dw-ink);
+    border-color: color-mix(in oklab, var(--dw-accent) 55%, transparent);
+}
+:is(.dw-image__empty, .dw-embed__empty):disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* embed: engine wraps the link card in a block body, the wrapper stays
+   invisible, the card carries the chrome */
+:is(.dw-block, .dw-node) .dw-block__body.dw-embed,
+:is(.dw-block, .dw-node) .dw-block__body.dw-embed:hover {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    margin: 0.5em 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    transform: none;
+}
+.dw-embed__card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 11px 14px;
+    color: var(--dw-ink);
+    text-decoration: none;
+    background: var(--dw-surface);
+    border: 1px solid var(--dw-line);
+    border-radius: 10px;
+    transition:
+        border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        transform var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-embed__card:hover {
+    border-color: var(--dw-line-strong);
+    transform: translateY(-1px);
+}
+.dw-embed__card svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: var(--dw-ink-subtle);
+}
+.dw-embed__title {
+    font-weight: 500;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.dw-embed__url {
+    margin-left: auto;
+    max-width: 40%;
+    flex: none;
+    font-size: 11.5px;
+    color: var(--dw-ink-subtle);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.dw-embed__change {
+    align-self: flex-start;
+}
+
+/* frame placeholder chip in the linear doc view */
+.dw-framechip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0.4em 0;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--dw-ink-muted);
+    background: color-mix(in oklab, var(--dw-ink) 2%, transparent);
+    border: 1.5px dashed var(--dw-line-strong);
+    border-radius: 10px;
+}
+
+/* ---- outline view: engine tree ------------------------------------- */
+.dw-outline__tree {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.dw-outline__children {
+    padding-left: 22px;
+}
+.dw-outline__label {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    font: inherit;
+    text-align: left;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.dw-outline__item {
+    display: block;
+    width: 100%;
+    font-family: inherit;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    transition:
+        color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+
+/* ---- board view: engine lists, add row, editable card text ---------- */
+.dw-board__list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 44px;
+}
+.dw-board__title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.dw-board__add {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+    padding: 7px 8px;
+    font-size: 12.5px;
+    font-family: inherit;
+    text-align: left;
+    color: var(--dw-ink-subtle);
+    background: transparent;
+    border: 1px dashed transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    transition:
+        color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-board__add:hover {
+    color: var(--dw-ink-muted);
+    background: var(--dw-hover-wash);
+    border-color: var(--dw-line);
+}
+.dw-board__add svg {
+    width: 13px;
+    height: 13px;
+    flex: none;
+}
+.dw-board__card {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+}
+.dw-board__card .dw-todo__box {
+    margin-top: 1px;
+}
+.dw-board__cardtext {
+    flex: 1;
+    min-width: 0;
+    min-height: 1.2em;
+    outline: none;
+}
+.dw-board__card.is-checked .dw-board__cardtext {
+    color: var(--dw-ink-subtle);
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in oklab, var(--dw-ink-subtle) 55%, transparent);
+}
+.dw-board__col--notes {
+    background: transparent;
+    border-style: dashed;
+}
+
+/* ---- canvas: engine drag/connect states ------------------------------ */
+.dw-node.is-moving {
+    box-shadow: var(--dw-shadow-strong);
+    cursor: grabbing;
+    z-index: 5;
+    transition: none;
+}
+.dw-node.is-connect-target {
+    border-color: var(--dw-accent);
+    box-shadow:
+        0 0 0 2px color-mix(in oklab, var(--dw-accent) 45%, transparent),
+        var(--dw-shadow);
+}
+
+/* ---- present mode: engine overlay parts ------------------------------ */
+.dw-present__close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 2;
+    width: 34px;
+    height: 34px;
+}
+.dw-present__title {
+    min-height: 0;
+}
+.dw-present__title:empty {
+    display: none;
+}
+.dw-present__body {
+    min-width: 0;
+}
+/* engine renders the progress as a track with an <i> fill */
+.dw-present__progress {
+    width: 100%;
+    height: 2px;
+    background: transparent;
+    transition: none;
+}
+.dw-present__progress i {
+    display: block;
+    height: 100%;
+    background: var(--dw-accent);
+    /* engine sets style.width per slide; width is a layout property so it is
+       never transitioned (the per-slide snap is imperceptible). */
+    transition: none;
+}
+
+/* ---- AI dock: engine head/ask/status parts --------------------------- */
+.dw-ai__name {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+.dw-ai__go {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    padding: 0;
+    color: var(--dw-accent-ink);
+    background: var(--dw-accent);
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition:
+        background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        transform var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-ai__go svg {
+    width: 14px;
+    height: 14px;
+}
+.dw-ai__go:hover {
+    background: var(--ds-accent-hover, var(--dw-accent));
+}
+.dw-ai__go:active {
+    transform: scale(0.94);
+}
+.dw-ai__go:disabled {
+    opacity: 0.45;
+    cursor: default;
+    transform: none;
+}
+.dw-ai__dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.dw-ai__thinkinglabel {
+    min-width: 0;
+}
+.dw-ai.is-disabled .dw-ai__orb {
+    color: var(--dw-ink-subtle);
+    border-color: var(--dw-line);
+}
+.dw-ai.is-disabled .dw-ai__orb::after {
+    animation: none;
+    opacity: 0;
+}
+
+/* ---- MCP installer inside the dock ---------------------------------- */
+.dw-ai__toolsbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    line-height: 1;
+    margin-left: auto;
+    color: var(--dw-ink-subtle);
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    cursor: pointer;
+    transition:
+        color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-ai__toolsbtn:hover {
+    color: var(--dw-ink);
+    background: var(--dw-hover-wash);
+}
+.dw-ai__toolsbtn svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+    flex: none;
+    margin: auto;
+}
+/* the tools button pushes close to the far right; name keeps its own gap */
+.dw-ai__head .dw-ai__name {
+    margin-right: 0;
+}
+/* when the installer is open, hide the ask surface for a focused view */
+.dw-ai.is-mcp .dw-ai__actions,
+.dw-ai.is-mcp .dw-ai__askrow,
+.dw-ai.is-mcp .dw-ai__result,
+.dw-ai.is-mcp .dw-ai__resultactions,
+.dw-ai.is-mcp .dw-ai__progress,
+.dw-ai.is-mcp .dw-ai__status {
+    display: none;
+}
+.dw-ai__mcp {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 4px 2px 2px;
+}
+/* author display: wins over the UA [hidden] rule, restore it explicitly */
+.dw-ai__mcp[hidden] {
+    display: none;
+}
+.dw-ai__mcpback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    line-height: 1;
+    color: var(--dw-ink-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    cursor: pointer;
+}
+.dw-ai__mcpback:hover {
+    color: var(--dw-ink);
+    background: var(--dw-hover-wash);
+}
+.dw-ai__mcpback svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+    flex: none;
+    margin: auto;
+}
+.dw-ai__mcptitle {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--dw-ink);
+}
+.dw-ai__mcpnote {
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--dw-ink-subtle);
+}
+.dw-ai__mcplist {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 208px;
+    overflow-y: auto;
+}
+.dw-ai__mcpempty {
+    padding: 12px 8px;
+    font-size: 12.5px;
+    text-align: center;
+    color: var(--dw-ink-subtle);
+}
+.dw-ai__mcprow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: var(--dw-hover-wash);
+    border: 1px solid var(--dw-line);
+    border-radius: 10px;
+}
+.dw-ai__mcpmain {
+    flex: 1;
+    min-width: 0;
+}
+.dw-ai__mcpname {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dw-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.dw-ai__mcpdot {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: var(--ds-radius-sm, 3px);
+    background: var(--dw-ink-subtle);
+}
+.dw-ai__mcprow[data-status="ok"] .dw-ai__mcpdot {
+    background: var(--ds-success, #46c07a);
+}
+.dw-ai__mcprow[data-status="error"] .dw-ai__mcpdot {
+    background: var(--ds-warning, #e0a13a);
+}
+.dw-ai__mcprow:not(.is-on) {
+    opacity: 0.62;
+}
+.dw-ai__mcpmeta {
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--dw-ink-subtle);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.dw-ai__mcpacts {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+}
+.dw-ai__mcptoggle {
+    position: relative;
+    width: 30px;
+    height: 17px;
+    padding: 0;
+    flex: none;
+    background: var(--dw-line);
+    border: 0;
+    border-radius: var(--ds-radius-sm, 3px);
+    cursor: pointer;
+    transition: background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-ai__mcptoggle.is-on {
+    background: var(--dw-accent);
+}
+.dw-ai__mcptoggle i {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 13px;
+    height: 13px;
+    border-radius: var(--ds-radius-sm, 3px);
+    background: #fff;
+    transition: transform var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-ai__mcptoggle.is-on i {
+    transform: translateX(13px);
+}
+.dw-ai__mcpicon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    color: var(--dw-ink-subtle);
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition:
+        color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-ai__mcpicon:hover {
+    color: var(--dw-ink);
+    background: var(--dw-hover-wash);
+}
+.dw-ai__mcpicon svg {
+    width: 14px;
+    height: 14px;
+}
+.dw-ai__mcpform {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--dw-line);
+}
+.dw-ai__mcpinput {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--dw-ink);
+    background: var(--dw-surface);
+    border: 1px solid var(--dw-line);
+    border-radius: 8px;
+}
+.dw-ai__mcpinput::placeholder {
+    color: var(--dw-ink-subtle);
+}
+.dw-ai__mcpinput:hover {
+    border-color: var(--dw-line-strong);
+}
+.dw-ai__mcpadd {
+    margin-top: 2px;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    color: var(--dw-accent-ink, #fff);
+    background: var(--dw-accent);
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: filter var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-ai__mcpadd:hover {
+    filter: brightness(1.06);
+}
+.dw-ai__mcpadd:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+.dw-ai__mcperr {
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--ds-danger, #e5484d);
+}
+
+/* ---- command palette: engine backdrop + input row -------------------- */
+.dw-palette__backdrop {
+    position: absolute;
+    inset: 0;
+}
+.dw-palette__box {
+    position: relative; /* paints above the backdrop click layer */
+}
+.dw-palette__inputrow {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding-left: 16px;
+    border-bottom: 1px solid var(--dw-line);
+}
+.dw-palette__inputrow svg {
+    width: 17px;
+    height: 17px;
+    flex: none;
+    color: var(--dw-ink-subtle);
+}
+.dw-palette__inputrow .dw-palette__input {
+    flex: 1;
+    min-width: 0;
+    padding-left: 10px;
+    border-bottom: 0;
+}
+/* on home the palette floats over the page, not an app frame */
+.dw-home .dw-palette {
+    position: fixed;
+    z-index: 90;
+}
+
+/* ---- generic popover internals (engine protocol) --------------------- */
+.dw-popover__query {
+    margin: 0 0 4px;
+    padding: 6px 9px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--dw-ink-subtle);
+    border-bottom: 1px solid var(--dw-line);
+}
+.dw-popover__empty {
+    padding: 14px 10px;
+    font-size: 12.5px;
+    text-align: center;
+    color: var(--dw-ink-muted);
+}
+.dw-popover__label {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+/* inline hint inside a row (the standalone footer style stays above) */
+.dw-popover__item .dw-popover__hint {
+    flex: none;
+    margin: 0 0 0 auto;
+    padding: 0;
+    font-size: 11px;
+    color: var(--dw-ink-subtle);
+    border-top: 0;
+    white-space: nowrap;
+}
+.dw-popover__action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    font-family: inherit;
+    color: var(--dw-accent-ink);
+    background: var(--dw-accent);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm, 8px);
+    cursor: pointer;
+    transition:
+        background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        transform var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-popover__action:hover {
+    background: var(--ds-accent-hover, var(--dw-accent));
+}
+.dw-popover__action:active {
+    transform: scale(0.98);
+}
+.dw-popover__action--danger {
+    color: var(--ds-danger);
+    background: color-mix(in oklab, var(--ds-danger) 10%, transparent);
+    border-color: color-mix(in oklab, var(--ds-danger) 30%, transparent);
+}
+.dw-popover__action--danger:hover {
+    background: color-mix(in oklab, var(--ds-danger) 16%, transparent);
+}
+
+/* small single-purpose popovers stack their fields */
+.dw-url-panel,
+.dw-icon-picker,
+.dw-edge-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+}
+.dw-url-panel {
+    width: min(320px, calc(100vw - 32px));
+}
+.dw-icon-picker {
+    width: 190px;
+}
+.dw-icon-picker__input {
+    text-align: center;
+    font-size: 18px;
+    line-height: 1.3;
+}
+.dw-edge-editor {
+    width: 240px;
+}
+.dw-edge-editor__row {
+    display: flex;
+    gap: 6px;
+}
+.dw-edge-editor__row .dw-popover__action {
+    flex: 1;
+}
+.dw-url-panel__error {
+    padding: 0 2px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ds-danger);
+}
+
+/* ---- atmosphere picker (engine variant: preview tile + label) ------- */
+.dw-atmos-picker__swatch {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px 6px 7px;
+    text-align: left;
+    color: var(--dw-ink);
+    text-decoration: none;
+    background: transparent;
+    border: 1px solid var(--dw-line);
+    border-radius: 10px;
+    cursor: pointer;
+    transition:
+        border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        transform var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-atmos-picker__swatch:hover {
+    border-color: var(--dw-line-strong);
+    transform: translateY(-1px);
+}
+.dw-atmos-picker__swatch.is-active,
+.dw-atmos-picker__swatch[aria-pressed="true"] {
+    border-color: var(--dw-accent);
+    box-shadow: 0 0 0 1px var(--dw-accent);
+}
+.dw-atmos-picker__swatch[data-key="minimal"] { --dw-swatch: var(--dw-atmo-minimal); }
+.dw-atmos-picker__swatch[data-key="library"] { --dw-swatch: var(--dw-atmo-library); }
+.dw-atmos-picker__swatch[data-key="cyber-lab"] { --dw-swatch: var(--dw-atmo-cyber-lab); }
+.dw-atmos-picker__swatch[data-key="command"] { --dw-swatch: var(--dw-atmo-command); }
+.dw-atmos-picker__swatch[data-key="coffee"] { --dw-swatch: var(--dw-atmo-coffee); }
+.dw-atmos-picker__swatch[data-key="forest"] { --dw-swatch: var(--dw-atmo-forest); }
+.dw-atmos-picker__swatch[data-key="night-city"] { --dw-swatch: var(--dw-atmo-night-city); }
+.dw-atmos-picker__swatch[data-key="paper"] { --dw-swatch: var(--dw-atmo-paper); }
+.dw-atmos-picker__swatch[data-key="snow"] { --dw-swatch: var(--dw-atmo-snow); }
+.dw-atmos-picker__swatch[data-key="office"] { --dw-swatch: var(--dw-atmo-office); }
+.dw-atmos-picker__swatch[data-key="luxury"] { --dw-swatch: var(--dw-atmo-luxury); }
+.dw-atmos-picker__preview {
+    display: block;
+    height: 44px;
+    border-radius: 8px;
+    border: 1px solid var(--dw-line);
+    /* scene material: identity tint melting into the canvas */
+    background: linear-gradient(
+        160deg,
+        color-mix(in oklab, var(--dw-swatch, var(--dw-atmo-minimal)) 32%, var(--dw-canvas)),
+        var(--dw-canvas) 82%
+    );
+    transition: opacity var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-atmos-picker__preview[data-key="paper"] {
+    background: linear-gradient(160deg, #f4ead8, #e9dcc2 82%);
+}
+.dw-atmos-picker__preview[data-key="snow"] {
+    background: linear-gradient(160deg, #eaf1fa, #d3e0f0 82%);
+}
+.dw-atmos-picker__swatch.is-locked .dw-atmos-picker__preview {
+    opacity: 0.55;
+}
+.dw-atmos-picker__label {
+    padding: 0 2px;
+    font-size: 11.5px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+/* ---- ambience mixer (bottom of the atmosphere popover) --------------- */
+.dw-ambience {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 6px;
+    padding: 11px 4px 2px;
+    border-top: 1px solid var(--dw-line);
+}
+.dw-ambience__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 2px;
+}
+.dw-ambience__title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--dw-ink-subtle);
+}
+.dw-ambience__status {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 2px 8px;
+    border-radius: var(--ds-radius-sm, 3px);
+    color: var(--dw-ink-subtle);
+    background: var(--dw-hover-wash);
+}
+.dw-ambience__status[data-status="streaming"] {
+    color: var(--dw-accent);
+    background: color-mix(in oklab, var(--dw-accent) 12%, transparent);
+}
+.dw-ambience__status[data-status="loading"] {
+    color: var(--dw-ink-muted);
+}
+.dw-ambience__status[data-status="generative"] {
+    color: color-mix(in oklab, var(--ds-success, var(--dw-accent)) 80%, var(--dw-ink));
+    background: color-mix(in oklab, var(--ds-success, var(--dw-accent)) 12%, transparent);
+}
+.dw-ambience__status[data-status="error"] {
+    color: var(--ds-warning, var(--dw-ink-muted));
+}
+.dw-ambience__play {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    line-height: 1;
+    color: var(--dw-accent-ink, #fff);
+    background: var(--dw-accent);
+    border: 0;
+    border-radius: 0;
+    cursor: pointer;
+    transition: transform var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-ambience__play:hover { border-color: var(--ds-border-strong); }
+.dw-ambience__play:active { transform: scale(0.97); }
+.dw-ambience__play svg { width: 16px; height: 16px; display: block; flex: none; margin: auto; }
+.dw-ambience__vol {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+}
+.dw-ambience__volicon {
+    display: inline-flex;
+    flex: none;
+    color: var(--dw-ink-subtle);
+}
+.dw-ambience__volicon svg { width: 15px; height: 15px; }
+.dw-ambience__slider {
+    flex: 1;
+    min-width: 0;
+    height: 4px;
+    margin: 0;
+    -webkit-appearance: none;
+    appearance: none;
+    background: var(--dw-line);
+    border-radius: var(--ds-radius-sm, 3px);
+    cursor: pointer;
+    accent-color: var(--dw-accent);
+}
+.dw-ambience__slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    border-radius: var(--ds-radius-sm, 3px);
+    background: var(--dw-accent);
+    border: 2px solid var(--dw-surface);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+}
+.dw-ambience__slider::-moz-range-thumb {
+    width: 13px;
+    height: 13px;
+    border-radius: var(--ds-radius-sm, 3px);
+    background: var(--dw-accent);
+    border: 2px solid var(--dw-surface);
+    cursor: pointer;
+}
+.dw-ambience__scenes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+.dw-ambience__scene {
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-weight: 500;
+    font-family: inherit;
+    color: var(--dw-ink-muted);
+    background: transparent;
+    border: 1px solid var(--dw-line);
+    border-radius: var(--ds-radius-sm, 3px);
+    cursor: pointer;
+    transition:
+        color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-ambience__scene:hover {
+    color: var(--dw-ink);
+    border-color: var(--dw-line-strong);
+}
+.dw-ambience__scene.is-active {
+    color: var(--dw-accent);
+    background: color-mix(in oklab, var(--dw-accent) 12%, transparent);
+    border-color: color-mix(in oklab, var(--dw-accent) 45%, transparent);
+}
+.dw-ambience__source {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 2px;
+    gap: 2px;
+    background: var(--dw-hover-wash);
+    border: 1px solid var(--dw-line);
+    border-radius: var(--ds-radius-sm, 3px);
+}
+.dw-ambience__srcbtn {
+    padding: 4px 11px;
+    font-size: 11.5px;
+    font-weight: 500;
+    font-family: inherit;
+    color: var(--dw-ink-subtle);
+    background: transparent;
+    border: 0;
+    border-radius: var(--ds-radius-sm, 3px);
+    cursor: pointer;
+    transition:
+        color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-ambience__srcbtn.is-active {
+    color: var(--dw-ink);
+    background: var(--dw-surface-raised);
+    box-shadow: var(--dw-shadow);
+}
+.dw-ambience__note {
+    padding: 0 2px;
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: var(--dw-ink-subtle);
+}
+
+/* ---- home: quick-note error line, keyboard focus pairing ------------ */
+.dw-quick {
+    flex-wrap: wrap;
+}
+.dw-quick__error {
+    flex-basis: 100%;
+    margin: 0 4px;
+    padding: 0 8px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ds-danger);
+}
+.dw-card.is-focus {
+    border-color: color-mix(in oklab, var(--dw-accent) 45%, var(--dw-line));
+}
+
+/* ---- responsive + reduced-motion for bridge pieces ------------------- */
+@media (max-width: 900px) {
+    .dw-bar__hint {
+        display: none;
+    }
+    /* Every floating menu family, not just .dw-popover, a caret-anchored
+       slash/mention menu near the right edge must shrink, not clip. */
+    .dw-popover,
+    .dw-slash,
+    .dw-mentionmenu,
+    .dw-menu,
+    .dw-atmosmenu,
+    .dw-atmos-picker {
+        max-width: min(320px, calc(100vw - 16px));
+        min-width: 0;
+    }
+}
+@media (max-width: 600px) {
+    /* the status pill keeps its dot even when the label collapses */
+    .dw-status .dw-status__dot {
+        display: inline-block;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .dw-embed__card:hover,
+    .dw-atmos-picker__swatch:hover,
+    .dw-ai__go:active,
+    .dw-popover__action:active {
+        transform: none;
+    }
+}
+
+/* =====================================================================
+   21b. LIVING DOCUMENTS, status chip + structure/decisions sections +
+        suggestion tray + home filter
+   ---------------------------------------------------------------------
+   The envelope UI stays quiet until structure exists: the bar chip is
+   [hidden] while there is no status, and the drawer sections collapse
+   to one soft add-line each. Colors come from local --dw-* tokens and
+   the shared --ds-* tones only. Every element whose class sets a
+   display is paired with an explicit [hidden] rule.
+   ===================================================================== */
+
+/* ---- shared status dot ---------------------------------------------- */
+.dw-livingdot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--ds-radius-sm, 3px);
+    background: var(--dw-ink-subtle); /* draft + none */
+}
+.dw-livingdot[data-state="in_review"] {
+    background: var(--dw-accent);
+}
+.dw-livingdot[data-state="approved"] {
+    background: var(--ds-success, var(--dw-accent));
+}
+.dw-livingdot[data-state="deprecated"] {
+    background: var(--ds-warning, var(--dw-accent));
+}
+.dw-livingdot[data-state="archived"] {
+    background: var(--dw-ink-muted);
+}
+
+/* ---- top-bar status chip -------------------------------------------- */
+.dw-bar__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex: none;
+    height: 30px;
+    padding: 0 11px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--dw-ink-muted);
+    background: transparent;
+    border: 1px solid var(--dw-line);
+    border-radius: var(--ds-radius-sm, 3px);
+    cursor: pointer;
+    transition:
+        border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-bar__status[hidden] {
+    display: none;
+}
+.dw-bar__status:hover {
+    border-color: var(--dw-line-strong);
+    background: var(--dw-hover-wash);
+}
+/* read-only viewers get the chip as a fact, not a control */
+.dw-bar__status.is-static {
+    cursor: default;
+}
+.dw-bar__status.is-static:hover {
+    border-color: var(--dw-line);
+    background: transparent;
+}
+.dw-bar__statuslabel {
+    white-space: nowrap;
+}
+@media (max-width: 600px) {
+    /* dot-only chip on phones */
+    .dw-bar__statuslabel {
+        display: none;
+    }
+    .dw-bar__status {
+        padding: 0 8px;
+    }
+}
+
+/* status picker rows reuse .dw-popover__item; the check floats right */
+.dw-status-picker__label {
+    flex: 1;
+    min-width: 0;
+}
+.dw-status-picker__check {
+    margin-left: auto;
+    display: inline-grid;
+    place-items: center;
+    color: var(--dw-accent);
+}
+.dw-status-picker__check svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* ---- drawer sections: Structure + Decisions -------------------------- */
+.dw-side__structure,
+.dw-side__decisions {
+    flex: none;
+    padding-top: 12px;
+    border-top: 1px solid var(--dw-line);
+}
+.dw-side__saving {
+    display: inline-block;
+    margin-left: 8px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--dw-ink-subtle);
+}
+.dw-side__saving[hidden] {
+    display: none;
+}
+.dw-side__saving[data-tone="error"] {
+    color: var(--ds-danger);
+}
+
+.dw-struct__sub {
+    margin-top: 7px;
+    padding: 0 8px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--dw-ink-subtle);
+}
+.dw-struct__sub:first-child {
+    margin-top: 0;
+}
+.dw-struct__row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    padding: 3px 8px;
+    font-size: 12.5px;
+    color: var(--dw-ink-muted);
+    border-radius: 8px;
+}
+.dw-struct__row:hover {
+    background: var(--dw-hover-wash);
+}
+.dw-struct__row .dw-struct__x {
+    margin-left: auto;
+}
+.dw-struct__text {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    min-width: 0;
+    flex: 1;
+}
+.dw-struct__rel,
+.dw-struct__kind {
+    flex: none;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--dw-ink-subtle);
+}
+.dw-struct__name,
+.dw-struct__link {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--dw-ink);
+}
+.dw-struct__link {
+    text-decoration: none;
+}
+.dw-struct__link:hover {
+    color: var(--dw-accent);
+    text-decoration: underline;
+}
+.dw-struct__name.is-done {
+    text-decoration: line-through;
+    color: var(--dw-ink-subtle);
+}
+.dw-struct__statusbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    padding: 3px 9px;
+    font-size: 12.5px;
+    color: var(--dw-ink);
+    background: var(--dw-hover-wash);
+    border: 1px solid var(--dw-line);
+    border-radius: var(--ds-radius-sm, 3px);
+    cursor: pointer;
+    transition: border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-struct__statusbtn:hover {
+    border-color: var(--dw-line-strong);
+}
+
+.dw-chiplist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 2px 8px;
+}
+.dw-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    padding: 3px 9px;
+    font-size: 12px;
+    color: var(--dw-ink);
+    background: var(--dw-hover-wash);
+    border: 1px solid var(--dw-line);
+    border-radius: var(--ds-radius-sm, 3px);
+}
+.dw-chip__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.dw-struct__x {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    color: var(--dw-ink-subtle);
+    background: transparent;
+    border: 0;
+    border-radius: var(--ds-radius-sm, 3px);
+    cursor: pointer;
+    transition: color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-struct__x svg {
+    width: 11px;
+    height: 11px;
+}
+.dw-struct__x:hover {
+    color: var(--ds-danger);
+}
+.dw-struct__add {
+    align-self: flex-start;
+    margin: 3px 8px 0;
+    padding: 3px 9px;
+    font-size: 12px;
+    text-align: left;
+    color: var(--dw-ink-subtle);
+    background: transparent;
+    border: 1px dashed var(--dw-line);
+    border-radius: 8px;
+    cursor: pointer;
+    transition:
+        color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard),
+        background-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-struct__add:hover {
+    color: var(--dw-ink);
+    border-color: var(--dw-line-strong);
+    background: var(--dw-hover-wash);
+}
+.dw-struct__check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 8px;
+    font-size: 12.5px;
+    color: var(--dw-ink-muted);
+    cursor: pointer;
+    border-radius: 8px;
+}
+.dw-struct__check:hover {
+    background: var(--dw-hover-wash);
+}
+.dw-struct__check input {
+    margin: 0;
+    accent-color: var(--dw-accent);
+}
+.dw-struct__hint {
+    padding: 3px 8px 0;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--dw-ink-subtle);
+}
+
+/* decisions log */
+.dw-dec {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 8px;
+    border-radius: 8px;
+}
+.dw-dec:hover {
+    background: var(--dw-hover-wash);
+}
+.dw-dec__head {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+}
+.dw-dec__title {
+    flex: 1;
+    min-width: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--dw-ink);
+    overflow-wrap: anywhere;
+}
+.dw-dec__detail {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--dw-ink-muted);
+}
+.dw-dec__meta {
+    font-size: 11px;
+    color: var(--dw-ink-subtle);
+}
+
+/* structure add-popovers: small stacked forms over .dw-popover */
+.dw-struct-pop {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 10px;
+    min-width: 248px;
+}
+.dw-struct-pop .dw-popover__head {
+    padding: 0 0 2px;
+}
+.dw-struct__input,
+.dw-struct__select,
+.dw-struct__textarea {
+    width: 100%;
+    padding: 7px 9px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--dw-ink);
+    background: var(--dw-hover-wash);
+    border: 1px solid var(--dw-line);
+    border-radius: 8px;
+    transition: border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-struct__input::placeholder,
+.dw-struct__textarea::placeholder {
+    color: var(--dw-ink-subtle);
+}
+.dw-struct__input:hover,
+.dw-struct__select:hover,
+.dw-struct__textarea:hover {
+    border-color: var(--dw-line-strong);
+}
+.dw-struct__textarea {
+    min-height: 64px;
+    resize: vertical;
+}
+.dw-struct-pop__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 2px;
+}
+.dw-struct-pop__err {
+    font-size: 12px;
+    color: var(--ds-danger);
+}
+.dw-struct-pop__err[hidden] {
+    display: none;
+}
+
+/* task picker rows: a label wraps the checkbox, done tasks strike out */
+.dw-taskpick {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+.dw-taskpick__item input {
+    flex: none;
+    margin: 0;
+    accent-color: var(--dw-accent);
+}
+.dw-taskpick__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.dw-taskpick__item.is-done .dw-taskpick__label {
+    text-decoration: line-through;
+    color: var(--dw-ink-subtle);
+}
+
+/* ---- suggestion tray (inside the Astral dock panel) ------------------ */
+.dw-ai__suggs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.dw-ai__suggs[hidden] {
+    display: none;
+}
+.dw-ai__suggshead {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--dw-ink-subtle);
+}
+.dw-ai__sugg {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 9px 10px;
+    background: color-mix(in oklab, var(--dw-ink) 3%, transparent);
+    border: 1px solid var(--dw-line);
+    border-radius: 10px;
+}
+.dw-ai__sugghead {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dw-ink);
+}
+.dw-ai__suggglyph {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    color: var(--dw-accent);
+}
+.dw-ai__suggglyph svg {
+    width: 14px;
+    height: 14px;
+}
+.dw-ai__suggtitle {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.dw-ai__suggdetail {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--dw-ink-muted);
+}
+.dw-ai__suggrow {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
+.dw-ai__suggerr {
+    font-size: 12px;
+    color: var(--ds-danger);
+}
+/* pending-count bubble; ::after is the idle shimmer, so the badge rides
+   ::before instead */
+.dw-ai__orb[data-count]::before {
+    content: attr(data-count);
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--dw-accent-ink, #fff);
+    background: var(--dw-accent);
+    border-radius: var(--ds-radius-sm, 3px);
+}
+
+/* ---- home: filter input over the SSR'd shelves -----------------------
+   Injected as a sibling INSIDE .dw-home's flex column, so the section
+   rhythm up in §15 owns its margins, it must not add its own. */
+.dw-homefilter {
+    margin-bottom: 0;
+}
+.dw-homefilter__input {
+    width: 100%;
+    max-width: 340px;
+    padding: 8px 12px;
+    font-size: 13.5px;
+    font-family: inherit;
+    color: var(--dw-ink);
+    background: var(--dw-surface);
+    border: 1px solid var(--dw-line);
+    border-radius: 10px;
+    transition: border-color var(--motion-duration-short, 120ms) var(--motion-ease-standard);
+}
+.dw-homefilter__input::placeholder {
+    color: var(--dw-ink-subtle);
+}
+.dw-homefilter__input:hover,
+.dw-homefilter__input:focus {
+    border-color: var(--dw-line-strong);
+}
+/* [hidden] must beat the cards' own display:flex / the rows' grid */
+.dw-card[hidden] {
+    display: none !important;
+}
+.dw-shelf__row[hidden],
+.dw-shared[hidden] {
+    display: none !important;
+}
+
+/* "Shared with you" band on the documents home: reuses the shelf label +
+   card grid primitives (§15 gives it the same flex column as .dw-shelf__row);
+   its vertical rhythm comes from the home's section rules, not from here. */
+.dw-shared {
+    margin-bottom: 0;
+}
+
+/* =====================================================================
+   22. MOBILE HARDENING, phone widths + coarse pointers + safe-area
+   ---------------------------------------------------------------------
+   Additive, isolated at the end of the cascade. Every rule is gated by a
+   phone media query, (pointer: coarse), or env() insets (which resolve to
+   0 on desktop), so the desktop layout is never touched. Purpose:
+     - stop iOS focus-zoom on component inputs whose OWN class sets a
+       sub-16px font-size (the shell's generic 16px rule can't reach them)
+     - grow touch targets to >=40px without resizing the glyph
+     - expose the hover-only "change image" affordance on touch
+     - pad bottom/top floating chrome past the device safe-area insets
+   ===================================================================== */
+
+/* ---- iOS focus-zoom guard: raise sub-16px component inputs ---------- */
+@media (max-width: 760px) {
+    .dw-bar__title,
+    .dw-viewselect,
+    .dw-inlinepanel input,
+    .dw-url-panel__input,
+    .dw-edge-editor__input,
+    .dw-ai__prompt input,
+    .dw-ai__ask,
+    .dw-palette__input,
+    .dw-quick input,
+    .dw-quick__input,
+    .dw-code__lang,
+    .dw-struct__input,
+    .dw-struct__select,
+    .dw-struct__textarea,
+    .dw-homefilter__input {
+        font-size: 16px;
+    }
+}
+
+/* ---- touch targets: grow the clickable box, keep the glyph size ----- */
+@media (pointer: coarse) {
+    .dw-iconbtn,
+    .dw-bar__action,
+    .dw-bar__back,
+    .dw-bar__icon,
+    .dw-block__tool,
+    .dw-ai__close,
+    .dw-block__tools :is(.dw-iconbtn, .dw-block__tool),
+    .dw-block__handle,
+    .dw-outline__toggle,
+    .dw-outline__caret {
+        min-width: 40px;
+        min-height: 40px;
+    }
+    .dw-views > button {
+        min-height: 40px;
+    }
+    .dw-bar__status,
+    .dw-struct__statusbtn,
+    .dw-struct__add {
+        min-height: 40px;
+    }
+    .dw-present__close,
+    .dw-ai__orb,
+    .dw-ai__go {
+        min-width: 44px;
+        min-height: 44px;
+    }
+    /* bordered/filled minis: extend the hit area with a transparent
+       overlay so the visible control keeps its designed size */
+    .dw-todo__box {
+        position: relative;
+    }
+    .dw-todo__box::after {
+        content: "";
+        position: absolute;
+        top: -13px;
+        bottom: -13px;
+        left: -14px;
+        right: -8px;
+    }
+    .dw-colordot {
+        position: relative;
+    }
+    .dw-colordot::after {
+        content: "";
+        position: absolute;
+        inset: -11px;
+    }
+    .dw-switch::before {
+        content: "";
+        position: absolute;
+        inset: -12px;
+    }
+    /* the tiny × on chips/rows/decisions keeps its 16px glyph but gains
+       a generous invisible hit area (it is position:relative already) */
+    .dw-struct__x::after {
+        content: "";
+        position: absolute;
+        inset: -12px;
+    }
+    /* hover-only reveal → always visible where there is no hover */
+    .dw-image__change {
+        opacity: 1;
+    }
+}
+
+/* ---- safe-area: keep floating chrome clear of the device insets ----- */
+@media (max-width: 900px) {
+    .dw-side {
+        bottom: calc(10px + env(safe-area-inset-bottom));
+    }
+}
+.dw-ai {
+    bottom: calc(14px + env(safe-area-inset-bottom));
+}
+@media (max-width: 600px) {
+    .dw-ai {
+        bottom: calc(10px + env(safe-area-inset-bottom));
+    }
+}
+.dw-present__nav {
+    bottom: calc(14px + env(safe-area-inset-bottom));
+}
+.dw-present__count,
+.dw-present__counter {
+    bottom: calc(18px + env(safe-area-inset-bottom));
+}
+/* immersive fills the screen edge-to-edge: clear the top notch too */
+body.vd-immersive .dw-bar,
+.dw--immersive .dw-bar {
+    top: calc(14px + env(safe-area-inset-top));
+}
+body.vd-immersive .dw-present__close,
+.dw--immersive .dw-present__close {
+    top: calc(16px + env(safe-area-inset-top));
+}
+body.vd-immersive .dw--read .dw-readexit,
+.dw--immersive .dw--read .dw-readexit {
+    top: calc(14px + env(safe-area-inset-top));
+}

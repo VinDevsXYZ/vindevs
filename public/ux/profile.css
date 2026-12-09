@@ -1,0 +1,1213 @@
+/* =====================================================================
+   /profile, the profile tab.
+
+   Replaces the 1,724-line inline <style> that used to live inside
+   src/routes/profile/index.ts. That block had grown by appending
+   "override layers" instead of editing the rules underneath it: 293
+   selector declarations for 151 unique selectors, so roughly half of it
+   was dead weight that only existed to be overridden further down.
+
+   Rules here:
+     - Colour, radius, elevation and type come from the design system
+       tokens (--ds-*). No page-local palette, no hardcoded hexes.
+     - ONE accent (--ds-accent). Gold is reserved for premium and amber
+       for warnings; both are semantic, never decorative.
+     - Spacing is the 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 scale below.
+     - Each selector is declared exactly once. If a rule needs to change,
+       edit it in place, do not append another layer.
+
+   Bump PROFILE_ASSET_VERSION in src/utils/profileShell.ts after any
+   change here (no --watch: restart the server to propagate).
+   ===================================================================== */
+
+/* =====================================================================
+   Profile shell, the section rail + page header shared by /profile and
+   every /profile/* page (settings, transactions, premium, ...).
+   ===================================================================== */
+
+.profile-system {
+    display: grid;
+    gap: 16px;
+    color: var(--ds-text);
+}
+
+.profile-system-nav {
+    position: sticky;
+    /* Sits below the global top bar. The old rule used top:12px with
+       `z-index: var(--layer-sticky)`, a token that is not defined
+       anywhere, so the z-index computed to auto and the rail scrolled
+       underneath the header. */
+    top: calc(var(--vd-top-h, 60px) + 8px);
+    z-index: 30;
+    display: flex;
+    gap: 4px;
+    width: 100%;
+    padding: 4px;
+    border: 1px solid var(--ds-border);
+    border-radius: 12px;
+    background: var(--ds-surface);
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.profile-system > .profile-system-nav {
+    margin-bottom: 0;
+}
+
+.profile-system-nav__item {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: var(--ds-text-subtle);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    transition: color 180ms ease, background 180ms ease, border-color 180ms ease;
+}
+
+/* Inline label reveal: the rail is icon-only at rest and grows into a
+   fuller tab on hover / keyboard focus. max-width (not a grid fr track)
+   is what actually collapses inside an auto-width inline-flex item. */
+.profile-system-nav__label {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-width 260ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 180ms ease;
+}
+
+.profile-system-nav__label > span {
+    white-space: nowrap;
+    padding-inline-start: 8px;
+}
+
+.profile-system-nav__item.is-active .profile-system-nav__label,
+.profile-system-nav__item:focus-visible .profile-system-nav__label {
+    max-width: 16rem;
+    opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .profile-system-nav__item:hover .profile-system-nav__label {
+        max-width: 16rem;
+        opacity: 1;
+    }
+}
+
+.profile-system-nav__item:hover {
+    border-color: var(--ds-border);
+    background: var(--ds-surface-hover);
+    color: var(--ds-text);
+}
+
+.profile-system-nav__item:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    color: var(--ds-text);
+}
+
+.profile-system-nav__item:active {
+    transform: translateY(1px);
+}
+
+.profile-system-nav__item.is-active {
+    /* Active reads from the surface step and the ink, not a saturated ring. */
+    border-color: var(--ds-border-strong);
+    background: var(--ds-surface-selected);
+    color: var(--ds-text);
+}
+
+.profile-system-nav__icon {
+    display: grid;
+    width: 18px;
+    height: 18px;
+    place-items: center;
+}
+
+.profile-system-nav__icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* Header: flat and outlined. No gradient wash, no drop shadow, it is a
+   page title, not a floating object. */
+.profile-system-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 24px;
+    align-items: end;
+    padding: 24px;
+    border: 1px solid var(--ds-border);
+    border-radius: 16px;
+    background: var(--ds-surface);
+}
+
+.profile-system-header__copy {
+    display: grid;
+    gap: 8px;
+    max-width: 760px;
+}
+
+.profile-system-eyebrow {
+    color: var(--ds-text-subtle);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+.profile-system-header h1 {
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+.profile-system-header p {
+    max-width: 64ch;
+    margin: 0;
+    color: var(--ds-text-muted);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    text-wrap: pretty;
+}
+
+.profile-system-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.profile-system-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    border: 1px solid var(--ds-border);
+    border-radius: 16px;
+    background: var(--ds-surface);
+    overflow: hidden;
+}
+
+.profile-system-metrics > * {
+    min-width: 0;
+    border: 0;
+    border-inline-start: 1px solid var(--ds-border);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.profile-system-metrics > *:first-child {
+    border-inline-start: 0;
+}
+
+.profile-system-content {
+    display: grid;
+    gap: 16px;
+}
+
+.profile-system-body {
+    display: block;
+}
+
+.profile-system-body .guild-panels,
+.profile-system-body .guild-setup-panel {
+    display: grid;
+    gap: 16px;
+}
+
+/* Inherit the design system's panel treatment rather than re-adding the
+   drop shadow its global reset deliberately removed. */
+.profile-system-body .panel,
+.profile-system-content > .panel,
+.profile-system-content > article.panel,
+.profile-system-content > section.panel {
+    margin: 0;
+    border-color: var(--ds-border);
+    border-radius: 16px;
+    background: var(--ds-surface);
+}
+
+.profile-system-content .table-wrapper {
+    border-radius: 12px;
+}
+
+@media (max-width: 760px) {
+    .profile-system {
+        gap: 12px;
+    }
+
+    .profile-system-header {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 16px;
+    }
+
+    .profile-system-header__actions {
+        justify-content: flex-start;
+    }
+}
+
+/* =====================================================================
+   /profile page body
+   ===================================================================== */
+
+.social-profile {
+    /* Spacing scale, the only step values this page may use. */
+    --p-1: 4px;
+    --p-2: 8px;
+    --p-3: 12px;
+    --p-4: 16px;
+    --p-6: 24px;
+    --p-8: 32px;
+    --p-12: 48px;
+    --p-16: 64px;
+
+    /* No banner means no cover, so no overlap. */
+    --cover-overlap: 0px;
+
+    /* Type scale. Body sits at 1rem so the page is readable at rest. */
+    --p-text-caption: 0.8125rem; /* 13px */
+    --p-text-body: 1rem; /* 16px */
+    --p-text-lead: 1.0625rem; /* 17px */
+    --p-text-h3: 1.125rem; /* 18px */
+    --p-text-h2: 1.25rem; /* 20px */
+
+    /* Three weights, no more. */
+    --p-weight-body: 400;
+    --p-weight-medium: 600;
+    --p-weight-strong: 600;
+
+    /* Premium gets its own token rather than borrowing --ds-warning:
+       premium is not a warning state, and reusing amber would make real
+       warning UI indistinguishable from the upsell. Not --accent-secondary
+       either, that one is a near-neutral and is re-defined per hype theme,
+       so premium would change colour with the user's theme. */
+    --profile-premium: oklch(80% 0.13 80);
+
+    display: grid;
+    gap: var(--p-4);
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: var(--p-6) 0 var(--p-12);
+    color: var(--ds-text);
+    font-size: var(--p-text-body);
+}
+
+/* ---------------------------------------------------------------------
+   Cover + identity
+   The identity card overlaps the cover. The overlap is expressed once,
+   as a variable, so the card offset and the cover's minimum height stay
+   in step instead of drifting apart across breakpoints.
+   ------------------------------------------------------------------ */
+
+/* No banner, no cover. An empty 200px box is decoration with nothing in
+   it; the upload / link controls live in the identity card, so nothing is
+   lost by collapsing it. The overlap lives on the shared parent because
+   the identity card reads it and is a SIBLING of the cover, custom
+   properties inherit down the tree, never sideways. */
+.social-profile:has(.social-profile__cover.has-image) {
+    --cover-overlap: 72px;
+}
+
+.social-profile__cover:not(.has-image) {
+    display: none;
+}
+
+.social-profile__cover {
+    position: relative;
+    order: 1;
+    z-index: 1;
+    min-height: 200px;
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-xl);
+    background: var(--ds-canvas-raised);
+    overflow: hidden;
+}
+
+.social-profile__cover.has-image {
+    /* One scrim, and only because the identity card sits on the image. */
+    background-image: linear-gradient(
+            180deg,
+            oklch(14.5% 0.012 252 / 0.15),
+            oklch(14.5% 0.012 252 / 0.85)
+        ),
+        var(--profile-banner);
+    background-size: cover;
+    background-position: center;
+}
+
+.social-profile__identity {
+    order: 2;
+    position: relative;
+    z-index: 2;
+    display: grid;
+    margin-top: calc(var(--cover-overlap, 72px) * -1);
+    padding: 0 var(--p-6);
+}
+
+.social-profile__identity-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--p-4);
+    align-items: end;
+    width: 100%;
+    padding: var(--p-4);
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-lg);
+    background: var(--ds-surface);
+    /* The one place on this page that genuinely needs elevation: this
+       card floats over the cover image and needs to separate from it. */
+    box-shadow: var(--shadow-strong);
+}
+
+.social-profile__avatar {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    border-radius: var(--ds-radius-lg);
+    background: var(--ds-canvas-raised);
+    overflow: hidden;
+}
+
+.social-profile__avatar-media {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    font-size: 2.5rem;
+    font-weight: var(--p-weight-strong);
+    color: var(--ds-text-subtle);
+}
+
+.social-profile__avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Visually hidden: the same copy is already in the <h1> and the chip row. */
+.social-profile__avatar-copy {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.profile-presence-dot {
+    position: absolute;
+    right: var(--p-2);
+    bottom: var(--p-2);
+    width: 18px;
+    height: 18px;
+    border: 3px solid var(--ds-surface);
+    border-radius: var(--ds-radius-sm, 3px);
+    background: var(--ds-text-subtle);
+}
+
+/* Gold here is semantic, it is the product's premium marker. */
+.social-profile__avatar[data-premium="true"] .profile-presence-dot {
+    background: var(--profile-premium);
+}
+
+.social-profile__name {
+    display: grid;
+    gap: var(--p-2);
+    min-width: 0;
+}
+
+.social-profile__name h1 {
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: var(--p-weight-strong);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+}
+
+.social-profile__name p {
+    max-width: 60ch;
+    margin: 0;
+    color: var(--ds-text-muted);
+    font-size: var(--p-text-lead);
+    line-height: 1.5;
+    text-wrap: pretty;
+}
+
+.social-profile__alias {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p-2);
+    align-items: center;
+    color: var(--ds-text-subtle);
+    font-size: var(--p-text-caption);
+}
+
+.social-profile__banner-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p-2);
+    align-items: center;
+    margin-top: var(--p-1);
+}
+
+.social-profile__banner-status {
+    margin: var(--p-1) 0 0;
+    font-size: var(--p-text-caption);
+    line-height: 1.4;
+}
+
+.social-profile__banner-status[data-tone="error"] {
+    color: var(--ds-danger);
+}
+
+.social-profile__banner-status[data-tone="success"] {
+    color: var(--ds-success);
+}
+
+.social-profile__banner-status[data-tone="info"] {
+    color: var(--ds-text-muted);
+}
+
+/* ---------------------------------------------------------------------
+   Banner / avatar pickers
+   ------------------------------------------------------------------ */
+
+.banner-picker {
+    position: absolute;
+    top: calc(100% + var(--p-2));
+    left: var(--p-6);
+    right: var(--p-6);
+    z-index: var(--layer-popover, 60);
+    display: none;
+    gap: var(--p-3);
+    max-width: 600px;
+    padding: var(--p-3);
+    border: 1px solid var(--ds-border-strong);
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-surface);
+    /* Popovers earn a shadow: it is what separates them from the page. */
+    box-shadow: var(--shadow-strong);
+}
+
+.banner-picker.is-open {
+    display: grid;
+}
+
+.banner-picker__actions,
+.banner-picker__link {
+    display: flex;
+    gap: var(--p-2);
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.banner-picker__hint {
+    margin: 0;
+    color: var(--ds-text-subtle);
+    font-size: var(--p-text-caption);
+    line-height: 1.4;
+}
+
+/* ---------------------------------------------------------------------
+   Stat strip
+   Column count is driven by the number of cells (auto-fit), so the strip
+   cannot render a permanently empty column when a stat is omitted.
+   ------------------------------------------------------------------ */
+
+.profile-stat-strip {
+    order: 3;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-lg);
+    background: var(--ds-surface);
+    overflow: hidden;
+}
+
+.profile-stat-strip > div {
+    display: grid;
+    gap: var(--p-1);
+    min-width: 0;
+    padding: var(--p-4) var(--p-6);
+    border-inline-start: 1px solid var(--ds-border);
+}
+
+.profile-stat-strip > div:first-child {
+    border-inline-start: 0;
+}
+
+.profile-stat-strip strong {
+    font-size: var(--p-text-h2);
+    font-weight: var(--p-weight-strong);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+}
+
+.profile-stat-strip span {
+    color: var(--ds-text-subtle);
+    font-size: var(--p-text-caption);
+}
+
+/* ---------------------------------------------------------------------
+   Panels
+   ------------------------------------------------------------------ */
+
+.profile-tab-panel {
+    order: 5;
+    display: none;
+    gap: var(--p-4);
+    scroll-margin-top: calc(var(--vd-top-h, 60px) + var(--p-4));
+}
+
+.profile-tab-panel.is-active {
+    display: grid;
+}
+
+.profile-panel-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(300px, 0.7fr);
+    gap: var(--p-4);
+    align-items: start;
+}
+
+/* Flat outlined surface. Elevation is reserved for things that actually
+   float (the identity card, popovers), not for every block on the page. */
+.profile-panel-block {
+    padding: var(--p-6);
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-lg);
+    background: var(--ds-surface);
+}
+
+.profile-section-heading {
+    display: flex;
+    align-items: start;
+    gap: var(--p-3);
+    margin-bottom: var(--p-4);
+}
+
+.profile-section-heading h2 {
+    margin: 0;
+    font-size: var(--p-text-h2);
+    font-weight: var(--p-weight-strong);
+    line-height: 1.25;
+}
+
+.profile-section-heading h3 {
+    margin: 0;
+    font-size: var(--p-text-h3);
+    font-weight: var(--p-weight-medium);
+    line-height: 1.3;
+}
+
+.profile-section-heading p {
+    max-width: 60ch;
+    margin: var(--p-1) 0 0;
+    color: var(--ds-text-subtle);
+    font-size: var(--p-text-caption);
+    line-height: 1.5;
+}
+
+.profile-section-heading [data-identity-edit] {
+    margin-left: auto;
+}
+
+.card-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-sm);
+    background: var(--ds-canvas-raised);
+    color: var(--ds-text-muted);
+}
+
+.card-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* ---------------------------------------------------------------------
+   Cards / lists
+   ------------------------------------------------------------------ */
+
+.profile-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--p-3);
+}
+
+.profile-work-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--p-3);
+    padding: var(--p-4);
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-canvas-raised);
+    transition: border-color 180ms ease;
+}
+
+.profile-work-card:hover {
+    border-color: var(--ds-border-strong);
+}
+
+.profile-work-card__top,
+.profile-work-card__meta,
+.profile-work-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p-2);
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.profile-work-card__top {
+    justify-content: space-between;
+}
+
+.profile-work-card__eyebrow {
+    color: var(--ds-text-subtle);
+    font-size: var(--p-text-caption);
+    font-weight: var(--p-weight-medium);
+    letter-spacing: 0.01em;
+}
+
+.profile-work-card h3 {
+    margin: 0;
+    font-size: var(--p-text-h3);
+    font-weight: var(--p-weight-strong);
+    line-height: 1.25;
+}
+
+.profile-work-card p {
+    flex: 1;
+    margin: 0;
+    color: var(--ds-text-muted);
+    font-size: var(--p-text-caption);
+    line-height: 1.5;
+}
+
+.profile-work-card__meta {
+    justify-content: flex-start;
+    color: var(--ds-text-subtle);
+    font-size: var(--p-text-caption);
+}
+
+.profile-empty-state {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: var(--p-3);
+    min-height: 160px;
+    padding: var(--p-6);
+    border: 1px dashed var(--ds-border-strong);
+    border-radius: var(--ds-radius-md);
+    background: transparent;
+}
+
+.profile-empty-state p {
+    max-width: 52ch;
+    margin: 0;
+    color: var(--ds-text-subtle);
+    font-size: var(--p-text-caption);
+    line-height: 1.5;
+}
+
+/* ---------------------------------------------------------------------
+   Chips
+   Every chip reads the same. Colour carries meaning (.is-premium) or it
+   is absent, it is never assigned by DOM position.
+   ------------------------------------------------------------------ */
+
+.profile-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p-2);
+    margin-top: var(--p-2);
+}
+
+.profile-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: var(--p-1) var(--p-2);
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-sm, 3px);
+    background: var(--ds-canvas-raised);
+    color: var(--ds-text-muted);
+    font-size: var(--p-text-caption);
+    font-weight: var(--p-weight-medium);
+}
+
+.profile-chip.muted {
+    color: var(--ds-text-subtle);
+    font-weight: var(--p-weight-body);
+}
+
+/* Plan marker. A standard account is a neutral fact, not a pending state,
+   it previously reused the amber "Pending" status pill. */
+.profile-plan-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: var(--p-1) var(--p-2);
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-sm, 3px);
+    color: var(--ds-text-subtle);
+    font-size: var(--p-text-caption);
+    font-weight: var(--p-weight-medium);
+}
+
+.profile-plan-chip[data-plan="premium"] {
+    border-color: var(--profile-premium);
+    color: var(--profile-premium);
+}
+
+/* ---------------------------------------------------------------------
+   Linked accounts
+   ------------------------------------------------------------------ */
+
+.linked-account-grid {
+    display: grid;
+    gap: var(--p-2);
+}
+
+.linked-account {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--p-3);
+    align-items: center;
+    min-height: 64px;
+    padding: var(--p-3);
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-canvas-raised);
+    color: inherit;
+    transition: border-color 180ms ease, background 180ms ease;
+}
+
+.linked-account:hover {
+    border-color: var(--ds-border-strong);
+    background: var(--ds-surface-hover);
+}
+
+.linked-account__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--ds-radius-sm);
+    background: var(--ds-text);
+    color: var(--ds-canvas);
+}
+
+.linked-account__icon svg {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+}
+
+.linked-account__body {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.linked-account__body strong {
+    font-size: var(--p-text-body);
+    font-weight: var(--p-weight-medium);
+}
+
+.linked-account__body strong,
+.linked-account__body span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ds-text-subtle);
+    font-size: var(--p-text-caption);
+}
+
+.linked-account__state {
+    color: var(--ds-text-subtle);
+    font-size: var(--p-text-caption);
+    font-weight: var(--p-weight-medium);
+}
+
+/* Connected is a success state, not a premium one. */
+.linked-account__state.is-connected {
+    color: var(--ds-success);
+}
+
+.profile-oauth-actions {
+    display: grid;
+    gap: var(--p-2);
+    margin-top: var(--p-3);
+    padding-top: var(--p-3);
+    border-top: 1px solid var(--ds-border);
+}
+
+.profile-oauth-connect {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--p-2);
+    width: 100%;
+    min-height: 40px;
+    border: 1px solid var(--ds-border-strong);
+    border-radius: var(--ds-radius-sm);
+    background: var(--ds-surface-hover);
+    color: var(--ds-text);
+    font-size: var(--p-text-caption);
+    font-weight: var(--p-weight-medium);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 180ms ease, border-color 180ms ease;
+}
+
+.profile-oauth-connect:hover {
+    background: var(--ds-surface-selected);
+    border-color: var(--ds-accent);
+    color: var(--ds-text);
+}
+
+.profile-oauth-connect:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.profile-oauth-connect:active {
+    transform: translateY(1px);
+}
+
+.profile-oauth-connect svg {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+}
+
+.profile-oauth-hint {
+    margin: 0;
+    color: var(--ds-text-subtle);
+    font-size: var(--p-text-caption);
+    line-height: 1.5;
+}
+
+/* ---------------------------------------------------------------------
+   Detail list / forms
+   ------------------------------------------------------------------ */
+
+.profile-detail-list {
+    display: grid;
+    gap: var(--p-3);
+}
+
+.profile-detail-list div {
+    display: grid;
+    gap: var(--p-1);
+}
+
+.profile-detail-list span {
+    color: var(--ds-text-subtle);
+    font-size: var(--p-text-caption);
+    font-weight: var(--p-weight-medium);
+    letter-spacing: 0.01em;
+}
+
+.profile-detail-list strong {
+    font-weight: var(--p-weight-medium);
+    overflow-wrap: anywhere;
+}
+
+.profile-about-body {
+    color: var(--ds-text-muted);
+    font-size: var(--p-text-body);
+    line-height: 1.6;
+}
+
+.profile-identity-form {
+    display: grid;
+    gap: var(--p-3);
+    margin-top: var(--p-1);
+}
+
+.profile-identity-field {
+    display: grid;
+    gap: var(--p-2);
+}
+
+.profile-identity-field > span {
+    color: var(--ds-text-muted);
+    font-size: var(--p-text-caption);
+    font-weight: var(--p-weight-medium);
+}
+
+.profile-identity-field input,
+.profile-identity-field textarea,
+.banner-picker__link input {
+    width: 100%;
+    /* min-width:0 lets the picker's URL field shrink below its content
+       width inside the flex row instead of forcing the popover wider. */
+    flex: 1 1 190px;
+    min-width: 0;
+    padding: var(--p-3);
+    border: 1px solid var(--ds-border-strong);
+    border-radius: var(--ds-radius-sm);
+    background: var(--ds-canvas);
+    color: var(--ds-text);
+    font-family: inherit;
+    font-size: var(--p-text-body);
+    caret-color: var(--ds-accent);
+    resize: vertical;
+}
+
+.profile-identity-field input::placeholder,
+.profile-identity-field textarea::placeholder,
+.banner-picker__link input::placeholder {
+    color: var(--ds-text-subtle);
+}
+
+.profile-identity-field input:focus-visible,
+.profile-identity-field textarea:focus-visible,
+.banner-picker__link input:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+    border-color: var(--ds-accent);
+}
+
+.profile-identity-field input:invalid,
+.banner-picker__link input:invalid {
+    border-color: var(--ds-danger);
+}
+
+.profile-identity-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p-2);
+}
+
+.social-profile ::selection {
+    background: color-mix(in oklab, var(--ds-accent) 35%, transparent);
+    color: var(--ds-text);
+}
+
+.profile-admin-form {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(120px, 0.6fr) minmax(130px, 0.5fr) auto;
+    gap: var(--p-3);
+    align-items: end;
+}
+
+/* ---------------------------------------------------------------------
+   Page-local buttons
+   ------------------------------------------------------------------ */
+
+.profile-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--p-2);
+    min-height: 36px;
+    padding: 0 var(--p-4);
+    border: 1px solid var(--ds-border-strong);
+    border-radius: var(--ds-radius-sm);
+    background: var(--ds-surface-hover);
+    color: var(--ds-text);
+    font-size: var(--p-text-caption);
+    font-weight: var(--p-weight-medium);
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 180ms ease, border-color 180ms ease;
+}
+
+.profile-button:hover {
+    background: var(--ds-surface-selected);
+    border-color: var(--ds-border-strong);
+    color: var(--ds-text);
+}
+
+.profile-button:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.profile-button:active {
+    transform: translateY(1px);
+}
+
+.profile-button[disabled],
+.profile-button[aria-busy="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.profile-button[disabled]:active,
+.profile-button[aria-busy="true"]:active {
+    transform: none;
+}
+
+.profile-button--primary {
+    border-color: var(--ds-accent);
+    background: var(--ds-accent);
+    color: var(--ds-accent-ink);
+}
+
+.profile-button--primary:hover {
+    background: var(--ds-accent-hover);
+    border-color: var(--ds-accent-hover);
+    color: var(--ds-accent-ink);
+}
+
+.profile-button svg {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+}
+
+/* ---------------------------------------------------------------------
+   Small shared layout helpers
+   These exist so the markup does not carry inline style attributes.
+   ------------------------------------------------------------------ */
+
+.profile-inline-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--p-2);
+    align-items: center;
+}
+
+.profile-toolbar-row {
+    flex-wrap: wrap;
+    gap: var(--p-2);
+    margin-bottom: var(--p-3);
+}
+
+.profile-panel-note {
+    margin: 0 0 var(--p-2);
+    color: var(--ds-text-subtle);
+    font-size: var(--p-text-caption);
+    line-height: 1.5;
+}
+
+/* ---------------------------------------------------------------------
+   Responsive
+   Three breakpoints, aligned to the device widths that matter:
+   1040 (small laptop) / 760 (tablet) / 520 (phone).
+   ------------------------------------------------------------------ */
+
+@media (max-width: 1040px) {
+    .profile-panel-grid,
+    .profile-admin-form {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 760px) {
+    /* --cover-overlap is declared on the parent because the identity card
+       that reads it is a SIBLING of the cover, and custom properties do not
+       inherit sideways. */
+    .social-profile {
+        gap: var(--p-3);
+        padding: var(--p-4) 0 var(--p-8);
+    }
+
+    .social-profile:has(.social-profile__cover.has-image) {
+        --cover-overlap: 56px;
+    }
+
+    .social-profile__cover {
+        min-height: 160px;
+    }
+
+    .social-profile__identity {
+        padding: 0 var(--p-3);
+    }
+
+    .social-profile__avatar {
+        width: 88px;
+        height: 88px;
+    }
+
+    .social-profile__name h1 {
+        font-size: 2rem;
+    }
+
+    .profile-panel-block {
+        padding: var(--p-4);
+    }
+
+    .banner-picker {
+        left: var(--p-3);
+        right: var(--p-3);
+    }
+}
+
+@media (max-width: 520px) {
+    .social-profile:has(.social-profile__cover.has-image) {
+        --cover-overlap: 44px;
+    }
+
+    .social-profile__cover {
+        min-height: 128px;
+    }
+
+    .social-profile__identity-card {
+        grid-template-columns: 1fr;
+        gap: var(--p-3);
+    }
+
+    .social-profile__avatar {
+        width: 72px;
+        height: 72px;
+    }
+
+    .social-profile__avatar-media {
+        font-size: 1.75rem;
+    }
+
+    .profile-stat-strip > div {
+        padding: var(--p-3) var(--p-4);
+        border-inline-start: 0;
+        border-block-start: 1px solid var(--ds-border);
+    }
+
+    .profile-stat-strip > div:first-child {
+        border-block-start: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .social-profile *,
+    .social-profile *::before,
+    .social-profile *::after {
+        transition-duration: 1ms !important;
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+    }
+
+    .profile-button:active,
+    .profile-oauth-connect:active {
+        transform: none;
+    }
+}

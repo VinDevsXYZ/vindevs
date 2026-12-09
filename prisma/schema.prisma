@@ -1,0 +1,5684 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+    provider = "prisma-client-js"
+    output   = "../generated/prisma"
+}
+
+datasource db {
+    provider = "mongodb"
+    url      = env("MONGODB_URI")
+}
+
+enum FamilyChildType {
+    BIOLOGICAL
+    ADOPTED
+}
+
+enum FamilyChildLabel {
+    CHILD
+    SON
+    DAUGHTER
+}
+
+enum PromotionScope {
+    LOCAL
+    GLOBAL
+    LIMITED
+}
+
+enum PromotionStatus {
+    PENDING_REVIEW
+    SCHEDULED
+    ACTIVE
+    ENDED
+    CANCELLED
+}
+
+enum AssetListingStatus {
+    DRAFT
+    PENDING_REVIEW
+    REQUIRES_CHANGES
+    APPROVED
+    REJECTED
+    SUSPENDED
+}
+
+enum AssetReviewDecision {
+    APPROVED
+    REJECTED
+    REQUIRES_CHANGES
+}
+
+enum AssetLicenseStatus {
+    PENDING
+    APPROVED
+    REJECTED
+    REVOKED
+}
+
+enum AssetSellerTier {
+    BASE
+    SENIOR
+}
+
+enum AssetPurchaseStatus {
+    PENDING
+    HELD
+    RELEASED
+    REFUNDED
+    DISPUTED
+    CANCELLED
+}
+
+enum AssetPayoutRequestStatus {
+    PENDING
+    APPROVED
+    REJECTED
+}
+
+enum AssetBuyerReviewStatus {
+    PUBLISHED
+    HIDDEN
+}
+
+enum AssetDiscoveryEventType {
+  VIEW
+  SEARCH
+}
+
+enum MarketplaceCommunityStatus {
+  PUBLISHED
+  HIDDEN
+}
+
+enum AssetPayoutMethod {
+    USD
+    ROBUX
+}
+
+enum GamePromotionStatus {
+    PENDING_PAYMENT
+    ACTIVE
+    PAUSED
+    CANCELLED
+    EXPIRED
+}
+
+enum OnboardingIntent {
+    CREATOR
+    BUYER
+    BOTH
+}
+
+enum MarketplaceSignalType {
+    VIEW
+  CLICK
+    SAVE
+    RESPONSE
+    MATCH_YES
+    MATCH_NO
+    LINKED_CASE
+    CHECKOUT_STARTED
+    DEAL_COMPLETED
+    REWARD_SHOWN
+}
+
+enum MarketplaceMatchResponse {
+    YES
+    NO
+    HIDE
+}
+
+enum DreamCompanionCheckStatus {
+    PENDING
+    YES
+    NO
+}
+
+enum DigitalFootprintMessageKind {
+    CHAT
+    MODERATION_LOG
+    VERIFICATION_LOG
+    SYSTEM
+}
+
+enum GrowthEventType {
+    PAGE_VIEW
+    SIGNUP
+    LOGIN
+    FIRST_MEANINGFUL_ACTION
+    FEATURE_USE
+    CONVERSION
+    REVENUE
+    CONTENT_VIEW
+    CONTENT_CLICK
+    EXPERIMENT_EXPOSURE
+    RETENTION_TOUCH
+    DROP_OFF
+}
+
+enum GrowthFeature {
+    HOMEPAGE
+    PORTFOLIO
+    MARKETPLACE
+    ASSET_MARKETPLACE
+    PREMIUM
+    MIDDLEMAN
+    VERIFICATION
+    CONTENT
+    DISCORD
+    SOCIAL
+    TEAMS
+    UNKNOWN
+}
+
+enum GrowthContentPlatform {
+    YOUTUBE
+    SHORTS
+    TIKTOK
+    X
+    DISCORD
+    BLOG
+}
+
+enum GrowthContentStatus {
+    IDEA
+    DRAFT
+    REVIEW
+    SCHEDULED
+    PUBLISHED
+    ARCHIVED
+}
+
+enum GrowthProviderStatus {
+    DRAFT
+    ACTIVE
+    DISABLED
+}
+
+enum GrowthExperimentStatus {
+    DRAFT
+    RUNNING
+    PAUSED
+    COMPLETED
+    CANCELLED
+}
+
+enum VinGrowthBusinessFunction {
+    MARKETING
+    DISTRIBUTION
+    SALES
+}
+
+enum VinGrowthOperatingUnitStatus {
+    ACTIVE
+    PAUSED
+    ARCHIVED
+}
+
+enum CommunityImprovementEventStatus {
+    DRAFT
+    SCHEDULED
+    ACTIVE
+    PAUSED
+    ENDED
+    ARCHIVED
+}
+
+enum CommunityImprovementSubmissionType {
+    BUG
+    UI_UX
+    FEATURE
+    BALANCE_ECONOMY
+    TEXT_CONTENT
+    SECURITY
+    OTHER
+}
+
+enum CommunityImprovementSeverity {
+    LOW
+    MEDIUM
+    HIGH
+    CRITICAL
+}
+
+enum CommunityImprovementSubmissionStatus {
+    NEW
+    UNDER_REVIEW
+    ACCEPTED
+    DUPLICATE
+    REJECTED
+    IMPLEMENTED
+    REWARDED
+}
+
+enum CommunityImprovementRewardType {
+    CREDIT
+    ROBUX
+    VINTOKENS
+    BADGE
+    TITLE
+    OTHER
+}
+
+enum CommunityImprovementRewardStatus {
+    PENDING
+    GRANTED
+    REVOKED
+    ADJUSTED
+}
+
+/**
+ * User Profiles
+ */
+model UserProfile {
+    discordId String @id @map("_id")
+
+    robloxId          String?
+    previousRobloxIds String[]
+
+    ipAddress           String?
+    previousIpAddresses String[]
+
+    vinylsBalance   Int @default(0)
+    vinTokensBalance Int @default(0)
+    recognitionPoints Int? @default(0)
+    recognitionRewardMilestones Int[] @default([])
+    assetBalanceUsd Float @default(0)
+    ipAddressEncrypted String?
+    premiumAccess Boolean @default(false)
+    premiumTier   String  @default("free")
+    premiumExpiresAt   DateTime?
+    premiumSubscribedAt DateTime?
+    hypeModeEnabled Boolean @default(false)
+    hypeModeUnlockedAt DateTime?
+    decorationInventory String[] @default([])
+    activePortfolioDecoration String?
+    activeMarketplaceDecoration String?
+    profileBannerUrl String?
+    // Profile identity is its OWN surface, never derived from the portfolio.
+    profileAvatarUrl String?
+    profileHeadline  String?
+    profileAboutText String?
+    connectedAccounts Json?
+  authIdentities              AuthIdentity[]
+
+    marketplaceMuteUntil DateTime?
+    marketplaceMuteReason String?
+    marketplaceMuteById String?
+
+    portfolioMuteUntil DateTime?
+    portfolioMuteReason String?
+    portfolioMuteById String?
+
+    vouchMuteUntil DateTime?
+    vouchMuteReason String?
+    vouchMuteById String?
+
+
+    streakLength      Int  @default(0)
+    streakLastClaimed Int?
+
+    marketplaceTermsAcceptedAt DateTime?
+    userAgentHash String?
+    userAgentEncrypted String?
+    previousIpAddressEncrypted String[] @default([])
+    previousUserAgentHashes String[] @default([])
+    previousUserAgentEncrypted String[] @default([])
+    altDetectionStatus String?
+    altDetectionHandledAt DateTime?
+    altDetectionHandledBy String?
+
+    vouchesGiven    Vouch[] @relation("VouchAuthor")
+    vouchesReceived Vouch[] @relation("VouchRecipient")
+
+    infractionsAuthored UserInfraction[] @relation("InfractionAuthor")
+    infractionsReceived UserInfraction[] @relation("InfractionRecipient")
+
+    linkingSessions LinkingSession[]
+    portfolios      Portfolio[]
+    scamFlags       ScamFlag[]
+    guildSnapshots  GuildMemberSnapshot[]
+    skillApplications SkillApplication[] @relation("SkillApplicant")
+    reviewedSkillApplications SkillApplication[] @relation("SkillReviewer")
+    reviewedPortfolios       Portfolio[]        @relation("PortfolioReviewer")
+    staffApplicationFormsCreated StaffApplicationForm[] @relation("StaffApplicationFormCreator")
+    staffApplicationFormsUpdated StaffApplicationForm[] @relation("StaffApplicationFormUpdater")
+    staffApplications StaffApplication[] @relation("StaffApplicant")
+    reviewedStaffApplications StaffApplication[] @relation("StaffApplicationReviewer")
+    moderationNotesAuthored ModerationNote[] @relation("ModerationNotesAuthor")
+    moderationNotesReceived ModerationNote[] @relation("ModerationNotesTarget")
+    assetPayoutRequests AssetPayoutRequest[] @relation("AssetPayoutSeller")
+    reviewedAssetPayoutRequests AssetPayoutRequest[] @relation("AssetPayoutReviewer")
+    gamePromotions GamePromotion[] @relation("GamePromotionOwner")
+
+    marketplacePosts     MarketplacePost[]      @relation("MarketplaceAuthor")
+    marketplacePostComments MarketplacePostComment[]     @relation("MarketplacePostCommentAuthor")
+    marketplacePostReviews  MarketplacePostReview[]      @relation("MarketplacePostReviewAuthor")
+    marketplaceBookmarks MarketplaceBookmark[]
+    marketplaceHistory   MarketplaceHistoryEntry[]
+    marketplaceMatches   MarketplaceMatchPreference[]
+    portfolioBookmarks   PortfolioBookmark[]
+    premiumVoiceRooms    PremiumVoiceRoom[]
+    paymentTransactions  PaymentTransaction[]
+    featurePreference    UserFeaturePreference?
+
+    moderatorSignature      ModeratorSignature? @relation("ModeratorSignatureOwner")
+    interventionsAuthored   ModerationIntervention[] @relation("InterventionAuthor")
+    interventionsReceived   ModerationIntervention[] @relation("InterventionSubject")
+    interventionsSigned     ModerationIntervention[] @relation("InterventionSigner")
+
+    ticketsCreated   Ticket[] @relation("TicketCreator")
+    ticketsSubjectOf Ticket[] @relation("TicketSubject")
+    ticketsClosed    Ticket[] @relation("TicketCloser")
+    ticketComments   TicketComment[]
+    ticketAssignments TicketAssignment[]
+    banlogsCreated   BanlogEntry[]
+
+    staffDepartments StaffDepartmentAssignment[]
+    assetListings    AssetListing[] @relation("AssetListingSeller")
+    assetPurchases   AssetPurchase[] @relation("AssetBuyer")
+    assetSales       AssetPurchase[] @relation("AssetSeller")
+  assetDiscoveryEvents        AssetDiscoveryEvent[]
+    assetSellerLicense AssetSellerLicense? @relation("AssetSellerLicenseOwner")
+    assetListingReviews AssetListingReview[] @relation("AssetListingReviewReviewer")
+  assetListingComments        AssetListingComment[]       @relation("AssetListingCommentAuthor")
+    assetBuyerReviewsWritten AssetBuyerReview[] @relation("AssetBuyerReviewBuyer")
+    assetBuyerReviewsReceived AssetBuyerReview[] @relation("AssetBuyerReviewSeller")
+    assetSellerLicensesReviewed AssetSellerLicense[] @relation("AssetSellerLicenseReviewer")
+    documents Document[] @relation("UserDocuments")
+    documentComments DocumentComment[] @relation("DocumentCommentAuthor")
+    documentRevisions DocumentRevision[] @relation("DocumentRevisionAuthor")
+  publicKnowledgeEntries      PublicKnowledgeEntry[]      @relation("PublicKnowledgeEntryAuthor")
+  publicDiscussionMessages    PublicDiscussionMessage[]   @relation("PublicDiscussionMessageAuthor")
+  acceptedPublicDiscussionMessages PublicDiscussionMessage[] @relation("PublicDiscussionMessageAcceptedBy")
+    growthEvents GrowthEvent[]
+    growthAcquisition GrowthUserAcquisition?
+    growthContentItems GrowthContentItem[] @relation("GrowthContentCreator")
+    growthExperiments GrowthExperiment[] @relation("GrowthExperimentCreator")
+}
+
+model UserFeaturePreference {
+    id String @id @default(cuid()) @map("_id")
+    userId String @unique
+    experimentalEnabled Boolean @default(true)
+    onboardingIntent OnboardingIntent?
+    aiProvider String? // preferred AI provider key (openrouter | openai | anthropic | gemini | custom); null = default routing
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    user UserProfile @relation(fields: [userId], references: [discordId])
+
+    @@index([experimentalEnabled])
+    @@index([onboardingIntent])
+}
+
+model VinGrowthCompany {
+    id String @id @default(cuid()) @map("_id")
+    key String @unique @default("vingrowth")
+    name String @default("VinGrowth")
+    parentCompany String @default("VinDevs")
+    mandate String @default("Marketing, distribution, and sales company within VinDevs.")
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    operatingUnits VinGrowthOperatingUnit[]
+
+    @@index([parentCompany])
+}
+
+model VinGrowthOperatingUnit {
+    id String @id @default(cuid()) @map("_id")
+    companyKey String @default("vingrowth")
+    key String @unique
+    businessFunction VinGrowthBusinessFunction
+    name String
+    description String?
+    targetOutcome String?
+    kpis String[] @default([])
+    status VinGrowthOperatingUnitStatus @default(ACTIVE)
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    company VinGrowthCompany @relation(fields: [companyKey], references: [key])
+    events GrowthEvent[] @relation("VinGrowthEventOperatingUnit")
+    contentItems GrowthContentItem[] @relation("VinGrowthContentOperatingUnit")
+    experiments GrowthExperiment[] @relation("VinGrowthExperimentOperatingUnit")
+
+    @@index([companyKey, businessFunction])
+    @@index([status])
+}
+
+model GrowthEvent {
+    id String @id @default(cuid()) @map("_id")
+    userId String?
+    anonymousId String?
+    sessionId String?
+    type GrowthEventType
+    feature GrowthFeature @default(UNKNOWN)
+    businessFunction VinGrowthBusinessFunction @default(MARKETING)
+    operatingUnitKey String?
+    action String
+    valueUsd Float?
+    currency String?
+    revenueFeature GrowthFeature?
+    referrer String?
+    utmSource String?
+    utmMedium String?
+    utmCampaign String?
+    utmTerm String?
+    utmContent String?
+    campaignSource String?
+    discordInviteSource String?
+    socialSource String?
+    contentItemId String?
+    experimentId String?
+    experimentVariant String?
+    cohortKey String?
+    metadata Json?
+    occurredAt DateTime @default(now())
+    createdAt DateTime @default(now())
+
+    user UserProfile? @relation(fields: [userId], references: [discordId])
+    operatingUnit VinGrowthOperatingUnit? @relation("VinGrowthEventOperatingUnit", fields: [operatingUnitKey], references: [key])
+    contentItem GrowthContentItem? @relation(fields: [contentItemId], references: [id])
+    experiment GrowthExperiment? @relation(fields: [experimentId], references: [id])
+
+    @@index([occurredAt])
+    @@index([userId, occurredAt])
+    @@index([anonymousId, occurredAt])
+    @@index([sessionId, occurredAt])
+    @@index([businessFunction, occurredAt])
+    @@index([operatingUnitKey, occurredAt])
+    @@index([type, feature, occurredAt])
+    @@index([utmSource, utmCampaign, occurredAt])
+    @@index([campaignSource, occurredAt])
+    @@index([discordInviteSource, occurredAt])
+    @@index([socialSource, occurredAt])
+    @@index([contentItemId, occurredAt])
+    @@index([experimentId, experimentVariant, occurredAt])
+}
+
+model GrowthUserAcquisition {
+    id String @id @default(cuid()) @map("_id")
+    userId String @unique
+    firstSeenAt DateTime @default(now())
+    signedUpAt DateTime?
+    firstSessionId String?
+    firstAnonymousId String?
+    landingPath String?
+    referrer String?
+    utmSource String?
+    utmMedium String?
+    utmCampaign String?
+    utmTerm String?
+    utmContent String?
+    campaignSource String?
+    discordInviteSource String?
+    socialSource String?
+    cohortKey String?
+    firstMeaningfulAction GrowthFeature?
+    firstMeaningfulActionAt DateTime?
+    convertedAt DateTime?
+    conversionFeature GrowthFeature?
+    payingCustomerAt DateTime?
+    revenueUsd Float @default(0)
+    lastSeenAt DateTime @default(now())
+    metadata Json?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    user UserProfile @relation(fields: [userId], references: [discordId])
+
+    @@index([firstSeenAt])
+    @@index([lastSeenAt])
+    @@index([utmSource, utmCampaign])
+    @@index([discordInviteSource])
+    @@index([socialSource])
+    @@index([firstMeaningfulAction, firstMeaningfulActionAt])
+    @@index([conversionFeature, convertedAt])
+}
+
+model GrowthContentItem {
+    id String @id @default(cuid()) @map("_id")
+    title String
+    platform GrowthContentPlatform
+    status GrowthContentStatus @default(IDEA)
+    hook String?
+    script String?
+    cta String?
+    targetFeature GrowthFeature @default(UNKNOWN)
+    businessFunction VinGrowthBusinessFunction @default(MARKETING)
+    operatingUnitKey String?
+    kpi String?
+    ownerId String?
+    scheduledAt DateTime?
+    publishedAt DateTime?
+    sourceUrl String?
+    metrics Json?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    owner UserProfile? @relation("GrowthContentCreator", fields: [ownerId], references: [discordId])
+    operatingUnit VinGrowthOperatingUnit? @relation("VinGrowthContentOperatingUnit", fields: [operatingUnitKey], references: [key])
+    variants GrowthContentVariant[]
+    events GrowthEvent[]
+
+    @@index([platform, status])
+    @@index([businessFunction, status])
+    @@index([operatingUnitKey, status])
+    @@index([targetFeature, status])
+    @@index([scheduledAt])
+    @@index([publishedAt])
+    @@index([ownerId])
+}
+
+model GrowthContentVariant {
+    id String @id @default(cuid()) @map("_id")
+    contentItemId String
+    variantType String
+    platform GrowthContentPlatform?
+    providerKey String?
+    body String
+    metadata Json?
+    performance Json?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    contentItem GrowthContentItem @relation(fields: [contentItemId], references: [id])
+
+    @@index([contentItemId])
+    @@index([providerKey])
+    @@index([variantType])
+}
+
+model GrowthContentProvider {
+    id String @id @default(cuid()) @map("_id")
+    providerKey String @unique
+    displayName String
+    status GrowthProviderStatus @default(DRAFT)
+    capabilities String[] @default([])
+    configSchema Json?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([status])
+}
+
+model GrowthExperiment {
+    id String @id @default(cuid()) @map("_id")
+    name String
+    hypothesis String
+    targetFeature GrowthFeature @default(UNKNOWN)
+    businessFunction VinGrowthBusinessFunction @default(MARKETING)
+    operatingUnitKey String?
+    status GrowthExperimentStatus @default(DRAFT)
+    primaryMetric String?
+    startAt DateTime?
+    endAt DateTime?
+    results String?
+    conversionImpactPercent Float?
+    revenueImpactUsd Float?
+    createdById String?
+    metadata Json?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    createdBy UserProfile? @relation("GrowthExperimentCreator", fields: [createdById], references: [discordId])
+    operatingUnit VinGrowthOperatingUnit? @relation("VinGrowthExperimentOperatingUnit", fields: [operatingUnitKey], references: [key])
+    variants GrowthExperimentVariant[]
+    events GrowthEvent[]
+
+    @@index([status, startAt])
+    @@index([businessFunction, status])
+    @@index([operatingUnitKey, status])
+    @@index([targetFeature, status])
+    @@index([createdById])
+}
+
+model GrowthExperimentVariant {
+    id String @id @default(cuid()) @map("_id")
+    experimentId String
+    key String
+    label String
+    weight Int @default(50)
+    metadata Json?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    experiment GrowthExperiment @relation(fields: [experimentId], references: [id])
+
+    @@unique([experimentId, key])
+    @@index([experimentId])
+}
+
+model WebSessionState {
+    id String @id @map("_id")
+    userId String
+
+    userJson String
+    guildsJson String
+    staffGuildsJson String @default("[]")
+    staffAccessJson String?
+
+    accessToken String
+    refreshToken String
+    accessTokenExpires DateTime
+    sessionExpiresAt DateTime
+  authProvider       String   @default("discord")
+
+    // "Acting as organization" context (VinAuth). null = acting as personal.
+    activeOrgId String?
+    // Cached org memberships snapshot (JSON) for the session, like staffAccessJson.
+    orgMembershipsJson String?
+
+    staffContextUpdatedAt DateTime?
+    staffContextPending Boolean @default(false)
+
+    lastStaffRoute String?
+    lastStaffRouteUpdatedAt DateTime?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([userId])
+    @@index([accessTokenExpires])
+    @@index([sessionExpiresAt])
+    @@index([updatedAt])
+}
+
+model AuthIdentity {
+  id                  String    @id @default(cuid()) @map("_id")
+  provider            String
+  providerAccountId   String
+  userId              String
+  email               String?
+  displayName         String?
+  avatarUrl           String?
+  metadata            Json?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  lastAuthenticatedAt DateTime?
+
+  user UserProfile @relation(fields: [userId], references: [discordId])
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@index([email])
+}
+
+model VinylGameState {
+    userId String @id @map("_id")
+
+    dayKey String @default("")
+    dailyEarned Int @default(0)
+
+    contractEnergy Int @default(5)
+    contractWins Int @default(0)
+    contractCompletedSlots Int[] @default([])
+
+    quizStreak Int @default(0)
+    quizPaidCount Int @default(0)
+    quizCooldownUntil DateTime?
+
+    dailyChoiceClaimedAt DateTime?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([dayKey])
+}
+
+/**
+ * Family Trees (fun module)
+ */
+model FamilyConfig {
+    key String @id @map("_id")
+
+    moduleEnabled Boolean @default(true)
+    updatedAt DateTime @updatedAt
+    updatedBy String?
+}
+
+model FamilyParentChild {
+    id String @id @default(cuid()) @map("_id")
+
+    parentId String
+    childId  String
+    relationType FamilyChildType
+    childLabel FamilyChildLabel?
+
+    createdAt DateTime @default(now())
+    createdBy String?
+
+    @@unique([parentId, childId])
+    @@index([childId])
+    @@index([parentId])
+    @@index([relationType])
+}
+
+model FamilyMarriage {
+    id String @id @default(cuid()) @map("_id")
+
+    partnerAId String
+    partnerBId String
+    pairKey String @unique
+
+    createdAt DateTime @default(now())
+    createdBy String?
+
+    @@index([partnerAId])
+    @@index([partnerBId])
+}
+
+model LinkingSession {
+    stateId String @id @map("_id")
+    stateStatus String
+
+    userProfile UserProfile? @relation(fields: [discordId], references: [discordId])
+
+    discordId String
+    robloxId  String?
+
+    authCode String
+    authLink String
+}
+
+model Vouch {
+    vouchId String @id @map("_id")
+
+    vouchAuthor   UserProfile @relation("VouchAuthor", fields: [vouchAuthorId], references: [discordId])
+    vouchAuthorId String
+
+    vouchRecipient   UserProfile @relation("VouchRecipient", fields: [vouchRecipientId], references: [discordId])
+    vouchRecipientId String
+
+    createdTimestamp String
+}
+
+model Announcement {
+    announcementId String @id @map("_id")
+
+    messageId      String?
+    messageContent String?
+
+    embedTitle       String?
+    embedColour      String?
+    embedDescription String?
+    embedFooter      String?
+}
+
+model Giveaway {
+    id String @id @default(cuid()) @map("_id")
+
+    title String
+    prize String
+    winnersCount Int
+    splitWinners Boolean @default(false)
+    entriesPerPremium Int @default(1)
+
+    startAt DateTime?
+    endAt DateTime?
+    scope PromotionScope
+    minMembers Int?
+
+    hostGuildId String
+    hostChannelId String?
+    createdBy String
+
+    status PromotionStatus @default(SCHEDULED)
+    notifiedAt DateTime?
+    targetGuildIds String[] @default([])
+    notifiedGuildIds String[] @default([])
+
+    thumbnailUrl String?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([status])
+    @@index([hostGuildId])
+    @@index([startAt])
+}
+
+model PromotionEvent {
+    id String @id @default(cuid()) @map("_id")
+
+    title String
+    eventType String
+    prize String?
+    winnersCount Int?
+    splitWinners Boolean @default(false)
+
+    startAt DateTime?
+    endAt DateTime?
+    scope PromotionScope
+    minMembers Int?
+
+    hostGuildId String
+    hostChannelId String?
+    createdBy String
+
+    status PromotionStatus @default(SCHEDULED)
+    notifiedAt DateTime?
+    targetGuildIds String[] @default([])
+    notifiedGuildIds String[] @default([])
+
+    thumbnailUrl String?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([status])
+    @@index([hostGuildId])
+    @@index([startAt])
+    @@index([eventType])
+}
+
+model GiveawayEnrollment {
+    id String @id @default(cuid()) @map("_id")
+
+    giveawayId String
+    userId String
+    guildId String?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+  @@unique([giveawayId, userId])
+    @@index([giveawayId])
+    @@index([userId])
+}
+
+model PromotionEventEnrollment {
+    id String @id @default(cuid()) @map("_id")
+
+    eventId String
+    userId String
+    guildId String?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+  @@unique([eventId, userId])
+    @@index([eventId])
+    @@index([userId])
+}
+
+model ClaimCode {
+    id String @id @default(cuid()) @map("_id")
+
+    code String @unique
+    title String
+    description String?
+    vinTokens Int @default(0)
+    decorationIds String[] @default([])
+    maxRedemptions Int?
+    claimedCount Int @default(0)
+    active Boolean @default(true)
+    allowRepeatRedemptions Boolean @default(false)
+    expiresAt DateTime?
+    createdById String
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([active])
+    @@index([createdById])
+    @@index([expiresAt])
+}
+
+model ClaimCodeRedemption {
+    id String @id @default(cuid()) @map("_id")
+
+    codeId String
+    code String
+    userId String
+    vinTokens Int @default(0)
+    decorationIds String[] @default([])
+    redeemedAt DateTime @default(now())
+
+    @@index([codeId])
+    @@index([userId])
+    @@index([codeId, userId])
+}
+
+model ClaimCodeRedemptionLog {
+    id String @id @default(cuid()) @map("_id")
+
+    codeId String?
+    code String
+    userId String
+    outcome String
+    reason String?
+    redemptionId String?
+    createdAt DateTime @default(now())
+
+    @@index([codeId])
+    @@index([code])
+    @@index([userId])
+    @@index([outcome])
+    @@index([createdAt])
+}
+
+model CommunityImprovementEvent {
+    id String @id @default(cuid()) @map("_id")
+
+    name String
+    description String
+    status CommunityImprovementEventStatus @default(DRAFT)
+    startAt DateTime?
+    endAt DateTime?
+    rewardPoolCredits Int @default(0)
+    rewardPoolRobux Int @default(0)
+    rewardPoolVinTokens Int @default(0)
+    rightClickEnabled Boolean @default(false)
+    publicLeaderboardEnabled Boolean @default(true)
+    publicRobuxEnabled Boolean @default(false)
+    rewardConfig Json?
+    createdById String
+    updatedById String?
+    archivedAt DateTime?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([status])
+    @@index([startAt])
+    @@index([endAt])
+    @@index([createdAt])
+}
+
+model CommunityImprovementSubmission {
+    id String @id @default(cuid()) @map("_id")
+
+    eventId String
+    userId String
+    username String?
+    displayName String?
+    type CommunityImprovementSubmissionType
+    title String
+    description String
+    expectedBehavior String?
+    screenshotUrl String?
+    severity CommunityImprovementSeverity @default(MEDIUM)
+    status CommunityImprovementSubmissionStatus @default(NEW)
+    currentUrl String
+    pagePath String?
+    elementContext String?
+    elementTag String?
+    elementText String?
+    browserInfo String?
+    viewportWidth Int?
+    viewportHeight Int?
+    metadata Json?
+    duplicateKey String?
+    duplicateOfId String?
+    assignedReviewerId String?
+    internalNotes String?
+    rewardCreditAmount Int @default(0)
+    rewardRobuxAmount Int @default(0)
+    rewardVinTokensAmount Int @default(0)
+    rewardBadgeIds String[] @default([])
+    rewardTitleIds String[] @default([])
+    reviewedAt DateTime?
+    acceptedAt DateTime?
+    implementedAt DateTime?
+    rewardedAt DateTime?
+    lockedAt DateTime?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([eventId])
+    @@index([eventId, status, createdAt])
+    @@index([userId])
+    @@index([type])
+    @@index([severity])
+    @@index([assignedReviewerId])
+    @@index([duplicateOfId])
+    @@index([duplicateKey])
+    @@index([createdAt])
+}
+
+model CommunityImprovementSubmissionNote {
+    id String @id @default(cuid()) @map("_id")
+
+    eventId String
+    submissionId String
+    authorId String
+    body String
+    visibility String @default("internal")
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([eventId])
+    @@index([submissionId])
+    @@index([authorId])
+    @@index([createdAt])
+}
+
+model CommunityImprovementReward {
+    id String @id @default(cuid()) @map("_id")
+
+    eventId String
+    submissionId String
+    userId String
+    type CommunityImprovementRewardType
+    amount Int @default(0)
+    badgeId String?
+    titleId String?
+    label String?
+    grantedById String?
+    grantedAt DateTime?
+    revokedById String?
+    revokedAt DateTime?
+    adjustedById String?
+    adjustedAt DateTime?
+    reason String?
+    status CommunityImprovementRewardStatus @default(PENDING)
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([eventId])
+    @@index([submissionId])
+    @@index([userId])
+    @@index([type])
+    @@index([status])
+    @@index([grantedAt])
+}
+
+model CommunityImprovementAuditLog {
+    id String @id @default(cuid()) @map("_id")
+
+    eventId String?
+    submissionId String?
+    rewardId String?
+    actorId String
+    action String
+    targetId String?
+    metadata Json?
+    createdAt DateTime @default(now())
+
+    @@index([eventId])
+    @@index([submissionId])
+    @@index([rewardId])
+    @@index([actorId])
+    @@index([action])
+    @@index([createdAt])
+}
+
+model CommunityImprovementRecognition {
+    id String @id @default(cuid()) @map("_id")
+
+    eventId String
+    submissionId String?
+    rewardId String?
+    userId String
+    type String
+    badgeId String?
+    titleId String?
+    label String
+    assignedById String
+    assignedAt DateTime @default(now())
+    revokedAt DateTime?
+    status String @default("ACTIVE")
+    reason String?
+
+    @@index([eventId])
+    @@index([submissionId])
+    @@index([rewardId])
+    @@index([userId])
+    @@index([type])
+    @@index([status])
+}
+
+/**
+ * Moderation
+ */
+model UserInfraction {
+    infractionId String @id @map("_id")
+    infractionType   String
+    infractionReason String?
+    evidenceLinks        String[] @default([])
+    evidenceAttachments  String[] @default([])
+
+    infractionReversed       Boolean @default(false)
+    infractionReversalReason String?
+
+    infractionAuthor   UserProfile @relation("InfractionAuthor", fields: [infractionAuthorId], references: [discordId])
+    infractionAuthorId String
+
+    infractionRecipient   UserProfile @relation("InfractionRecipient", fields: [infractionRecipientId], references: [discordId])
+    infractionRecipientId String
+
+    issuedTimestamp String
+    endTimestamp    String?
+
+    // Provenance for imported/scraped infractions (e.g. Dyno mod-log backfill).
+    // externalRef is a stable idempotency key like "dyno:<guildId>:<caseNumber>";
+    // deduped at the application layer (not a DB unique index, since the vast
+    // majority of existing rows have no externalRef).
+    externalRef     String?
+    guildId         String?
+    moderatorLabel  String?
+    sourceSystem    String?
+
+    // Set when the ban/mute was issued as an "apply in all servers" network action.
+    global          Boolean @default(false)
+
+    @@index([externalRef])
+}
+
+model ActiveBan {
+    infractionId String @id @map("_id")
+    infractionRecipientId String
+
+    // Guild the ban was issued in. Nullable for legacy rows created before
+    // per-guild scoping; those are treated as production/main-server bans.
+    guildId String?
+
+    // "Apply in all servers" network-wide ban (scammer/predator escalation):
+    // enforced across every guild + re-applied on rejoin, expiry lifts everywhere.
+    global Boolean @default(false)
+
+    issuedTimestamp String
+    endTimestamp    String?
+}
+
+model ActiveMute {
+    infractionId String @id @map("_id")
+    infractionRecipientId String
+
+    // Guild the mute was issued in. Nullable for legacy rows created before
+    // per-guild scoping; those are treated as production/main-server mutes.
+    guildId String?
+
+    // "Apply in all servers" network-wide mute: timed out in every guild +
+    // re-applied on rejoin while active.
+    global Boolean @default(false)
+
+    issuedTimestamp String
+    endTimestamp    String?
+}
+
+model ModerationNote {
+    noteId String @id @default(cuid()) @map("_id")
+    targetId String
+    authorId String
+    guildId  String?
+    content  String
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    target UserProfile @relation("ModerationNotesTarget", fields: [targetId], references: [discordId])
+    author UserProfile @relation("ModerationNotesAuthor", fields: [authorId], references: [discordId])
+}
+
+model InteractionLog {
+    id String @id @default(cuid()) @map("_id")
+    interactionId       String   @unique
+    interactionType     String   @default("unknown")
+    commandName         String?
+    customId            String?
+    userId              String?
+    guildId             String?
+    channelId           String?
+    status              String   @default("received")
+    payload             Json?
+    lastEvent           Json?
+    interactionTimestamp DateTime @default(now())
+    createdAt           DateTime  @default(now())
+    updatedAt           DateTime  @updatedAt
+
+    @@index([interactionTimestamp])
+    @@index([commandName])
+    @@index([userId])
+    @@index([guildId])
+}
+
+model FlaggedMessage {
+    id String @id @default(cuid()) @map("_id")
+    messageId String? @unique
+    authorId  String
+    guildId   String?
+    channelId String?
+    content   String
+    keywords  String[]
+    attachments String[] @default([])
+    jumpUrl   String?
+    deleted   Boolean @default(false)
+    deletedAt DateTime?
+    createdAt DateTime @default(now())
+    usernameAtTime String?
+    avatarAtTime   String?
+
+    @@index([authorId])
+    @@index([guildId])
+    @@index([createdAt])
+}
+
+model DigitalFootprintMessage {
+    id String @id @default(cuid()) @map("_id")
+    messageId String @unique
+    guildId String?
+    guildName String?
+    channelId String
+    channelName String?
+    authorId  String
+    kind      DigitalFootprintMessageKind @default(CHAT)
+    content   String
+    attachments String[] @default([])
+    jumpUrl   String?
+    referencedUserIds String[] @default([])
+    metadata  Json?
+    deleted   Boolean @default(false)
+    deletedAt DateTime?
+    createdAt DateTime
+    indexedAt DateTime @default(now())
+    usernameAtTime String?
+    avatarAtTime   String?
+
+    @@index([authorId, createdAt])
+    @@index([guildId, channelId, createdAt])
+    @@index([kind, createdAt])
+    @@index([referencedUserIds])
+}
+
+model DigitalFootprintChannelCursor {
+    id String @id @default(cuid()) @map("_id")
+    guildId String
+    guildName String?
+    channelId String @unique
+    channelName String?
+    kind      DigitalFootprintMessageKind @default(CHAT)
+    newestMessageId String?
+    newestMessageAt DateTime?
+    oldestBackfillCursorId String?
+    oldestBackfillCursorAt DateTime?
+    oldestBackfillComplete Boolean @default(false)
+    lastSweepAt DateTime?
+    lastError   String?
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+    @@index([guildId, updatedAt])
+    @@index([kind, updatedAt])
+}
+
+model EhsavinNanoContext {
+    id String @id @default(cuid()) @map("_id")
+    scopeKey String @unique
+    actorId  String
+    guildId  String
+    channelId String
+    lastQuery String?
+    lastActionKind String?
+    targetUserId String?
+    targetUsername String?
+    targetChannelId String?
+    targetChannelName String?
+    marketplacePostIds String[] @default([])
+    metadata Json?
+    expiresAt DateTime
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([actorId, guildId, channelId])
+    @@index([expiresAt])
+}
+
+model UserIdentitySnapshot {
+    id String @id @default(cuid()) @map("_id")
+    userId     String
+    username   String?
+    avatarUrl  String?
+    capturedAt DateTime @default(now())
+
+    @@index([userId, capturedAt])
+}
+
+/**
+ * Marketplace
+ */
+model MarketplacePost {
+    post_id String @id @map("_id")
+    post_status String @default("Draft")
+
+    post_title       String?
+    post_description String?
+    post_thumbnail   String?
+    portfolioUrl     String?
+
+    post_category String?
+    post_role     String?
+
+    // Audience segment (B2B/B2C/C2C). null = legacy/unsegmented.
+    // "c2c" (Community), "b2c" (Talent), "b2b" (Studios).
+    post_audience String?
+    // Organization attribution for b2c/b2b listings; null for c2c/legacy.
+    post_org_id   String?
+
+    post_message_url String?
+    post_message_id  String?
+
+    payment_method     String?
+    payment_usd        String?
+    payment_robux      String?
+    payment_percentage String?
+
+    premium_colour    String?
+    premium_thumbnail String?
+    decorationId      String?
+
+    reject_reason   String?
+    reported_reason String?
+    reviewFeedback String?
+    reviewedAt DateTime?
+    revisionReminderSentAt DateTime?
+    expiresAt DateTime?
+    expiredAt DateTime?
+    expirationNotifiedAt DateTime?
+
+    author_id   String
+    reviewer_id String?
+
+    guildId        String?
+    origin         String? @default("Discord")
+    sourceGuildId  String?
+    crossposted    Boolean @default(false)
+    scamFlagged    Boolean @default(false)
+    scamFlagSummary String?
+    attachedPortfolioId String?
+    viewCount Int @default(0)
+  clickCount          Int       @default(0)
+    saveCount Int @default(0)
+    responseCount Int @default(0)
+    dealCount Int @default(0)
+    lastActivityAt DateTime?
+    boostedUntil DateTime?
+    boostTier String?
+    boostSource String?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    author UserProfile @relation("MarketplaceAuthor", fields: [author_id], references: [discordId])
+    guild  Guild?      @relation(fields: [guildId], references: [id])
+    organization Organization? @relation("OrgMarketplacePosts", fields: [post_org_id], references: [id])
+    deliveries MarketplacePostDelivery[]
+    paymentMethods PostPaymentMethod[]
+    reviewTicket AssetReviewTicket?
+    attachedPortfolio Portfolio? @relation(fields: [attachedPortfolioId], references: [id])
+    bookmarks MarketplaceBookmark[]
+    historyEntries MarketplaceHistoryEntry[]
+    signals MarketplaceSignal[]
+    matchPreferences MarketplaceMatchPreference[]
+    nudges MarketplaceNudge[]
+  comments          MarketplacePostComment[]
+  communityReviews  MarketplacePostReview[]
+
+    @@index([post_status, expiresAt])
+    @@index([post_status, createdAt])
+    @@index([post_status, post_category, createdAt])
+    @@index([post_status, post_role, createdAt])
+    @@index([post_status, post_audience, createdAt])
+    @@index([post_status, post_audience, post_category, createdAt])
+    @@index([post_status, post_org_id, createdAt])
+    @@index([post_status, author_id, createdAt])
+    @@index([post_status, guildId, createdAt])
+    @@index([post_status, sourceGuildId, createdAt])
+    @@index([post_status, origin, createdAt])
+    @@index([post_status, post_title])
+    @@index([post_status, post_description])
+}
+
+model MarketplacePostDelivery {
+    id String @id @default(cuid()) @map("_id")
+    postId    String
+    guildId   String
+    channelId String
+    messageId String
+    deliveredAt DateTime @default(now())
+
+    post  MarketplacePost @relation(fields: [postId], references: [post_id])
+    guild Guild           @relation(fields: [guildId], references: [id])
+}
+
+model PostPaymentMethod {
+    id String @id @default(cuid()) @map("_id")
+    postId    String
+    type      PaymentType
+    details   String?
+    createdAt DateTime @default(now())
+
+    post MarketplacePost @relation(fields: [postId], references: [post_id])
+}
+
+/// Shortlist entry. Every field added below is NULLABLE and is never used in a
+/// `where` clause: VinDB applies Prisma defaults at insert only, so rows written
+/// before these fields existed read back as `undefined` and would silently drop
+/// out of any filter. Bucketing (passed vs active) happens in memory instead.
+/// No @@index is added either, VinDB builds unique hash indexes only, so a
+/// non-unique @@index is inert. The per-user read is capped at 25 rows.
+model MarketplaceBookmark {
+    id String @id @default(cuid()) @map("_id")
+    userId    String
+    postId    String
+    createdAt DateTime @default(now())
+
+    /// Listing state at save time, the only record of prior values, because
+    /// MarketplacePost is overwritten in place on edit and MarketplaceHistoryEntry
+    /// stores status transitions only, never prior payment values. Shape:
+    /// SavedSnapshot v1 in services/MarketplaceService/shortlist.ts.
+    savedSnapshot Json?
+
+    /// Buyer's private memo. Server-truncated to 280 characters.
+    note String?
+
+    /// Presence marks a passed entry. Passed entries stay saved (they still
+    /// inform the suggester) but leave the active shortlist and the lens.
+    passedAt DateTime?
+
+    /// "price" | "no_reply" | "wrong_skill" | "hired_elsewhere" | "other".
+    passedReason String?
+
+    user UserProfile     @relation(fields: [userId], references: [discordId])
+    post MarketplacePost @relation(fields: [postId], references: [post_id])
+
+    @@unique([userId, postId])
+    @@index([postId])
+}
+
+model MarketplaceHistoryEntry {
+    id String @id @default(cuid()) @map("_id")
+    userId    String
+    postId    String
+    action    String
+    metadata  Json?
+    createdAt DateTime @default(now())
+
+    user UserProfile     @relation(fields: [userId], references: [discordId])
+    post MarketplacePost @relation(fields: [postId], references: [post_id])
+
+    @@index([userId, createdAt])
+    @@index([postId, createdAt])
+}
+
+model MarketplaceSignal {
+    id String @id @default(cuid()) @map("_id")
+    postId String
+    ownerId String
+    actorId String?
+    signalType MarketplaceSignalType
+    sessionKey String?
+    metadata Json?
+    createdAt DateTime @default(now())
+
+    post MarketplacePost @relation(fields: [postId], references: [post_id])
+
+    @@index([postId, signalType, createdAt])
+    @@index([ownerId, signalType, createdAt])
+    @@index([actorId, signalType, createdAt])
+    @@index([sessionKey, postId, signalType, createdAt])
+}
+
+model MarketplaceMatchPreference {
+    id String @id @default(cuid()) @map("_id")
+    userId String
+    postId String
+    response MarketplaceMatchResponse
+    metadata Json?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    user UserProfile @relation(fields: [userId], references: [discordId])
+    post MarketplacePost @relation(fields: [postId], references: [post_id])
+
+    @@unique([userId, postId])
+    @@index([postId, response])
+    @@index([userId, response, updatedAt])
+}
+
+model MarketplaceNudge {
+    id String @id @default(cuid()) @map("_id")
+    userId String
+    postId String?
+    key String
+    status String @default("PENDING")
+    metadata Json?
+    createdAt DateTime @default(now())
+    deliveredAt DateTime?
+
+    post MarketplacePost? @relation(fields: [postId], references: [post_id])
+
+    @@index([userId, key, createdAt])
+    @@index([postId, key, createdAt])
+    @@index([status, createdAt])
+}
+
+model MarketplacePostComment {
+  id        String                     @id @default(cuid()) @map("_id")
+  postId    String
+  authorId  String
+  parentId  String?
+  body      String
+  status    MarketplaceCommunityStatus @default(PUBLISHED)
+  createdAt DateTime                   @default(now())
+  updatedAt DateTime                   @updatedAt
+
+  post   MarketplacePost @relation(fields: [postId], references: [post_id])
+  author UserProfile     @relation("MarketplacePostCommentAuthor", fields: [authorId], references: [discordId])
+
+  @@index([postId, status, createdAt])
+  @@index([parentId, createdAt])
+  @@index([authorId])
+}
+
+model MarketplacePostReview {
+  id        String                     @id @default(cuid()) @map("_id")
+  postId    String
+  authorId  String
+  score     Int
+  body      String
+  status    MarketplaceCommunityStatus @default(PUBLISHED)
+  createdAt DateTime                   @default(now())
+  updatedAt DateTime                   @updatedAt
+
+  post   MarketplacePost @relation(fields: [postId], references: [post_id])
+  author UserProfile     @relation("MarketplacePostReviewAuthor", fields: [authorId], references: [discordId])
+
+  @@unique([postId, authorId])
+  @@index([postId, status, createdAt])
+  @@index([authorId])
+}
+
+/**
+ * Marketplace Assets
+ */
+model AssetListing {
+    id String @id @default(cuid()) @map("_id")
+    sellerId String
+    orgId    String?                        // organization owner (null = personal). Filtered in memory.
+
+    title String
+    description String
+    shortDescription String?
+
+    status AssetListingStatus @default(PENDING_REVIEW)
+    origin String? @default("Website")
+    sourceGuildId String?
+
+    priceUsd Float?
+    priceVinTokens Int?
+    compareAtUsd Float?
+    sku String?
+
+    category String?
+    assetType String?
+    tags String[] @default([])
+    contributors String[] @default([])
+    consentStatement String?
+    includedItems String?
+    requirements String?
+    compatibility String?
+    importInstructions String?
+    licenseTerms String?
+    version String?
+
+    thumbnailUrl String?
+    previewModelUrl String?
+    watermarkText String?
+    watermarkUrl String?
+
+    listingDecoration String?
+  featuredAt           DateTime?
+  staffPickedAt        DateTime?
+  staffPickMonth       String?
+  staffPickedById      String?
+  staffPickPublishedAt DateTime?
+
+    requiredApprovals Int @default(1)
+    approvedAt DateTime?
+    rejectedAt DateTime?
+    rejectionReason String?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    seller UserProfile @relation("AssetListingSeller", fields: [sellerId], references: [discordId])
+    files AssetFile[]
+    media AssetMedia[]
+    reviews AssetListingReview[]
+  comments        AssetListingComment[]
+    buyerReviews AssetBuyerReview[]
+    deliveries AssetDelivery[]
+    purchases AssetPurchase[]
+  discoveryEvents AssetDiscoveryEvent[]
+
+    @@index([sellerId])
+    @@index([status])
+    @@index([createdAt])
+  @@index([featuredAt])
+  @@index([staffPickMonth, staffPickedAt])
+}
+
+model AssetDiscoveryEvent {
+  id        String                  @id @default(cuid()) @map("_id")
+  userId    String
+  listingId String?
+  type      AssetDiscoveryEventType
+  query     String?
+  category  String?
+  assetType String?
+  tags      String[]                @default([])
+  createdAt DateTime                @default(now())
+
+  user    UserProfile   @relation(fields: [userId], references: [discordId])
+  listing AssetListing? @relation(fields: [listingId], references: [id])
+
+  @@index([userId, type, createdAt])
+  @@index([listingId, type, createdAt])
+}
+
+model AssetFile {
+    id String @id @default(cuid()) @map("_id")
+    listingId String
+    fileName String
+    originalName String
+    size Int
+    mimeType String
+    storagePath String
+    previewUrl String?
+    fileType String?
+    oversizeUnits Int @default(0)
+    oversizeFeeUsd Float?
+    createdAt DateTime @default(now())
+
+    listing AssetListing @relation(fields: [listingId], references: [id])
+
+    @@index([listingId])
+}
+
+model AssetMedia {
+    id String @id @default(cuid()) @map("_id")
+    listingId String
+    url String
+    caption String?
+    order Int @default(0)
+    createdAt DateTime @default(now())
+
+    listing AssetListing @relation(fields: [listingId], references: [id])
+
+    @@index([listingId, order])
+}
+
+model AssetListingReview {
+    id String @id @default(cuid()) @map("_id")
+    listingId String
+    reviewerId String
+    decision AssetReviewDecision
+    notes String?
+    createdAt DateTime @default(now())
+
+    listing AssetListing @relation(fields: [listingId], references: [id])
+    reviewer UserProfile @relation("AssetListingReviewReviewer", fields: [reviewerId], references: [discordId])
+
+    @@unique([listingId, reviewerId])
+    @@index([listingId])
+    @@index([reviewerId])
+}
+
+model AssetListingComment {
+  id         String                     @id @default(cuid()) @map("_id")
+  listingId  String
+  authorId   String
+  parentId   String?
+  body       String
+  status     MarketplaceCommunityStatus @default(PUBLISHED)
+  upvotes    Int                        @default(0)
+  upvoterIds String[]                   @default([])
+  createdAt  DateTime                   @default(now())
+  updatedAt  DateTime                   @updatedAt
+
+  listing AssetListing @relation(fields: [listingId], references: [id])
+  author  UserProfile  @relation("AssetListingCommentAuthor", fields: [authorId], references: [discordId])
+
+  @@index([listingId, status, createdAt])
+  @@index([parentId, createdAt])
+  @@index([authorId])
+}
+
+model AssetDelivery {
+    id String @id @default(cuid()) @map("_id")
+    listingId String
+    guildId String
+    channelId String
+    messageId String
+    deliveredAt DateTime @default(now())
+
+    listing AssetListing @relation(fields: [listingId], references: [id])
+    guild Guild @relation("AssetDeliveryGuild", fields: [guildId], references: [id])
+
+    @@index([listingId])
+    @@index([guildId])
+}
+
+model AssetPurchase {
+    id String @id @default(cuid()) @map("_id")
+    listingId String
+    buyerId String
+    sellerId String
+    status AssetPurchaseStatus @default(HELD)
+    amountUsd Float?
+    amountVinTokens Int?
+    platformFeePercent Float @default(0)
+    platformFeeUsd Float?
+    platformFeeVinTokens Int?
+    holdUntil DateTime?
+    payoutReleasedAt DateTime?
+    disputeTicketId String?
+    disputeClaimedMarketplaceId String?
+    disputeClaimedScamId String?
+    disputeClaimedMarketplaceAt DateTime?
+    disputeClaimedScamAt DateTime?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    listing AssetListing @relation(fields: [listingId], references: [id])
+    buyer UserProfile @relation("AssetBuyer", fields: [buyerId], references: [discordId])
+    seller UserProfile @relation("AssetSeller", fields: [sellerId], references: [discordId])
+    buyerReview AssetBuyerReview?
+
+    @@index([listingId])
+    @@index([buyerId, status])
+    @@index([sellerId, status])
+}
+
+model AssetBuyerReview {
+    id String @id @default(cuid()) @map("_id")
+    listingId String
+    purchaseId String @unique
+    buyerId String
+    sellerId String
+    score Int
+    body String
+    status AssetBuyerReviewStatus @default(PUBLISHED)
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    listing AssetListing @relation(fields: [listingId], references: [id])
+    purchase AssetPurchase @relation(fields: [purchaseId], references: [id])
+    buyer UserProfile @relation("AssetBuyerReviewBuyer", fields: [buyerId], references: [discordId])
+    seller UserProfile @relation("AssetBuyerReviewSeller", fields: [sellerId], references: [discordId])
+
+    @@index([listingId, status])
+    @@index([sellerId, status])
+    @@index([buyerId])
+}
+
+model AssetPayoutRequest {
+    id String @id @default(cuid()) @map("_id")
+    sellerId String
+    amountUsd Float
+    status AssetPayoutRequestStatus @default(PENDING)
+    payoutMethod AssetPayoutMethod @default(USD)
+    robuxAmount Int?
+    robloxId String?
+    robloxGroupId String?
+    groupMembershipVerified Boolean @default(false)
+    requestedAt DateTime @default(now())
+    reviewedAt DateTime?
+    reviewerId String?
+    reviewNotes String?
+    paidAt DateTime?
+
+    seller UserProfile @relation("AssetPayoutSeller", fields: [sellerId], references: [discordId])
+    reviewer UserProfile? @relation("AssetPayoutReviewer", fields: [reviewerId], references: [discordId])
+
+    @@index([sellerId, status])
+    @@index([status, requestedAt])
+}
+
+model GamePromotion {
+    id String @id @default(cuid()) @map("_id")
+    ownerId String
+    status GamePromotionStatus @default(PENDING_PAYMENT)
+    placeId Int
+    universeId String?
+    gameName String?
+    creatorName String?
+    creatorId String?
+    activePlayers Int?
+    visits Int?
+    favorites Int?
+    maxPlayers Int?
+    gameCreatedAt DateTime?
+    gameUpdatedAt DateTime?
+    thumbnailUrl String?
+    statsFetchedAt DateTime?
+    stripeSubscriptionId String?
+    stripeCustomerId String?
+    activatedAt DateTime?
+    pausedAt DateTime?
+    cancelledAt DateTime?
+    expiresAt DateTime?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    owner UserProfile @relation("GamePromotionOwner", fields: [ownerId], references: [discordId])
+
+    @@index([status, createdAt])
+    @@index([ownerId, status])
+    @@index([placeId])
+    @@index([universeId])
+}
+
+model AssetSellerLicense {
+    id String @id @default(cuid()) @map("_id")
+    sellerId String @unique
+    status AssetLicenseStatus @default(PENDING)
+    tier AssetSellerTier @default(BASE)
+    skillRole String?
+    portfolioUrl String?
+    assetTypes String[] @default([])
+    collaborators String[] @default([])
+    watermarkText String?
+    watermarkUrl String?
+    applicationData Json?
+    reviewerId String?
+    reviewerNotes String?
+    reviewedAt DateTime?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    seller UserProfile @relation("AssetSellerLicenseOwner", fields: [sellerId], references: [discordId])
+    reviewer UserProfile? @relation("AssetSellerLicenseReviewer", fields: [reviewerId], references: [discordId])
+}
+
+enum PaymentType {
+    USDT
+    PayPal
+    Card
+}
+
+model PaymentTransaction {
+    id String @id @default(cuid()) @map("_id")
+    provider String
+    providerId String @unique
+    userId String
+    // Set when the payment was made on behalf of an organization (org plan).
+    // The paying human stays in userId; orgId is what the org billing page and
+    // its receipts read.
+    orgId String?
+    type String
+    status String
+    amountUsd Float?
+    vinTokens Int?
+    premiumDays Int?
+    metadata Json?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    user UserProfile @relation(fields: [userId], references: [discordId])
+
+    @@index([userId])
+    @@index([type])
+    @@index([orgId, createdAt])
+}
+
+model PremiumVoiceRoom {
+    id String @id @default(cuid()) @map("_id")
+    ownerId String
+    guildId String
+    channelId String
+    name String
+    userLimit Int?
+    whitelist String[] @default([])
+    blacklist String[] @default([])
+    controllers String[] @default([])
+    visibility String @default("private")
+    bitrate Int?
+    archivedAt DateTime?
+    expiresAt DateTime?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    owner UserProfile @relation(fields: [ownerId], references: [discordId])
+
+  @@unique([ownerId, guildId])
+    @@index([channelId])
+    @@index([ownerId])
+}
+
+model PremiumVoiceMemberState {
+    id String @id @default(cuid()) @map("_id")
+    roomId String
+    userId String
+    muted Boolean @default(false)
+    deafened Boolean @default(false)
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@unique([roomId, userId])
+    @@index([userId])
+}
+
+model Guild {
+    id String @id @map("_id")
+    name            String
+    slug            String @unique
+    ownerId         String
+    isMainServer    Boolean @default(false)
+
+    staffRoleId        String?
+    middlemanRoleId    String?
+    classHostRoleId    String?
+    vinDevsStaffRoleId String?
+
+    // Cross-guild infraction participation scope (owner/superuser controlled):
+    //   "full"    , infractions.global + infractions.local (default; sees the
+    //                network, published banlogs auto-apply)
+    //   "approval", local + gated global; incoming banlogs need this guild's
+    //                team leader to accept before they apply (semi-automatic)
+    //   "local"   , infractions.local only; sees/shares nothing cross-guild
+    infractionScope    String @default("full")
+
+    staffChannelId     String?
+    scamLogChannelId   String?
+    marketplaceCategoryConfig Json?
+    channelDirectory         Json?
+    skillRoleConfig          Json?
+    verificationConfig       Json?
+    premiumVoiceConfig       Json?
+    classHostingConfig       Json?
+    staffDepartmentConfig    Json?
+    automodConfig            Json?
+    skillReviewerRoleIds     String[] @default([])
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    marketplacePosts MarketplacePost[]
+    deliveries       MarketplacePostDelivery[]
+    externalBotIntegrations ExternalBotIntegration[]
+    externalBotWebhookDeliveries ExternalBotWebhookDelivery[]
+    assetDeliveries  AssetDelivery[] @relation("AssetDeliveryGuild")
+    scamFlags        ScamFlag[]
+    middlemanCases   MiddlemanCase[]
+    memberSnapshots  GuildMemberSnapshot[]
+
+    managementRoleId String?
+}
+
+model ExternalBotIntegration {
+    id String @id @default(cuid()) @map("_id")
+    guildId String
+    name String
+    keyPrefix String
+    keyHash String @unique
+    scopes String[] @default([])
+    webhookUrl String?
+    webhookSecretEncrypted String?
+    webhookEnabled Boolean @default(false)
+    lastUsedAt DateTime?
+    lastWebhookSentAt DateTime?
+    createdById String
+    revokedById String?
+    revokedAt DateTime?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    guild Guild @relation(fields: [guildId], references: [id])
+    webhookDeliveries ExternalBotWebhookDelivery[]
+
+    @@index([guildId, revokedAt])
+    @@index([keyPrefix])
+    @@index([webhookEnabled, revokedAt])
+}
+
+model ExternalBotWebhookDelivery {
+    id String @id @default(cuid()) @map("_id")
+    integrationId String
+    guildId String
+    eventType String
+    eventId String
+    postId String?
+    payload Json?
+    status String @default("PENDING")
+    attempts Int @default(0)
+    nextAttemptAt DateTime?
+    lastAttemptAt DateTime?
+    lastStatusCode Int?
+    lastError String?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    integration ExternalBotIntegration @relation(fields: [integrationId], references: [id])
+    guild Guild @relation(fields: [guildId], references: [id])
+
+    @@unique([integrationId, eventId])
+    @@index([status, nextAttemptAt])
+    @@index([guildId, createdAt])
+    @@index([postId, createdAt])
+}
+
+model DreamCompanionConfig {
+    id String @id @default(cuid()) @map("_id")
+    guildId String @unique
+    enabled Boolean @default(true)
+    dreamsChannelId String?
+    talkOutLoudChannelId String?
+    tomorrowChannelId String?
+    achievementsChannelId String?
+    createdById String?
+    updatedById String?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([enabled])
+}
+
+model DreamCompanionPromise {
+    id String @id @default(cuid()) @map("_id")
+    guildId String
+    channelId String
+    messageId String
+    userId String
+    promiseText String
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    checks DreamCompanionPromiseCheck[]
+
+    @@unique([guildId, messageId])
+    @@index([guildId, channelId, createdAt])
+    @@index([userId, createdAt])
+}
+
+model DreamCompanionPromiseCheck {
+    id String @id @default(cuid()) @map("_id")
+    promiseId String
+    stageHours Int
+    dueAt DateTime
+    sentAt DateTime?
+    reminderMessageId String?
+    status DreamCompanionCheckStatus @default(PENDING)
+    responseAt DateTime?
+    responseReason String?
+
+    promise DreamCompanionPromise @relation(fields: [promiseId], references: [id])
+
+    @@unique([promiseId, stageHours])
+    @@index([dueAt])
+    @@index([status, sentAt])
+    @@index([responseAt])
+}
+
+model DreamCompanionDream {
+    id String @id @default(cuid()) @map("_id")
+    guildId String
+    channelId String
+    messageId String
+    userId String
+    content String
+    createdAt DateTime @default(now())
+
+    @@unique([guildId, messageId])
+    @@index([guildId, userId, createdAt])
+}
+
+model DreamCompanionAchievement {
+    id String @id @default(cuid()) @map("_id")
+    guildId String
+    channelId String
+    messageId String
+    userId String
+    content String
+    createdAt DateTime @default(now())
+
+    @@unique([guildId, messageId])
+    @@index([guildId, userId, createdAt])
+}
+
+model DreamCompanionTomorrowPrompt {
+    id String @id @default(cuid()) @map("_id")
+    guildId String
+    channelId String
+    messageId String
+    promptDateKey String
+    createdAt DateTime @default(now())
+
+    @@unique([guildId, promptDateKey])
+    @@index([guildId, createdAt])
+}
+
+model DreamCompanionTomorrowPlan {
+    id String @id @default(cuid()) @map("_id")
+    guildId String
+    channelId String
+    userId String
+    promptDateKey String
+    content String
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@unique([guildId, userId, promptDateKey])
+    @@index([guildId, promptDateKey])
+    @@index([userId, createdAt])
+}
+
+model ScamFlag {
+    id String @id @default(cuid()) @map("_id")
+    guildId   String
+    discordId String
+    evidenceUrl String
+    notes     String?
+    createdBy String
+    createdAt DateTime @default(now())
+
+    guild Guild        @relation(fields: [guildId], references: [id])
+    user  UserProfile  @relation(fields: [discordId], references: [discordId])
+}
+
+model Portfolio {
+    id String @id @default(cuid()) @map("_id")
+    discordId String                            // creator (kept even for org portfolios)
+    orgId     String?                           // organization owner (null = personal). Filtered in memory.
+    title     String?
+    bio       String?
+    slug      String  @unique
+    isPublic  Boolean @default(false)
+    status    PortfolioStatus @default(PendingReview)
+    tosAcceptedAt DateTime?
+    tagline  String?
+    focusAreas String[] @default([])
+    availability String?
+    rateCard String?
+    primaryTools String[] @default([])
+    highlightVideoUrl String?
+    thumbnailUrl String?
+    contactEmail String?
+    customDomainIntent String?
+    autoAttach Boolean @default(false)
+    decorationId String?
+    customLayout Json?
+    shareCode String @unique @default(cuid())
+    reviewerId String?
+    reviewFeedback String?
+    reviewedAt DateTime?
+    publishedAt DateTime?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    user   UserProfile    @relation(fields: [discordId], references: [discordId])
+    reviewer UserProfile? @relation("PortfolioReviewer", fields: [reviewerId], references: [discordId])
+    media  PortfolioMedia[]
+    links  PortfolioLink[]
+    likes  PortfolioLike[]
+    reports PortfolioReport[]
+    marketplacePosts MarketplacePost[]
+    bookmarks        PortfolioBookmark[]
+}
+
+model ModeratorSignature {
+    id          String   @id @default(cuid()) @map("_id")
+    moderatorId String   @unique
+    imageData   String   // data URL or remote URL for the saved signature
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    moderator UserProfile @relation("ModeratorSignatureOwner", fields: [moderatorId], references: [discordId])
+    interventions ModerationIntervention[] @relation("InterventionSignature")
+    tickets       Ticket[] @relation("TicketManagementSignature")
+}
+
+model ModerationIntervention {
+    id        String   @id @default(cuid()) @map("_id")
+    type      ModerationInterventionType
+    subjectId String
+    authorId  String
+
+    managementSignerId String
+    signatureId        String
+
+    reason               String
+    evidenceLinks        String[] @default([])
+    evidenceAttachments  String[] @default([])
+    notifyUser           Boolean  @default(false)
+
+    createdAt DateTime @default(now())
+
+    subject UserProfile @relation("InterventionSubject", fields: [subjectId], references: [discordId])
+    author  UserProfile @relation("InterventionAuthor", fields: [authorId], references: [discordId])
+    signer  UserProfile @relation("InterventionSigner", fields: [managementSignerId], references: [discordId])
+    signature ModeratorSignature @relation("InterventionSignature", fields: [signatureId], references: [id])
+}
+
+enum ModerationInterventionType {
+    COACHING
+    COUNSELING
+}
+
+enum TicketType {
+    FRAUD
+    USER_REPORT
+    APPEAL
+    ADMISSIONS
+    MARKETPLACE
+    SUPPORT
+}
+
+enum TicketStatus {
+    OPEN
+    IN_REVIEW
+    CLOSED
+}
+
+model Ticket {
+    id          String       @id @default(cuid()) @map("_id")
+    type        TicketType
+    status      TicketStatus @default(OPEN)
+    title       String
+    description String
+    attachments String[] @default([])
+    subjectId   String?
+    createdById String
+    assignedQueue String?
+    closedById    String?
+    managementSignatureId String?
+    turnOwnerId String?
+    turnUpdatedAt DateTime?
+
+    // Transcript provenance (populated by the TicketTool transcript scraper).
+    source           String?   // e.g. "tickettool"
+    sourceChannelId  String?
+    sourceServerId   String?
+    sourceServerName String?
+    // Idempotent re-import is keyed on Ticket.id ("tt_<channelId>"); externalRef
+    // is a plain, searchable provenance field (e.g. "tickettool:<channelId>").
+    externalRef      String?
+    openedAt         DateTime?
+    closedAt         DateTime?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    createdBy UserProfile @relation("TicketCreator", fields: [createdById], references: [discordId])
+    subject   UserProfile? @relation("TicketSubject", fields: [subjectId], references: [discordId])
+    closedBy  UserProfile? @relation("TicketCloser", fields: [closedById], references: [discordId])
+    managementSignature ModeratorSignature? @relation("TicketManagementSignature", fields: [managementSignatureId], references: [id])
+
+    comments TicketComment[]
+    assignments TicketAssignment[]
+    messages TicketMessage[]
+}
+
+// Faithful per-message record for imported ticket transcripts (TicketTool etc.).
+// Authors are stored denormalized (tag/name/avatar) rather than as a UserProfile
+// relation so external participants don't require a profile row.
+model TicketMessage {
+    id               String   @id @default(cuid()) @map("_id")
+    ticketId         String
+    discordMessageId String?
+    authorId         String?
+    authorTag        String?
+    authorName       String?
+    authorAvatar     String?
+    isBot            Boolean  @default(false)
+    content          String?
+    embedsJson       String?  // JSON-encoded embed array from the transcript
+    attachmentsJson  String?  // JSON-encoded attachment array
+    reactionsJson    String?  // JSON-encoded reaction array
+    referenceJson    String?  // JSON-encoded reply reference
+    sentAt           DateTime
+    editedAt         DateTime?
+    importedAt       DateTime @default(now())
+
+    ticket Ticket @relation(fields: [ticketId], references: [id])
+
+    @@index([ticketId])
+}
+
+model TicketComment {
+    id        String   @id @default(cuid()) @map("_id")
+    ticketId  String
+    authorId  String
+    body      String
+    attachments String[] @default([])
+    createdAt DateTime @default(now())
+
+    ticket Ticket @relation(fields: [ticketId], references: [id])
+    author UserProfile @relation(fields: [authorId], references: [discordId])
+}
+
+model TicketAssignment {
+    id        String   @id @default(cuid()) @map("_id")
+    ticketId  String
+    assigneeId String
+    role       String?
+    createdAt DateTime @default(now())
+
+    ticket   Ticket      @relation(fields: [ticketId], references: [id])
+    assignee UserProfile @relation(fields: [assigneeId], references: [discordId])
+}
+
+model BanlogEntry {
+    id          String   @id @default(cuid()) @map("_id")
+    targetId    String
+    guildId     String?
+    infractionId String?
+    suspectDiscordIds String[] @default([])
+    suspectRobloxIds  String[] @default([])
+    suspectUsernames  String[] @default([])
+    victimDiscordIds  String[] @default([])
+    relatedCaseIds    String[] @default([])
+    evidenceLinks       String[] @default([])
+    evidenceAttachments String[] @default([])
+    reason      String
+    classification String?
+    platforms    String[] @default([])
+    amountLost   String?
+    status       String   @default("UNDER_REVIEW")
+    severity     String   @default("MEDIUM")
+    evidenceQuality String @default("UNVERIFIED")
+    riskScore    Int      @default(0)
+    riskSignals  String[] @default([])
+    actionsTaken String[] @default([])
+    nextSteps    String[] @default([])
+    resolution   String?
+    caseNotes    String?
+    activeBanSnapshot Boolean @default(false)
+    createdById String
+    publishedAt DateTime?
+    scamlogMessageUrl String?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    createdBy UserProfile @relation(fields: [createdById], references: [discordId])
+
+    @@index([targetId])
+    @@index([status])
+    @@index([severity])
+    @@index([createdAt])
+}
+
+model ModerationAppeal {
+    id             String   @id @default(cuid()) @map("_id")
+    actionType     String   // moderation | scam | security
+    actionSubtype  String?  // ban | mute | warn | banlog | scam_flag | global_ban | vinsec_ban
+    referenceId    String?
+    targetId       String?
+    guildId        String?
+    submittedById  String?
+    contact        String?
+    message        String
+    status         String   @default("PENDING") // PENDING | UNDER_REVIEW | ACCEPTED | REJECTED | CLOSED
+    decisionNote   String?
+    reviewedById   String?
+    reviewedAt     DateTime?
+    metadata       Json?
+    createdAt      DateTime @default(now())
+    updatedAt      DateTime @updatedAt
+
+    @@index([actionType, status])
+    @@index([referenceId])
+    @@index([targetId])
+    @@index([guildId, status])
+    @@index([submittedById, createdAt])
+}
+
+model StaffDepartmentAssignment {
+    id            String   @id @default(cuid()) @map("_id")
+    userId        String
+    department    String
+    rank          String?
+    guildId       String?
+    joinedAt      DateTime?
+    active        Boolean  @default(true)
+    source        String? // e.g., "stafflink"
+
+    user UserProfile @relation(fields: [userId], references: [discordId])
+}
+
+model PortfolioMedia {
+    id String @id @default(cuid()) @map("_id")
+    portfolioId String
+    mediaType   PortfolioMediaType
+    url         String
+    caption     String?
+    order       Int     @default(0)
+    createdAt   DateTime @default(now())
+
+    portfolio Portfolio @relation(fields: [portfolioId], references: [id])
+}
+
+model PortfolioLink {
+    id String @id @default(cuid()) @map("_id")
+    portfolioId String
+    label       String
+    url         String
+    order       Int @default(0)
+
+    portfolio Portfolio @relation(fields: [portfolioId], references: [id])
+}
+
+model PortfolioLike {
+    id String @id @default(cuid()) @map("_id")
+    portfolioId String
+    userId      String
+    createdAt   DateTime @default(now())
+
+    portfolio Portfolio @relation(fields: [portfolioId], references: [id])
+
+    @@unique([portfolioId, userId])
+}
+
+model PortfolioBookmark {
+    id String @id @default(cuid()) @map("_id")
+    portfolioId String
+    userId      String
+    createdAt   DateTime @default(now())
+
+    portfolio Portfolio   @relation(fields: [portfolioId], references: [id])
+    user      UserProfile @relation(fields: [userId], references: [discordId])
+
+    @@unique([portfolioId, userId])
+    @@index([userId])
+}
+
+model PortfolioReport {
+    id String @id @default(cuid()) @map("_id")
+    portfolioId String
+    reporterId  String
+    reason      String?
+    evidenceUrl String?
+    createdAt   DateTime @default(now())
+    resolved    Boolean @default(false)
+    resolvedBy  String?
+    resolvedAt  DateTime?
+    resolutionNote String?
+
+    portfolio Portfolio @relation(fields: [portfolioId], references: [id])
+}
+
+enum PortfolioMediaType {
+    IMAGE
+    VIDEO
+    AUDIO
+    MODEL
+    DOCUMENT
+}
+
+enum PortfolioStatus {
+    Draft
+    PendingReview
+    Approved
+    RevisionsRequired
+    Rejected
+    Suspended
+}
+
+model GuildMemberSnapshot {
+    id String @id @default(cuid()) @map("_id")
+    discordId String
+    guildId   String
+    roles     String[]
+    takenAt   DateTime @default(now())
+
+    guild Guild        @relation(fields: [guildId], references: [id])
+    user  UserProfile  @relation(fields: [discordId], references: [discordId])
+}
+
+model MiddlemanCase {
+    id String @id @default(cuid()) @map("_id")
+    guildId     String
+    requesterId String
+    developerId String
+    clientId    String
+    status      MiddlemanCaseStatus @default(PENDING_MIDDLEMAN)
+    assignedMiddlemanId String?
+    // Organization ownership (null = personal). When set, the case belongs to
+    // the org and can be grouped under an OrgProject. Filtered in memory.
+    orgId         String?
+    orgProjectId  String?
+    paymentMethod     String?
+    paymentStatus     String? @default("PENDING")
+    paymentReference  String?
+    paymentAmountUsd  Float?
+    // Managed projects (VinDevs Teams) are scoped and staffed by VinDevs, so
+    // they are charged the managed project fee instead of the self-serve
+    // platform fee. Null/absent = self-serve, charged at
+    // MIDDLEMAN_PLATFORM_FEE_PERCENT. Read this off a loaded case record and
+    // default in memory: never filter on it, because `where { managedFeePercent:
+    // null }` does not match rows written before the field existed.
+    managedFeePercent Float?
+    // Protected Deal flow (null dealStage = legacy case, all legacy behavior
+    // preserved). dealStage is the single source of truth for deal-flow cases;
+    // status/paymentStatus are kept in lockstep by MiddlemanService/dealFlow.
+    dealStage         String?   // OFFER | AGREEMENT | WORKING | DELIVERY_REVIEW | PROTECTION | COMPLETED | DECLINED | EXPIRED | CANCELLED
+    dealTitle         String?
+    dealDescription   String?
+    dealDeadlineAt    DateTime?
+    dealRevisionPolicy String?
+    offerSentById     String?
+    offerSentAt       DateTime?
+    offerExpiresAt    DateTime?
+    offerRespondedAt  DateTime?
+    offerResponse     String?   // accepted | unavailable | cancelled | expired
+    linkedPostId      String?
+    activeAgreementVersion Int?
+    fundedAt          DateTime?
+    protectionEndsAt  DateTime?
+    disputeTicketId   String?
+    disputedAgreementVersion Int?
+    completedAt       DateTime?
+    // Money lifecycle stamps. releasedAt/refundedAt turn "RELEASED"/"REFUNDED"
+    // strings into dated events; platformFeeUsd freezes the fee actually
+    // earned at release so a later change to the fee constant cannot rewrite
+    // history; feePercentSnapshot freezes the rate in force at funding.
+    releasedAt        DateTime?
+    refundedAt        DateTime?
+    platformFeeUsd    Float?
+    feePercentSnapshot Float?
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+    guild    Guild              @relation(fields: [guildId], references: [id])
+    files    MiddlemanFile[]
+    messages MiddlemanMessage[]
+    ratings  MiddlemanCaseRating[]
+    milestones MiddlemanMilestone[]
+}
+
+// Append-only agreement history for Protected Deals. Rows are immutable once
+// activated: amendments create a new version row; terms fields are never
+// updated in place after PROPOSED -> ACTIVE.
+model DealAgreementVersion {
+    id String @id @default(cuid()) @map("_id")
+    caseId  String
+    version Int
+    summary String
+    budgetUsd  Float?
+    budgetRobux Int?
+    deadlineAt DateTime?
+    revisionPolicy String?
+    extras Json?
+    status String @default("PROPOSED") // PROPOSED | ACTIVE | SUPERSEDED | WITHDRAWN
+    proposedById String
+    clientConfirmedAt    DateTime?
+    developerConfirmedAt DateTime?
+    activatedAt  DateTime?
+    supersededAt DateTime?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@unique([caseId, version])
+    @@index([caseId, status])
+}
+
+model DealDeliverable {
+    id String @id @default(cuid()) @map("_id")
+    caseId  String
+    agreementVersion Int?
+    note    String?
+    fileIds String[] @default([])
+    links   String[] @default([])
+    status  String @default("PENDING_REVIEW") // PENDING_REVIEW | APPROVED | CHANGES_REQUESTED | SUPERSEDED
+    submittedById String
+    submittedAt   DateTime @default(now())
+    reviewedById  String?
+    reviewedAt    DateTime?
+    reviewNote    String?
+    requestedChanges String[] @default([])
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([caseId, createdAt])
+    @@index([caseId, status])
+}
+
+// Append-only Protected Deal timeline. Written by dealFlow on every stage
+// transition; powers the live status rail, the permanent archive, and gives
+// disputes an objective event record. actor fields stamped server-side only.
+model DealActivity {
+    id String @id @default(cuid()) @map("_id")
+    caseId String
+    actorId String?
+    actorRole String?
+    kind  String
+    title String
+    meta  Json?
+    createdAt DateTime @default(now())
+
+    @@index([caseId, createdAt])
+}
+
+model MiddlemanFile {
+    id String @id @default(cuid()) @map("_id")
+    caseId     String
+    uploaderRole MiddlemanParticipantRole
+    fileName   String
+    fileType   String
+    fileSize   Int
+    storagePath String
+    uploadedAt DateTime @default(now())
+    approved   Boolean @default(false)
+    approvedBy String?
+    approvedAt DateTime?
+
+    case MiddlemanCase @relation(fields: [caseId], references: [id])
+}
+
+model MiddlemanMessage {
+    id String @id @default(cuid()) @map("_id")
+    caseId    String
+    authorId  String
+    authorRole MiddlemanParticipantRole
+    content   String
+    createdAt DateTime @default(now())
+
+    case      MiddlemanCase @relation(fields: [caseId], references: [id])
+    reactions MiddlemanMessageReaction[]
+}
+
+model MiddlemanMilestone {
+    id String @id @default(cuid()) @map("_id")
+    caseId      String
+    orderIndex  Int      @default(0)
+    title       String
+    description String?
+    amountUsd   Float?
+    amountRobux Int?
+    status      MiddlemanMilestoneStatus @default(PENDING)
+    dueAt       DateTime?
+    fundedAt    DateTime?
+    submittedAt DateTime?
+    reviewedAt  DateTime?
+    releasedAt  DateTime?
+    submissionNote  String?
+    submissionUrl   String?
+    reviewComment   String?
+    reviewOutcome   String?
+    isFinalDelivery Boolean @default(false)
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+    case MiddlemanCase @relation(fields: [caseId], references: [id])
+
+    @@index([caseId, orderIndex])
+}
+
+model MiddlemanTask {
+    id String @id @map("_id")
+    caseId        String
+    title         String
+    description   String?
+    status        String   @default("todo")
+    assignee      String   @default("both")
+    assignedToIds String[] @default([])
+    priority      String?
+    dueAt         DateTime?
+    createdById   String
+    createdByRole String   @default("DEVELOPER")
+    checkedByIds  String[] @default([])
+    labels        String[] @default([])
+    checklist     Json?
+    order         Int      @default(0)
+    completedAt   DateTime?
+    createdAt     DateTime @default(now())
+    updatedAt     DateTime @updatedAt
+
+    @@index([caseId, order])
+}
+
+model MiddlemanWorkspaceDoc {
+    id String @id @default(cuid()) @map("_id")
+    caseId    String
+    title     String
+    body      String   @default("")
+    kind      String   @default("note")
+    updatedBy String
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([caseId, updatedAt])
+}
+
+enum MiddlemanMilestoneStatus {
+    PENDING
+    FUNDED
+    SUBMITTED
+    IN_REVIEW
+    RELEASED
+    CANCELLED
+}
+
+model MiddlemanMessageReaction {
+    id String @id @default(cuid()) @map("_id")
+    caseId    String
+    messageId String
+    userId    String
+    emoji     String
+    createdAt DateTime @default(now())
+
+    message MiddlemanMessage @relation(fields: [messageId], references: [id])
+
+    @@unique([messageId, userId, emoji])
+    @@index([messageId])
+    @@index([caseId])
+}
+
+model MiddlemanCaseRating {
+    id String @id @default(cuid()) @map("_id")
+    caseId   String
+    raterId  String
+    targetId String
+    score    Int
+    feedback String?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    case MiddlemanCase @relation(fields: [caseId], references: [id])
+
+    @@unique([caseId, raterId, targetId])
+    @@index([caseId, targetId])
+    @@index([targetId])
+}
+
+enum MoonRatingReviewStatus {
+    PENDING
+    APPROVED
+    REJECTED
+}
+
+model MoonRatingReview {
+    id String @id @default(cuid()) @map("_id")
+    caseId String
+    raterId String
+    targetId String
+    score Int
+    feedback String
+    evidenceUrl String?
+    interactions String?
+    reasons String?
+    status MoonRatingReviewStatus @default(PENDING)
+    reviewerId String?
+    reviewerNote String?
+    reviewSelections Json?
+    reviewGuildId String?
+    reviewChannelId String?
+    reviewMessageId String?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    reviewedAt DateTime?
+
+    @@unique([caseId, raterId, targetId])
+    @@index([status, createdAt])
+    @@index([targetId, status])
+}
+
+enum MiddlemanCaseStatus {
+    PENDING_MIDDLEMAN
+    IN_REVIEW
+    COMPLETED
+    CANCELLED
+}
+
+enum MiddlemanParticipantRole {
+    DEVELOPER
+    CLIENT
+    MIDDLEMAN
+}
+
+model AssetReviewTicket {
+    id String @id @default(cuid()) @map("_id")
+    postId  String @unique
+    status  AssetReviewStatus @default(PENDING)
+    reviewerId String?
+    notes   String?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    post MarketplacePost @relation(fields: [postId], references: [post_id])
+}
+
+enum AssetReviewStatus {
+    PENDING
+    APPROVED
+    REQUIRES_CHANGES
+}
+
+model SkillApplication {
+    id String @id @default(cuid()) @map("_id")
+    applicantId     String
+    guildId         String
+    skillKey        String
+    status          SkillApplicationStatus @default(Pending)
+    reviewerId      String?
+    reviewerMessage String?
+    assignedRoleId  String?
+    motivation      String?
+    applicationData Json?
+    createdAt       DateTime @default(now())
+    updatedAt       DateTime @updatedAt
+    approvedAt      DateTime?
+
+    applicant UserProfile @relation("SkillApplicant", fields: [applicantId], references: [discordId])
+    reviewer  UserProfile? @relation("SkillReviewer", fields: [reviewerId], references: [discordId])
+}
+
+enum SkillApplicationStatus {
+    Pending
+    Approved
+    Denied
+}
+
+enum StaffApplicationStatus {
+    Pending
+    Approved
+    Denied
+    UnderReview
+    Interview
+    Withdrawn
+}
+
+model StaffApplicationForm {
+    id String @id @default(cuid()) @map("_id")
+    guildId String
+    departmentKey String
+    title String?
+    description String?
+    questions Json?
+    active Boolean @default(true)
+    createdById String?
+    updatedById String?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    createdBy UserProfile? @relation("StaffApplicationFormCreator", fields: [createdById], references: [discordId])
+    updatedBy UserProfile? @relation("StaffApplicationFormUpdater", fields: [updatedById], references: [discordId])
+    applications StaffApplication[]
+
+    @@unique([guildId, departmentKey])
+    @@index([guildId, departmentKey, active])
+}
+
+model StaffApplication {
+    id String @id @default(cuid()) @map("_id")
+    guildId String
+    departmentKey String
+    applicantId String
+    status StaffApplicationStatus @default(Pending)
+    responses Json?
+    reviewerId String?
+    reviewerMessage String?
+    stage String?
+    score Int?
+    claimedById String?
+    decisionAt DateTime?
+    decisionNotifiedAt DateTime?
+    withdrawnAt DateTime?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    form StaffApplicationForm @relation(fields: [guildId, departmentKey], references: [guildId, departmentKey])
+    applicant UserProfile @relation("StaffApplicant", fields: [applicantId], references: [discordId])
+    reviewer UserProfile? @relation("StaffApplicationReviewer", fields: [reviewerId], references: [discordId])
+
+    @@index([guildId, departmentKey, status])
+    @@index([guildId, applicantId, status])
+}
+
+enum DocumentStatus {
+    Draft
+    Active
+    Archived
+}
+
+enum DocumentConfidentiality {
+    Internal
+    Restricted
+    Public
+}
+
+enum DocumentSectionVisibility {
+    All
+    Restricted
+}
+
+model Document {
+  id              String                  @id @default(auto()) @map("_id") @db.ObjectId
+    title String
+    summary String?
+    content String
+    department String
+    departmentLabel String?
+    status DocumentStatus @default(Active)
+    confidentiality DocumentConfidentiality @default(Internal)
+    audience String?
+    tags String[] @default([])
+    coverUrl String?
+    template String?
+    contentFormat String? @default("html")
+    blocksJson String? // Document Worlds block payload (stringified JSON)
+    docType String? // Document Worlds type key, e.g. "brainstorm"
+    atmosphere String? // Document Worlds atmosphere key, e.g. "library"
+    livingJson String? // Living Documents structured envelope (roles/decisions/refs/deps/status; stringified JSON)
+    guildId String?
+    pinned Boolean @default(false)
+    deletedAt DateTime?
+    icon String?
+    lastReviewedAt DateTime?
+    createdById String
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    creator UserProfile? @relation("UserDocuments", fields: [createdById], references: [discordId])
+    permissions DocumentPermission[]
+    comments DocumentComment[]
+    revisions DocumentRevision[]
+    sections DocumentSection[]
+}
+
+model DocumentPermission {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+    documentId String
+    userId String
+    grantedById String
+    accessLevel String?
+    canEdit Boolean @default(false)
+    expiresAt DateTime?
+    grantedAt DateTime @default(now())
+
+    document Document @relation(fields: [documentId], references: [id])
+
+    @@unique([documentId, userId])
+}
+
+model DocumentComment {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+    documentId String
+    authorId String
+    body String
+    mentions String[] @default([])
+    createdAt DateTime @default(now())
+
+    document Document @relation(fields: [documentId], references: [id])
+    author UserProfile? @relation("DocumentCommentAuthor", fields: [authorId], references: [discordId])
+
+    @@index([documentId])
+    @@index([authorId])
+}
+
+model DocumentRevision {
+  id              String                  @id @default(auto()) @map("_id") @db.ObjectId
+    documentId String
+    version Int
+    title String
+    summary String?
+    content String
+    status DocumentStatus
+    confidentiality DocumentConfidentiality
+    audience String?
+    tags String[] @default([])
+    coverUrl String?
+    template String?
+    changeSummary String?
+    updatedById String
+    createdAt DateTime @default(now())
+
+    document Document @relation(fields: [documentId], references: [id])
+    author UserProfile? @relation("DocumentRevisionAuthor", fields: [updatedById], references: [discordId])
+
+    @@index([documentId])
+    @@index([updatedById])
+    @@index([documentId, version])
+}
+
+model DocumentSection {
+  id                 String                    @id @default(auto()) @map("_id") @db.ObjectId
+    documentId String
+    title String
+    content String
+    order Int @default(0)
+    visibility DocumentSectionVisibility @default(All)
+    allowedUserIds String[] @default([])
+    allowedDepartments String[] @default([])
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    document Document @relation(fields: [documentId], references: [id])
+
+    @@index([documentId])
+    @@index([documentId, order])
+}
+
+// Public Help & Community. This is intentionally separate from staff Documents.
+// Public IDs encode category ownership: category 2 owns IDs 201-299.
+model PublicKnowledgeCategory {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  code        Int      @unique
+  slug        String   @unique
+  name        String
+  description String?
+  createdById String
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  entries PublicKnowledgeEntry[]
+
+  @@index([active, code])
+}
+
+model PublicKnowledgeEntry {
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
+  publicId         Int      @unique
+  kind             String // DISCUSSION | FAQ | GUIDE
+  categoryId       String   @db.ObjectId
+  title            String
+  body             String
+  summary          String?
+  status           String   @default("PUBLISHED") // DRAFT | PUBLISHED | REVIEW | ARCHIVED
+  moderationStatus String   @default("APPROVED") // APPROVED | REVIEW | REJECTED
+  moderationReason String?
+  authorId         String
+  authorName       String?
+  pinned           Boolean  @default(false)
+  replyCount       Int      @default(0)
+  viewCount        Int      @default(0)
+  upvoteCount      Int      @default(0)
+  downvoteCount    Int      @default(0)
+  helpfulCount     Int      @default(0)
+  upvoterIds       String[] @default([])
+  downvoterIds     String[] @default([])
+  helpfulVoterIds  String[] @default([])
+  acceptedAnswerId String?  @db.ObjectId
+  attachments      Json?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  category PublicKnowledgeCategory   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  author   UserProfile?              @relation("PublicKnowledgeEntryAuthor", fields: [authorId], references: [discordId])
+  messages PublicDiscussionMessage[]
+
+  @@index([kind, status, updatedAt])
+  @@index([categoryId, kind, status])
+  @@index([authorId, createdAt])
+  @@index([upvoteCount, helpfulCount, updatedAt])
+}
+
+model PublicDiscussionMessage {
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
+  entryId          String   @db.ObjectId
+  parentId         String?  @db.ObjectId
+  authorId         String
+  authorName       String?
+  body             String
+  attachments      Json?
+  moderationStatus String   @default("APPROVED") // APPROVED | REVIEW | REJECTED
+  moderationReason String?
+  upvoteCount      Int      @default(0)
+  downvoteCount    Int      @default(0)
+  helpfulCount     Int      @default(0)
+  upvoterIds       String[] @default([])
+  downvoterIds     String[] @default([])
+  helpfulVoterIds  String[] @default([])
+  acceptedAnswer   Boolean  @default(false)
+  acceptedAt       DateTime?
+  acceptedById     String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  entry  PublicKnowledgeEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  author UserProfile?         @relation("PublicDiscussionMessageAuthor", fields: [authorId], references: [discordId])
+  acceptedBy UserProfile?      @relation("PublicDiscussionMessageAcceptedBy", fields: [acceptedById], references: [discordId])
+
+  @@index([entryId, createdAt])
+  @@index([parentId, createdAt])
+  @@index([entryId, acceptedAnswer])
+  @@index([authorId, createdAt])
+}
+
+enum NewsCategory {
+    NEWS
+    UPDATE
+    EVENT
+}
+
+enum SocialKind {
+    SOCIAL
+    SPONSOR
+}
+
+model SpectatorChannel {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+    guildId String
+    channelId String
+    label String
+    position Int @default(0)
+    enabled Boolean @default(true)
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([enabled, position])
+    @@index([guildId])
+}
+
+model NewsPost {
+  id        String       @id @default(auto()) @map("_id") @db.ObjectId
+    title String
+    body String
+    highlights String[]
+    category NewsCategory @default(NEWS)
+    pinned Boolean @default(false)
+    published Boolean @default(true)
+    authorId String?
+    sourceName String?
+    sourceUrl String?
+    publishedAt DateTime?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([published, pinned, createdAt])
+}
+
+model SocialLink {
+  id          String     @id @default(auto()) @map("_id") @db.ObjectId
+    platform String
+    label String
+    url String
+    handle String?
+    kind SocialKind @default(SOCIAL)
+    metricLabel String?
+    metricValue String?
+    accent String?
+    description String?
+    avatarUrl String?
+    bannerUrl String?
+    position Int @default(0)
+    enabled Boolean @default(true)
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([enabled, kind, position])
+}
+
+// A followed social video channel (e.g. a YouTube channel). The server
+// periodically syncs the channel's latest uploads into FeaturedVideo rows so
+// the home hub can show actual videos instead of a channel link.
+model VideoChannel {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+    platform     String    @default("YOUTUBE")
+    label        String
+    channelUrl   String
+    channelRef   String
+    accent       String?
+    position     Int       @default(0)
+    enabled      Boolean   @default(true)
+    lastSyncedAt DateTime?
+    lastError    String?
+    lastVideoCount Int     @default(0)
+    createdAt    DateTime  @default(now())
+    updatedAt    DateTime  @updatedAt
+
+    @@index([enabled, position])
+}
+
+// An individual video pulled from a followed VideoChannel. Rendered on the
+// home hub with an inline (lightbox) player.
+model FeaturedVideo {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+    platform     String   @default("YOUTUBE")
+    videoId      String
+    title        String
+    url          String
+    thumbnailUrl String?
+    channelRef   String?
+    channelLabel String?
+    authorName   String?
+    publishedAt  DateTime
+    enabled      Boolean  @default(true)
+    createdAt    DateTime @default(now())
+    updatedAt    DateTime @updatedAt
+
+    @@index([enabled, publishedAt])
+    @@index([platform, videoId])
+}
+
+// A followed X account. The server periodically resolves its public profile
+// and syncs recent authored posts into FeaturedXPost rows for the home hub.
+model XAccount {
+  id              String    @id @default(auto()) @map("_id") @db.ObjectId
+    platform        String    @default("X")
+    label           String
+    accountUrl      String
+    username        String
+    userId          String?
+    displayName     String?
+    profileImageUrl String?
+    accent          String?
+    position        Int       @default(0)
+    enabled         Boolean   @default(true)
+    lastSyncedAt    DateTime?
+    lastError       String?
+    lastPostCount   Int       @default(0)
+    createdAt       DateTime  @default(now())
+    updatedAt       DateTime  @updatedAt
+
+    @@index([enabled, position])
+    @@index([accountUrl])
+    @@index([username])
+}
+
+// An individual public post pulled from a followed XAccount. The home hub
+// renders the latest post prominently and keeps a short recent history.
+model FeaturedXPost {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+    platform        String   @default("X")
+    accountId       String
+    postId          String
+    text            String
+    url             String
+    username        String
+    authorName      String
+    profileImageUrl String?
+    accent          String?
+    mediaUrl        String?
+    mediaType       String?
+    publishedAt     DateTime
+    replyCount      Int      @default(0)
+    repostCount     Int      @default(0)
+    likeCount       Int      @default(0)
+    quoteCount      Int      @default(0)
+    enabled         Boolean  @default(true)
+    createdAt       DateTime @default(now())
+    updatedAt       DateTime @updatedAt
+
+    @@index([enabled, publishedAt])
+    @@index([accountId, publishedAt])
+    @@index([platform, postId])
+}
+
+enum ClassSessionStatus {
+    SCHEDULED
+    LIVE
+    COMPLETED
+    CANCELED
+}
+
+model ClassSession {
+  id               String                   @id @default(auto()) @map("_id") @db.ObjectId
+    title        String
+    summary      String?
+    topic        String?
+    hostId       String
+    hostName     String?
+    coHostIds    String[]            @default([])
+    startsAt     DateTime
+    endsAt       DateTime?
+    durationMin  Int?
+    locationKind String              @default("DISCORD") // DISCORD | VOICE | STAGE | EXTERNAL
+    locationRef  String?
+    capacity     Int?
+    visibility   String              @default("PUBLIC")  // PUBLIC | STAFF
+    status       ClassSessionStatus  @default(SCHEDULED)
+    startedAt    DateTime?
+    endedAt      DateTime?
+    hostGuildId  String?
+    trialStatus  String              @default("IDLE") // IDLE | CHECKING | READY | ISSUE | ENDED
+    trialStartedAt DateTime?
+    trialEndedAt DateTime?
+    trialStreamUrl String?
+    streamHealth Json?
+    audioHealth  Json?
+    attendeeSnapshot Json?
+    ratingSummary Json?
+    automationLog Json?
+    notes        String?
+    createdAt    DateTime            @default(now())
+    updatedAt    DateTime            @updatedAt
+    attendees    ClassSessionAttendance[]
+    ratings      ClassSessionRating[]
+
+    @@index([status, startsAt])
+    @@index([visibility, startsAt])
+    @@index([hostId, startsAt])
+    @@index([hostGuildId, startsAt])
+}
+
+model ClassSessionAttendance {
+  id             String       @id @default(auto()) @map("_id") @db.ObjectId
+    classSessionId String       @db.ObjectId
+    userId         String
+    displayName    String?
+    username       String?
+    avatarUrl      String?
+    joinedAt       DateTime     @default(now())
+    leftAt         DateTime?
+    lastSeenAt     DateTime     @updatedAt
+    classSession   ClassSession @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
+
+    @@unique([classSessionId, userId])
+    @@index([userId])
+    @@index([classSessionId, lastSeenAt])
+}
+
+model ClassSessionRating {
+  id             String       @id @default(auto()) @map("_id") @db.ObjectId
+    classSessionId String       @db.ObjectId
+    raterId        String
+    score          Int
+    feedback       String?
+    createdAt      DateTime     @default(now())
+    updatedAt      DateTime     @updatedAt
+    classSession   ClassSession @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
+
+    @@unique([classSessionId, raterId])
+    @@index([classSessionId, score])
+    @@index([raterId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Staff Operating System
+// Native staff-management layer (profiles, quotas, leaves, promotions,
+// punishments). Department/rank membership lives in StaffDepartmentAssignment;
+// "Vintokens" reuse UserProfile.vinTokensBalance.
+// ─────────────────────────────────────────────────────────────────────────────
+
+model StaffProfile {
+    id             String    @id @default(cuid()) @map("_id")
+    userId         String
+    guildId        String
+    activityScore  Int       @default(0)
+    trustScore     Int       @default(50)
+    rankSince      DateTime?
+    lastPromotedAt DateTime?
+    leaveStatus    String    @default("active") // active | on_leave | returning
+    createdAt      DateTime  @default(now())
+    updatedAt      DateTime  @updatedAt
+
+    @@unique([userId, guildId])
+    @@index([guildId])
+    @@index([leaveStatus])
+}
+
+model StaffQuotaRule {
+    id         String   @id @default(cuid()) @map("_id")
+    guildId    String
+    department String
+    rank       String? // optional rank-specific override
+    metric     String // tickets_closed | reports_handled | events_hosted | audits | reviews | custom
+    target     Int
+    period     String   @default("monthly") // weekly | monthly
+    createdAt  DateTime @default(now())
+    updatedAt  DateTime @updatedAt
+
+    @@unique([guildId, department, rank, metric])
+    @@index([guildId, department])
+}
+
+model StaffQuotaLog {
+    id         String    @id @default(cuid()) @map("_id")
+    userId     String
+    guildId    String
+    department String
+    metric     String    @default("custom")
+    cycleKey   String // e.g. "2026-06" (monthly) or "2026-W23" (weekly)
+    counted    Int       @default(0)
+    target     Int       @default(0)
+    percent    Int       @default(0)
+    rewardTier String? // none | half | full | bonus
+    rewardedAt DateTime?
+    createdAt  DateTime  @default(now())
+    updatedAt  DateTime  @updatedAt
+
+    @@unique([userId, guildId, department, metric, cycleKey])
+    @@index([guildId, cycleKey])
+    @@index([userId, guildId])
+}
+
+model StaffLeave {
+    id          String    @id @default(cuid()) @map("_id")
+    userId      String
+    guildId     String
+    department  String?
+    reason      String
+    startDate   DateTime
+    endDate     DateTime
+    emergency   Boolean   @default(false)
+    status      String    @default("pending") // pending | approved | rejected | info_requested
+    reviewedBy  String?
+    reviewNote  String?
+    reviewedAt  DateTime?
+    createdAt   DateTime  @default(now())
+    updatedAt   DateTime  @updatedAt
+
+    @@index([guildId, status])
+    @@index([userId, guildId])
+    @@index([guildId, startDate, endDate])
+}
+
+model StaffPromotionRequest {
+    id                  String    @id @default(cuid()) @map("_id")
+    userId              String
+    guildId             String
+    department          String
+    fromRank            String
+    toRank              String
+    status              String    @default("pending") // pending | eligible_review | approved | rejected
+    eligible            Boolean   @default(false)
+    eligibilitySnapshot String? // JSON string of the eligibility evaluation
+    reviewedBy          String?
+    reviewNote          String?
+    reviewedAt          DateTime?
+    createdAt           DateTime  @default(now())
+    updatedAt           DateTime  @updatedAt
+
+    @@index([guildId, status])
+    @@index([userId, guildId])
+}
+
+model StaffPunishment {
+    id              String    @id @default(cuid()) @map("_id")
+    userId          String
+    guildId         String
+    type            String // reminder | deduction | strike | demotion | removal
+    reason          String
+    severity        String    @default("minor") // minor | major | severe
+    issuedBy        String
+    department      String?
+    vinTokenDelta   Int? // negative for deductions
+    expiresAt       DateTime?
+    active          Boolean   @default(true)
+    relatedCycleKey String?
+    createdAt       DateTime  @default(now())
+    updatedAt       DateTime  @updatedAt
+
+    @@index([userId, guildId, active])
+    @@index([guildId, type])
+    @@index([active, expiresAt])
+}
+
+model StaffRewardLog {
+    id        String   @id @default(cuid()) @map("_id")
+    userId    String
+    guildId   String
+    amount    Int
+    reason    String
+    cycleKey  String?
+    createdAt DateTime @default(now())
+
+    @@index([userId, guildId])
+    @@index([guildId, cycleKey])
+}
+
+model StaffAuditLog {
+    id        String   @id @default(cuid()) @map("_id")
+    guildId   String
+    actorId   String
+    action    String
+    targetId  String?
+    metadata  String? // JSON string
+    createdAt DateTime @default(now())
+
+    @@index([guildId, createdAt])
+    @@index([actorId])
+    @@index([targetId])
+}
+
+model StaffEvaluation {
+    id            String   @id @default(cuid()) @map("_id")
+    subjectId     String
+    evaluatorId   String
+    guildId       String
+    department    String?
+    cycleKey      String?
+    // Competency scores, 1–5 (0 = not rated).
+    reliability   Int      @default(0)
+    communication Int      @default(0)
+    judgment      Int      @default(0)
+    initiative    Int      @default(0)
+    teamwork      Int      @default(0)
+    strengths     String?
+    growthAreas   String?
+    privateNote   String? // leader-only, never shown to the subject
+    createdAt     DateTime @default(now())
+    updatedAt     DateTime @updatedAt
+
+    @@index([subjectId, guildId, createdAt])
+    @@index([evaluatorId, guildId])
+}
+
+// ── Consultative governance: suggestions, polls, anonymous reports ───────────
+
+model StaffSuggestion {
+    id         String   @id @default(cuid()) @map("_id")
+    guildId    String
+    authorId   String
+    title      String
+    body       String
+    status     String   @default("open") // open | considered | accepted | declined
+    upvoterIds String[] @default([])
+    createdAt  DateTime @default(now())
+    updatedAt  DateTime @updatedAt
+
+    @@index([guildId, status, createdAt])
+}
+
+model StaffPoll {
+    id          String    @id @default(cuid()) @map("_id")
+    guildId     String
+    title       String
+    description String?
+    options     String[]  @default([])
+    status      String    @default("open") // open | closed
+    createdBy   String
+    closesAt    DateTime?
+    createdAt   DateTime  @default(now())
+
+    @@index([guildId, status, createdAt])
+}
+
+model StaffPollBallot {
+    id        String   @id @default(cuid()) @map("_id")
+    pollId    String
+    userId    String
+    choice    Int
+    createdAt DateTime @default(now())
+
+    @@unique([pollId, userId])
+    @@index([pollId])
+}
+
+model StaffAnonymousReport {
+    id         String   @id @default(cuid()) @map("_id")
+    guildId    String
+    category   String?
+    body       String
+    status     String   @default("open") // open | reviewing | resolved
+    reviewedBy String?
+    reviewNote String?
+    // Stored for abuse-handling only; never surfaced in any UI.
+    authorId   String?
+    createdAt  DateTime @default(now())
+    updatedAt  DateTime @updatedAt
+
+    @@index([guildId, status, createdAt])
+}
+
+model RobloxAutomationCredential {
+    // Single-row credential store; the active key always lives at id "active".
+    id                   String    @id @map("_id")
+    credentialType       String    @default("open_cloud_api_key")
+    accountLabel         String    @default("VinDevs Roblox Open Cloud")
+    keyFingerprint       String    @default("")
+    cipher               String    @default("")
+    iv                   String    @default("")
+    tag                  String    @default("")
+    enabled              Boolean   @default(false)
+    updatedById          String    @default("")
+    createdAt            DateTime  @default(now())
+    updatedAt            DateTime  @updatedAt
+    rotationIntervalDays Int       @default(14)
+    rotationDueAt        DateTime?
+    validatedAt          DateTime?
+    // Roblox user ids exceed Int32; doubles are exact well past current id range.
+    authorizedUserId     Float?
+    expirationTimeUtc    String?
+    scopes               Json?
+    permissionSnapshot   Json?
+    previousKeys         Json?
+}
+
+model StaffServerRegistration {
+    id                String    @id @default(cuid()) @map("_id")
+    guildId           String    @unique
+    registeredById    String
+    channels          Json?
+    departmentServers Json?
+    logBlacklist      Json?
+    active            Boolean   @default(true)
+    provisionedAt     DateTime?
+    createdAt         DateTime  @default(now())
+    updatedAt         DateTime  @updatedAt
+}
+
+model StaffApplicationNote {
+    id            String   @id @default(cuid()) @map("_id")
+    applicationId String
+    authorId      String
+    body          String
+    createdAt     DateTime @default(now())
+
+    @@index([applicationId, createdAt])
+}
+
+model StaffApplicationEvent {
+    id            String   @id @default(cuid()) @map("_id")
+    applicationId String
+    actorId       String?
+    type          String // submitted | claimed | stage_changed | note_added | approved | denied | withdrawn | notified | enrolled
+    data          Json?
+    createdAt     DateTime @default(now())
+
+    @@index([applicationId, createdAt])
+}
+
+// ---- ChatGPT MCP platform (apps/vindevs-chatgpt-app) ----
+// First-class models so VinDB intercepts every read/write. $runCommandRaw is a
+// no-op in VINDB_FORCE_LOCAL_ONLY production mode; raw commands must not be
+// used for anything that has to persist.
+
+model UserNotification {
+    id           String    @id @map("_id")
+    userId       String
+    actorId      String?
+    kind         String
+    title        String
+    body         String
+    targetHref   String?
+    metadata     Json?
+    readAt       DateTime?
+    dmSentAt     DateTime?
+    dmMessageId  String?
+    dmUpgradedAt DateTime?
+    createdAt    DateTime  @default(now())
+
+    @@index([userId, createdAt])
+    @@index([userId, readAt])
+}
+
+model AIConnectedApp {
+    id        String   @id @map("_id")
+    clientId  String   @unique
+    metadata  Json?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+model AIOAuthCode {
+    id                  String    @id @map("_id")
+    codeHash            String    @unique
+    clientId            String
+    redirectUri         String
+    userId              String
+    displayName         String?
+    webSessionId        String?
+    scopes              String[]
+    admin               Boolean   @default(false)
+    codeChallenge       String?
+    codeChallengeMethod String?
+    resource            String?
+    consumedAt          DateTime?
+    expiresAt           DateTime
+    createdAt           DateTime  @default(now())
+}
+
+model AIIntegrationToken {
+    id           String    @id @map("_id")
+    tokenHash    String    @unique
+    userId       String
+    displayName  String?
+    webSessionId String?
+    clientId     String?
+    scopes       String[]
+    admin        Boolean   @default(false)
+    resource     String?
+    expiresAt    DateTime
+    revokedAt    DateTime?
+    createdAt    DateTime  @default(now())
+
+    @@index([userId])
+}
+
+model AIIntegrationRefreshToken {
+    id        String    @id @map("_id")
+    tokenHash String    @unique
+    grant     Json
+    revokedAt DateTime?
+    createdAt DateTime  @default(now())
+}
+
+model AIOfferDraft {
+    id                   String   @id @map("_id")
+    offerDraftId         String   @unique
+    recipientUserId      String
+    listingId            String?
+    projectTitle         String
+    scope                String
+    budget               String
+    deadline             String?
+    milestones           Json?
+    notes                String?
+    createdByUserId      String
+    createdVia           String   @default("MCP")
+    sourceToolName       String?
+    status               String   @default("DRAFT")
+    confirmationRequired Boolean  @default(true)
+    confirmationReceived Boolean  @default(false)
+    createdAt            DateTime @default(now())
+    updatedAt            DateTime @updatedAt
+
+    @@index([createdByUserId, status])
+}
+
+model AIOffer {
+    id              String   @id @map("_id")
+    offerId         String   @unique
+    draftId         String
+    senderUserId    String
+    recipientUserId String
+    status          String   @default("SENT")
+    caseId          String?
+    createdVia      String   @default("MCP")
+    createdAt       DateTime @default(now())
+    updatedAt       DateTime @updatedAt
+
+    @@index([recipientUserId, status])
+}
+
+model AICaseInvitation {
+    id              String   @id @map("_id")
+    invitationId    String   @unique
+    caseId          String
+    userId          String
+    role            String
+    permissions     String[]
+    reason          String
+    invitedByUserId String
+    status          String   @default("PENDING")
+    createdAt       DateTime @default(now())
+
+    @@index([caseId])
+}
+
+model AIContract {
+    id                   String   @id @map("_id")
+    contractDraftId      String   @unique
+    contractId           String   @unique
+    caseId               String
+    title                String
+    scope                String
+    includedItems        String[]
+    excludedItems        String[]
+    price                String
+    currency             String
+    deadline             String
+    revisionAllowance    String?
+    milestones           Json?
+    ownershipTerms       String?
+    refundTerms          String?
+    deliveryRequirements String?
+    version              Int      @default(1)
+    status               String   @default("DRAFT")
+    signatures           Json?
+    createdByUserId      String
+    createdAt            DateTime @default(now())
+    updatedAt            DateTime @updatedAt
+
+    @@index([caseId])
+}
+
+model AIDelivery {
+    id                String    @id @map("_id")
+    deliveryId        String    @unique
+    caseId            String
+    deliveryTitle     String
+    description       String
+    files             Json?
+    links             String[]
+    milestoneId       String?
+    submittedByUserId String
+    status            String    @default("PENDING_REVIEW")
+    approvedByUserId  String?
+    approvedAt        DateTime?
+    createdAt         DateTime  @default(now())
+    updatedAt         DateTime  @updatedAt
+
+    @@index([caseId, status])
+}
+
+model AIDeliveryRevision {
+    id                String   @id @map("_id")
+    revisionId        String   @unique
+    caseId            String
+    deliveryId        String
+    revisionReason    String
+    requestedChanges  String[]
+    requestedByUserId String
+    status            String   @default("REQUESTED")
+    createdAt         DateTime @default(now())
+
+    @@index([deliveryId])
+}
+
+model AIPaymentRequest {
+    id                String   @id @map("_id")
+    paymentRequestId  String   @unique
+    caseId            String
+    amount            Float
+    currency          String
+    reason            String
+    milestoneId       String?
+    paymentMethod     String
+    requestedByUserId String
+    status            String   @default("PENDING_PAYMENT")
+    createdAt         DateTime @default(now())
+
+    @@index([caseId, status])
+}
+
+model RobuxGrantRequest {
+    id                String    @id @map("_id")
+    robuxRequestId    String    @unique
+    caseId            String
+    amountRobux       Float
+    robloxUserId      String
+    gamepassId        String?
+    reason            String
+    relatedDeliveryId String?
+    requestedByUserId String
+    status            String    @default("PENDING_ADMIN_REVIEW")
+    adminNote         String?
+    rejectionReason   String?
+    reviewedAt        DateTime?
+    createdAt         DateTime  @default(now())
+    updatedAt         DateTime  @updatedAt
+
+    @@index([status, createdAt])
+}
+
+model AIMcpAuditLog {
+    id              String   @id @map("_id")
+    auditLogId      String   @unique
+    userId          String
+    clientId        String?
+    toolName        String
+    inputHash       String
+    input           Json?
+    outputSummary   String?
+    relatedEntityId String?
+    write           Boolean  @default(false)
+    ip              String?
+    sessionId       String?
+    createdAt       DateTime @default(now())
+
+    @@index([userId, createdAt])
+}
+
+// ---- Raw-command migrations ----
+// These collections were previously written with $runCommandRaw, which VinDB
+// silently skips in VINDB_FORCE_LOCAL_ONLY mode (writes report ok without
+// persisting). First-class models let the Prisma delegates intercept them.
+
+model PublicHelpModeration {
+    id         String    @id @default(cuid()) @map("_id")
+    targetId   String    @unique
+    muteUntil  DateTime?
+    muteReason String?
+    muteById   String?
+    banUntil   DateTime?
+    banReason  String?
+    banById    String?
+    createdAt  DateTime  @default(now())
+    updatedAt  DateTime  @updatedAt
+}
+
+model MiddlemanInvite {
+    id           String    @id @map("_id")
+    caseId       String
+    token        String    @unique
+    inviteeId    String?
+    createdById  String
+    mode         String
+    expiresAt    DateTime
+    acceptedAt   DateTime?
+    acceptedById String?
+    createdAt    DateTime  @default(now())
+
+    @@index([caseId, createdAt])
+}
+
+model OperationalRelease {
+    id              String   @id @map("_id")
+    version         String
+    startedAt       DateTime
+    firstObservedAt DateTime @default(now())
+    lastObservedAt  DateTime
+    baseline        Json
+    lastMetrics     Json
+
+    @@index([startedAt])
+}
+
+// ---- VinGrowth Executive OS ----
+// VinGrowth is the marketing/distribution/sales company serving VinDevs.
+// These models power the executive operating system: AI board deliberations,
+// decision-engine recommendations, daily briefings, planner, memory,
+// simulations, and the unified signal inbox. Statuses/kinds are free strings
+// validated in src/services/VinGrowthService (VinDB delegate-only CRUD).
+
+model VinGrowthDeliberation {
+    id              String    @id @default(cuid()) @map("_id")
+    topic           String
+    category        String    @default("GENERAL")
+    question        String
+    proposerSeat    String
+    status          String    @default("PENDING")
+    rounds          Json      @default("[]")
+    evidence        Json?
+    consensusScore  Float?
+    finalProposal   Json?
+    relatedHistory  Json?
+    votingWeights   Json?
+    recommendationId String?
+    error           String?
+    requestedById   String?
+    startedAt       DateTime?
+    completedAt     DateTime?
+    createdAt       DateTime  @default(now())
+    updatedAt       DateTime  @updatedAt
+
+    @@index([status, createdAt])
+    @@index([category, createdAt])
+}
+
+model VinGrowthRecommendation {
+    id                      String    @id @default(cuid()) @map("_id")
+    deliberationId          String?
+    category                String
+    title                   String
+    summary                 String
+    reasoning               String?
+    evidence                Json      @default("[]")
+    estimatedImpact         String?
+    estimatedMonthlyImpactUsd Float?
+    confidence              Int       @default(50)
+    effort                  String    @default("MEDIUM")
+    risks                   Json      @default("[]")
+    alternatives            Json      @default("[]")
+    dependencies            Json      @default("[]")
+    recommendedOwner        String?
+    recommendedDeadline     DateTime?
+    priority                Int       @default(50)
+    status                  String    @default("PROPOSED")
+    sourceSeat              String?
+    scenarios               Json?
+    expectedValueUsd        Float?
+    strategicContext        Json?
+    opportunityCost         Json?
+    outcomeStatus           String?
+    createdAt               DateTime  @default(now())
+    updatedAt               DateTime  @updatedAt
+
+    @@index([status, priority])
+    @@index([category, createdAt])
+}
+
+model VinGrowthBriefing {
+    id               String   @id @default(cuid()) @map("_id")
+    dateKey          String   @unique
+    companyHealth    Int?
+    growthConfidence Int?
+    narrative        String?
+    payload          Json
+    revenueSnapshot  Json?
+    generatedBy      String   @default("heuristic")
+    createdAt        DateTime @default(now())
+    updatedAt        DateTime @updatedAt
+
+    @@index([createdAt])
+}
+
+model VinGrowthTask {
+    id               String    @id @default(cuid()) @map("_id")
+    title            String
+    description      String?
+    source           String    @default("MANUAL")
+    recommendationId String?
+    category         String    @default("GENERAL")
+    status           String    @default("TODO")
+    priority         Int       @default(50)
+    impactUsd        Float?
+    assignee         String?
+    dueAt            DateTime?
+    order            Int       @default(0)
+    completedAt      DateTime?
+    createdById      String?
+    createdAt        DateTime  @default(now())
+    updatedAt        DateTime  @updatedAt
+
+    @@index([status, priority])
+    @@index([status, dueAt])
+}
+
+model VinGrowthCalendarItem {
+    id               String    @id @default(cuid()) @map("_id")
+    title            String
+    kind             String    @default("TASK")
+    date             DateTime
+    endDate          DateTime?
+    description      String?
+    taskId           String?
+    recommendationId String?
+    contentItemId    String?
+    status           String    @default("PLANNED")
+    createdById      String?
+    createdAt        DateTime  @default(now())
+    updatedAt        DateTime  @updatedAt
+
+    @@index([date])
+    @@index([kind, date])
+}
+
+model VinGrowthMemory {
+    id                   String    @id @default(cuid()) @map("_id")
+    seatKey              String
+    kind                 String    @default("LESSON")
+    title                String
+    content              String
+    weight               Int       @default(50)
+    sourceDeliberationId String?
+    expiresAt            DateTime?
+    createdAt            DateTime  @default(now())
+    updatedAt            DateTime  @updatedAt
+
+    @@index([seatKey, createdAt])
+}
+
+model VinGrowthSimulation {
+    id             String    @id @default(cuid()) @map("_id")
+    scenario       String
+    status         String    @default("PENDING")
+    result         Json?
+    evidence       Json?
+    error          String?
+    requestedById  String?
+    deliberationId String?
+    completedAt    DateTime?
+    createdAt      DateTime  @default(now())
+    updatedAt      DateTime  @updatedAt
+
+    @@index([status, createdAt])
+}
+
+model VinGrowthSignal {
+    id         String   @id @default(cuid()) @map("_id")
+    source     String
+    kind       String   @default("OBSERVATION")
+    title      String
+    detail     String?
+    severity   String   @default("INFO")
+    verified   Boolean  @default(false)
+    data       Json?
+    observedAt DateTime @default(now())
+    createdAt  DateTime @default(now())
+
+    @@index([source, createdAt])
+    @@index([severity, createdAt])
+}
+
+model VinGrowthSeatProfile {
+    id                       String    @id @default(cuid()) @map("_id")
+    seatKey                  String    @unique
+    proposalsAccepted        Int       @default(0)
+    proposalsRejected        Int       @default(0)
+    critiquesGiven           Int       @default(0)
+    recommendationsSucceeded Int       @default(0)
+    recommendationsFailed    Int       @default(0)
+    revenueInfluencedUsd     Float     @default(0)
+    costSavedUsd             Float     @default(0)
+    accuracy                 Float?
+    confidenceCalibration    Float?
+    boardAgreement           Float?
+    expertise                Json?
+    lastOutcomeAt            DateTime?
+    createdAt                DateTime  @default(now())
+    updatedAt                DateTime  @updatedAt
+}
+
+model VinGrowthSeatRelation {
+    id               String   @id @default(cuid()) @map("_id")
+    seatA            String
+    seatB            String
+    agreements       Int      @default(0)
+    disagreements    Int      @default(0)
+    lastInteractions Json?
+    createdAt        DateTime @default(now())
+    updatedAt        DateTime @updatedAt
+
+    @@unique([seatA, seatB])
+}
+
+model VinGrowthOutcomeReview {
+    id                      String    @id @default(cuid()) @map("_id")
+    recommendationId        String    @unique
+    proposerSeat            String
+    predictedImpactUsd      Float?
+    observedRevenueDeltaUsd Float?
+    verdict                 String    @default("PENDING")
+    confidenceAtDecision    Int?
+    details                 Json?
+    evaluatedAt             DateTime?
+    createdAt               DateTime  @default(now())
+    updatedAt               DateTime  @updatedAt
+
+    @@index([verdict, createdAt])
+}
+
+// Developer OS, owner-scoped documents authored in the Workspaces
+// document creator. Optionally scoped to a workspace (MiddlemanCase id).
+model WorkspaceDocument {
+    id          String    @id @default(cuid()) @map("_id")
+    ownerId     String
+    ownerOrgId  String?                          // org-owned doc (null = personal). Filtered in memory.
+    orgProjectId String?                         // optional grouping under an OrgProject
+    workspaceId String?
+    parentId    String?
+    title       String    @default("Untitled document")
+    icon        String?
+    coverUrl    String?
+    summary     String?
+    content     String    @default("")
+    docType     String? // Document Worlds type key, e.g. "brainstorm"
+    atmosphere  String? // Document Worlds atmosphere key, e.g. "library"
+    blocksJson  String? // Document Worlds v2 block payload (stringified JSON)
+    livingJson  String? // Living Documents structured envelope (roles/decisions/refs/deps/status/permissions; stringified JSON)
+    pinnedAt    DateTime?
+    archivedAt  DateTime?
+    createdAt   DateTime  @default(now())
+    updatedAt   DateTime  @updatedAt
+
+    @@index([ownerId, updatedAt])
+    @@index([ownerId, workspaceId, updatedAt])
+    @@index([ownerId, parentId, updatedAt])
+}
+
+// Astral MCP, owner-scoped Model Context Protocol servers the user has
+// connected to the document AI. The bearer token is stored encrypted at rest
+// (AES-256-GCM via tokenCrypto). toolsJson caches the last discovered tool
+// list so the installer UI and the tool-calling loop don't re-handshake.
+model McpServerConfig {
+    id             String    @id @default(cuid()) @map("_id")
+    ownerId        String
+    name           String    @default("MCP server")
+    url            String
+    encryptedToken String? // AES-GCM bearer token; null when the server is open
+    enabled        Boolean   @default(true)
+    status         String    @default("unknown") // ok | error | unknown
+    statusDetail   String? // last error / info message
+    toolsJson      String? // cached [{ name, description }] discovered via tools/list
+    lastCheckedAt  DateTime?
+    createdAt      DateTime  @default(now())
+    updatedAt      DateTime  @updatedAt
+
+    @@index([ownerId, updatedAt])
+}
+
+// Living Documents, pending AI/MCP structure suggestions for a document.
+// Suggestions are ALWAYS human-approved before anything is applied: the
+// analyze flow writes pending rows, the doc engine renders them as
+// approve/dismiss cards, and the approve endpoint (or the client, for
+// add_blocks) performs the actual mutation. Nothing here executes on its own.
+model DocSuggestion {
+    id           String    @id @default(cuid()) @map("_id")
+    docId        String // WorkspaceDocument.id or Document.id (per docProduct)
+    docProduct   String    @default("workspace") // workspace | staff
+    ownerId      String // doc owner at creation time (listing scope)
+    createdById  String // user who triggered the analysis
+    source       String    @default("astral") // astral | import
+    kind         String // set_status | add_roles | add_dependencies | add_references | add_decision | add_blocks | create_task | create_milestone | summary
+    title        String
+    detail       String?
+    payloadJson  String? // typed payload consumed by the apply step (stringified JSON)
+    status       String    @default("pending") // pending | approved | applied | dismissed | failed
+    resolvedById String?
+    resolvedAt   DateTime?
+    caseId       String? // target workspace for create_task / create_milestone
+    createdAt    DateTime  @default(now())
+    updatedAt    DateTime  @updatedAt
+
+    @@index([docId, status, createdAt])
+    @@index([ownerId, status, createdAt])
+}
+
+// ============================================================================
+// VinAuth, Organization accounts, membership/RBAC, invites, first-party creds
+// ============================================================================
+
+// An organization (business / agency / studio). Owned by a representative
+// UserProfile (OAuth or synthetic VinAuth principal, keyed by discordId).
+model Organization {
+    id           String   @id @default(cuid()) @map("_id")
+    name         String
+    slug         String   @unique
+    // Collaborative identity type, NOT a legal classification.
+    // studio | agency | business | community | team | personal | other
+    kind         String   @default("business")
+    ownerUserId  String                         // UserProfile.discordId
+    verified     Boolean  @default(false)
+    logoUrl      String?
+    headerUrl    String?                         // HQ banner image
+    about        String?
+    tagline      String?                         // short pitch line for HQ + marketplace card
+    website      String?
+    contactEmail String?
+    availability String?                         // "Open for work" style status
+    // Capability keys normalized against SkillRoleService, the org's
+    // searchable "skills" (what the org can deliver, not per-member).
+    skillRoles   String[] @default([])
+    focusAreas   String[] @default([])           // freeform disciplines (display + filter)
+    pinned       Boolean  @default(false)         // owner-featured flag
+    discoverable Boolean  @default(false)         // opt-in to marketplace/talent discovery
+
+    // ---- Plan / entitlements --------------------------------------------
+    // tier: "workroom" (free) | "organization" (paid). Routes never read this
+    // directly, everything resolves through
+    // OrganizationService/entitlements.ts so grace periods and grandfathering
+    // are decided in exactly one place.
+    tier                 String    @default("workroom")
+    // none | active | grace | expired | grandfathered
+    planStatus           String    @default("none")
+    planKey              String?                   // catalog pack id that paid for the current term
+    planStartedAt        DateTime?
+    planCurrentPeriodEnd DateTime?                 // end of the paid 12-month term
+    planGraceEndsAt      DateTime?                 // features stay on until this instant
+    planSeatLimit        Int?                      // null = unlimited (grandfathered)
+    planLastPaymentId    String?                   // PaymentTransaction.id of the last paid term
+    stripeCustomerId     String?
+
+    // ---- Lifecycle -------------------------------------------------------
+    // active | archived. Archiving destroys nothing: rows are retained and the
+    // org becomes read-only and hidden from switchers, discovery and its
+    // public page.
+    status       String    @default("active")
+    archivedAt   DateTime?
+    archivedById String?
+
+    createdAt    DateTime @default(now())
+    updatedAt    DateTime @updatedAt
+
+    memberships    OrgMembership[]
+    invites        OrgInvite[]
+    credentials    OrgCredential[]
+    marketplacePosts MarketplacePost[] @relation("OrgMarketplacePosts")
+
+    @@index([ownerUserId])
+    @@index([kind])
+    @@index([discoverable, createdAt])
+    @@index([tier, planStatus])
+    @@index([planCurrentPeriodEnd])
+    @@index([status])
+}
+
+// Immutable price history for organization plans. Exists so a struck-through
+// reference price is never a hard-coded string in a template: a comparison may
+// only render when the anchor price is a row here that was genuinely and
+// concurrently offered. This is the substantiation record for FTC 16 CFR 233
+// and the EU Omnibus Directive (Art. 6a of 98/6/EC), append-only, never
+// updated in place.
+model OrgPlanPrice {
+    id            String    @id @default(cuid()) @map("_id")
+    planKey       String                            // catalog pack id
+    amountUsd     Float
+    currency      String    @default("usd")
+    region        String    @default("global")
+    effectiveFrom DateTime
+    effectiveTo   DateTime?                         // null = still offered
+    source        String    @default("catalog")     // catalog | staff | migration
+    setByUserId   String?
+    note          String?
+    createdAt     DateTime  @default(now())
+
+    @@index([planKey, effectiveFrom])
+    @@index([planKey, effectiveTo])
+}
+
+// A member profile under an organization, with a role + extra permission grants.
+model OrgMembership {
+    id          String   @id @default(cuid()) @map("_id")
+    orgId       String
+    userId      String                         // UserProfile.discordId
+    role        String   @default("member")    // owner | admin | manager | member
+    status      String   @default("active")    // active | invited | suspended
+    permissions String[] @default([])          // extra grants beyond role defaults
+    title       String?
+    invitedById String?
+    joinedAt    DateTime @default(now())
+    lastSeenAt  DateTime?                        // presence heartbeat (org HQ)
+
+    organization Organization @relation(fields: [orgId], references: [id])
+
+    @@unique([orgId, userId])
+    @@index([userId])
+    @@index([orgId])
+}
+
+// A pending invite to join an org. token = sha256 of the emailed raw token.
+model OrgInvite {
+    id               String    @id @default(cuid()) @map("_id")
+    orgId            String
+    token            String    @unique
+    email            String?
+    role             String    @default("member")
+    permissions      String[]  @default([])
+    invitedById      String
+    expiresAt        DateTime
+    acceptedAt       DateTime?
+    acceptedByUserId String?
+    createdAt        DateTime  @default(now())
+
+    organization Organization @relation(fields: [orgId], references: [id])
+
+    @@index([orgId])
+    @@index([email])
+}
+
+// First-party email+password login for a business, bound to a synthetic
+// UserProfile principal (discordId = auth:vinauth:<digest>).
+model OrgCredential {
+    id              String    @id @default(cuid()) @map("_id")
+    userId          String    @unique          // synthetic UserProfile.discordId principal
+    orgId           String?                     // bootstrap org created at registration
+    email           String    @unique          // normalized lowercased
+    passwordHash    String                      // scrypt derived key (base64)
+    passwordSalt    String                      // per-credential random salt (base64)
+    passwordParams  String    @default("scrypt$N=16384,r=8,p=1,keylen=64")
+    emailVerified   Boolean   @default(false)
+    verifyToken     String?                     // sha256 of raw verify token
+    verifyExpiresAt DateTime?
+    resetToken      String?                     // sha256 of raw reset token
+    resetExpiresAt  DateTime?
+    failedAttempts  Int       @default(0)
+    lockedUntil     DateTime?
+    createdAt       DateTime  @default(now())
+    updatedAt       DateTime  @updatedAt
+
+    organization Organization? @relation(fields: [orgId], references: [id])
+
+    @@index([orgId])
+}
+
+// The activity heartbeat of an organization. Every meaningful org mutation
+// records one row; the HQ feed + SSE stream read from here. Resolved by
+// explicit queries (VinDB has no server-side aggregation), no relation field.
+model OrgActivity {
+    id          String   @id @default(cuid()) @map("_id")
+    orgId       String
+    actorId     String                        // UserProfile.discordId of the actor
+    action      String                        // e.g. "member.added", "listing.published"
+    category    String   @default("general")  // members | marketplace | workspace | docs | assets | settings | general
+    targetId    String?
+    targetLabel String?
+    targetHref  String?
+    metadata    Json?
+    createdAt   DateTime @default(now())
+
+    @@index([orgId, createdAt])
+    @@index([orgId, category, createdAt])
+}
+
+// A project container that groups multiple workspaces/deals/docs under an
+// organization. Only used when acting as an org (personal work leaves
+// orgProjectId null on its cases). Members are resolved via the org.
+model OrgProject {
+    id          String   @id @default(cuid()) @map("_id")
+    orgId       String
+    name        String
+    slug        String
+    description String?
+    status      String   @default("active")   // active | paused | shipped | archived
+    coverUrl    String?
+    pinned      Boolean  @default(false)
+    createdById String                         // UserProfile.discordId
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+    @@index([orgId])
+    @@index([orgId, status])
+}
+
+// ============================================================================
+// VinSec control plane: compromise detection, recovery, audit, and leases
+// ============================================================================
+
+// Singleton control-plane record. Discord credentials are deliberately absent:
+// replacement tokens are passed once to the isolated recovery agent and never
+// persisted through Prisma/VinDB.
+model SecurityControlState {
+    id                      String    @id @map("_id")
+    state                   String    @default("NORMAL")
+    riskScore               Int       @default(0)
+    emergencyMode           Boolean   @default(false)
+    activeIncidentId        String?
+    recoveryAttemptId       String?
+    recoveryApprovalId      String?
+    expectedApplicationId   String?
+    recoveryRequestedById   String?
+    recoveryRequestedAt     DateTime?
+    deploymentRequestedAt   DateTime?
+    recoveryCompletedAt     DateTime?
+    lastHealthCheckedAt     DateTime?
+    lastDiagnostic          String?
+    lastDeploymentId        String?
+    createdAt               DateTime  @default(now())
+    updatedAt               DateTime  @updatedAt
+}
+
+model SecurityEvent {
+    id          String    @id @default(cuid()) @map("_id")
+    incidentId  String?
+    type        String
+    severity    String
+    source      String
+    description String
+    score       Int       @default(0)
+    active      Boolean   @default(true)
+    actorId     String?
+    dedupeKey   String?
+    metadata    Json?
+    occurredAt  DateTime  @default(now())
+    resolvedAt  DateTime?
+
+    @@index([active, occurredAt])
+    @@index([type, occurredAt])
+    @@index([incidentId, occurredAt])
+    @@index([dedupeKey, occurredAt])
+}
+
+model SecurityAuditLog {
+    id          String   @id @default(cuid()) @map("_id")
+    incidentId  String?
+    attemptId   String?
+    actorId     String?
+    action      String
+    outcome     String
+    description String
+    metadata    Json?
+    occurredAt  DateTime @default(now())
+
+    @@index([occurredAt])
+    @@index([incidentId, occurredAt])
+    @@index([attemptId, occurredAt])
+    @@index([actorId, occurredAt])
+}
+
+model SecurityRecoveryStep {
+    id          String    @id @default(cuid()) @map("_id")
+    attemptId   String
+    stepKey     String
+    label       String
+    position    Int
+    status      String    @default("PENDING")
+    detail      String?
+    startedAt   DateTime?
+    completedAt DateTime?
+    updatedAt   DateTime  @updatedAt
+
+    @@unique([attemptId, stepKey])
+    @@index([attemptId, position])
+}
+
+model SecurityApprovalRequest {
+    id                String    @id @default(cuid()) @map("_id")
+    incidentId        String?
+    operation         String
+    status            String    @default("PENDING")
+    requestedById     String?
+    requiredApprovals Int       @default(1)
+    approverIds       String[]  @default([])
+    superuserApproved Boolean   @default(false)
+    expiresAt         DateTime
+    completedAt       DateTime?
+    createdAt         DateTime  @default(now())
+    updatedAt         DateTime  @updatedAt
+
+    @@index([status, expiresAt])
+    @@index([incidentId, createdAt])
+}
+
+// A heartbeat is useful only when instances share this store. Deployments that
+// use isolated stores must configure the external recovery agent/coordinator.
+model SecurityRuntimeInstance {
+    id              String    @id @map("_id")
+    deploymentId    String
+    bootId          String
+    applicationId   String?
+    hostnameHash    String?
+    shardIds        Int[]     @default([])
+    discordReady    Boolean   @default(false)
+    gatewayReady    Boolean   @default(false)
+    status          String    @default("STARTING")
+    startedAt       DateTime  @default(now())
+    lastHeartbeatAt DateTime  @default(now())
+    stoppedAt       DateTime?
+
+    @@index([deploymentId, lastHeartbeatAt])
+    @@index([applicationId, lastHeartbeatAt])
+    @@index([status, lastHeartbeatAt])
+}
+
+// ============================================================================
+// VinDevs Teams, managed engagements: brief intake, proposals, published work
+// ============================================================================
+
+// A buyer's inbound request for a managed engagement, submitted from
+// /start-project. Anonymous submissions are allowed (userId stays null) because
+// the brief is the top of the funnel, sign-in is only required later, at
+// proposal accept time, where a real clientId is needed for the protected deal.
+// dueAt is the published response SLA (TEAMS_PROPOSAL_SLA_HOURS from
+// TeamsService/catalog.ts); slaBreachedAt is stamped by the sweep once dueAt
+// passes with no firstResponseAt, so the staff queue shows a real breach.
+// Every nullable field here is filtered IN MEMORY, never in a where clause.
+model ProjectBrief {
+    id                String    @id @default(cuid()) @map("_id")
+    userId            String? // null for anonymous submissions
+    contactName       String
+    contactEmail      String?
+    contactDiscord    String?
+    contactMethod     String    @default("email") // email | discord
+    outcomeType       String // what the buyer wants built, catalog outcome key
+    packageKey        String? // fix-sprint | feature-pod | launch-squad | liveops
+    projectStage      String    @default("idea") // idea | in_development | live | rescue
+    deliverables      String // buyer's own description of the work
+    budgetBand        String    @default("unsure") // catalog budget band key
+    budgetMinUsd      Float?
+    budgetMaxUsd      Float?
+    deadlineLabel     String?
+    targetDate        DateTime?
+    referenceLinks    String[]  @default([])
+    disciplines       String[]  @default([])
+    notes             String?
+    status            String    @default("NEW") // NEW | TRIAGING | QUALIFIED | DISQUALIFIED | PROPOSAL_SENT | ACCEPTED | FUNDED | CLOSED
+    qualificationNote String?
+    ownerStaffId      String?
+    ownerAssignedAt   DateTime?
+    dueAt             DateTime? // response SLA deadline
+    firstResponseAt   DateTime?
+    slaBreachedAt     DateTime?
+    sourceKey         String?
+    partnerKey        String?
+    utmSource         String?
+    utmMedium         String?
+    utmCampaign       String?
+    referrer          String?
+    landingPath       String?
+    anonymousId       String?
+    submitIpHash      String? // salted hash for rate limiting, never a raw IP
+    metadata          Json?
+    createdAt         DateTime  @default(now())
+    updatedAt         DateTime  @updatedAt
+
+    @@index([status, createdAt])
+    @@index([ownerStaffId, status])
+    @@index([dueAt])
+    @@index([partnerKey, createdAt])
+}
+
+// A scoped plan sent to the buyer for a ProjectBrief. publicToken is the only
+// credential on /proposals/[token], so it must stay unguessable and is never
+// derived from the id. Accepting a proposal only records the state change here;
+// the protected deal is created by dealFlow.createDealOffer, which remains the
+// single writer of dealStage, and its case id is stored in middlemanCaseId.
+model Proposal {
+    id               String    @id @default(cuid()) @map("_id")
+    briefId          String
+    publicToken      String    @unique
+    title            String
+    summary          String    @default("")
+    scopeJson        Json? // milestone list [{ title, detail, amountUsd?, dueAt? }]
+    teamJson         Json? // proposed roster [{ userId?, role, name, note? }]
+    packageKey       String?
+    priceUsd         Float?
+    durationLabel    String?
+    status           String    @default("DRAFT") // DRAFT | SENT | ACCEPTED | DECLINED | EXPIRED | WITHDRAWN
+    createdByStaffId String?
+    developerId      String? // counterparty for the deal offer
+    sentAt           DateTime?
+    viewedAt         DateTime?
+    acceptedAt       DateTime?
+    declinedAt       DateTime?
+    declineReason    String?
+    expiresAt        DateTime?
+    middlemanCaseId  String? // MiddlemanCase created from this proposal
+    metadata         Json?
+    createdAt        DateTime  @default(now())
+    updatedAt        DateTime  @updatedAt
+
+    @@index([briefId, createdAt])
+    @@index([status, createdAt])
+    @@index([middlemanCaseId])
+}
+
+// Published proof of work. `kind` is load-bearing: DELIVERED means a real,
+// completed VinDevs protected project (caseId points at the MiddlemanCase);
+// CAPABILITY means partner or prior work done outside the platform. The public
+// surface must label CAPABILITY entries distinctly and must NEVER aggregate the
+// two kinds into one statistic. Publishing requires recorded client consent
+// (consentByUserId + consentAt), enforced in TeamsService/caseStudies.ts.
+model CaseStudy {
+    id              String    @id @default(cuid()) @map("_id")
+    slug            String    @unique
+    kind            String    @default("DELIVERED") // DELIVERED | CAPABILITY
+    title           String
+    summary         String    @default("")
+    clientLabel     String? // "a live simulator studio", never a real name without consent
+    caseId          String? // source MiddlemanCase for DELIVERED entries
+    packageKey      String?
+    disciplines     String[]  @default([])
+    scope           String?
+    outcome         String?
+    durationDays    Int?
+    valueBand       String? // soft band label, never an exact contract value
+    evidenceJson    Json? // [{ label, url?, note? }]
+    teamJson        Json? // [{ role, name?, userId? }]
+    status          String    @default("DRAFT") // DRAFT | PUBLISHED
+    publishedAt     DateTime?
+    consentByUserId String?
+    consentAt       DateTime?
+    metadata        Json?
+    createdAt       DateTime  @default(now())
+    updatedAt       DateTime  @updatedAt
+
+    @@index([status, publishedAt])
+    @@index([kind, publishedAt])
+}
+
+// ============================================================================
+// Money movement records: refunds and payouts as first-class state
+// ============================================================================
+
+// One row per refund of a customer payment. Before this model existed a
+// "refund" was a paymentStatus string on the case, no amount, no date, no
+// provider reference, so refund liability was invisible and a refund issued
+// in the Stripe dashboard left no trace here. A refund is RECORDED when VinDevs
+// decides/observes it and COMPLETED only when a provider refund id proves it.
+// Plain string FKs by design (VinDB); every nullable field is filtered in
+// memory, never in a where clause.
+model PaymentRefund {
+    id                String    @id @default(cuid()) @map("_id")
+    provider          String // "stripe" | "paypal" | "manual"
+    providerRefundId  String?   @unique // re_... once issued; null while only recorded
+    paymentIntentId   String? // pi_... the refund reverses
+    checkoutSessionId String? // cs_... that collected the money
+    transactionId     String? // PaymentTransaction.id
+    caseId            String? // MiddlemanCase.id for protected deals
+    purchaseId        String? // AssetPurchase.id for asset sales
+    amountUsd         Float
+    reason            String?
+    status            String    @default("RECORDED") // RECORDED | COMPLETED | FAILED
+    initiatedBy       String? // staff discordId, or "stripe_webhook"
+    // A refund that lands AFTER release means the developer credit was already
+    // granted out of money that is now returned. The credit clawback is a
+    // human decision; this flag keeps the exception visible until resolved.
+    clawbackRequired    Boolean   @default(false)
+    clawbackResolvedAt  DateTime?
+    createdAt         DateTime  @default(now())
+    updatedAt         DateTime  @updatedAt
+
+    @@index([caseId])
+    @@index([status, createdAt])
+    @@index([clawbackRequired, createdAt])
+}
+
+// One row per actual outbound transfer to a seller. Approval of a payout
+// request creates this in PROCESSING; it becomes PAID only when staff record
+// the provider reference of the real transfer. `paidAt` on this row is
+// therefore evidence-backed, unlike the old flow, which stamped paidAt at
+// approval time, recording an assertion rather than a payment.
+model SellerPayout {
+    id                String    @id @default(cuid()) @map("_id")
+    payeeId           String // discordId
+    amountUsd         Float
+    source            String // "asset_balance" | "deal_release" | "manual"
+    payoutRequestId   String? // AssetPayoutRequest.id when it came from one
+    caseId            String? // MiddlemanCase.id when tied to one deal
+    method            String? // "paypal" | "robux" | "bank" | ...
+    providerReference String? // transfer/transaction id of the real movement
+    status            String    @default("PROCESSING") // PROCESSING | PAID | FAILED | CANCELLED
+    approvedBy        String?
+    paidAt            DateTime?
+    notes             String?
+    createdAt         DateTime  @default(now())
+    updatedAt         DateTime  @updatedAt
+
+    @@index([payeeId, status])
+    @@index([status, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Community Events (CE)
+//
+// The CE team runs the monthly event cycle and the sponsor giveaway pipeline.
+// The website is the system of record; the Discord bot is only a messenger, so
+// every state change, entry, vote and prize movement is written here first and
+// announced second.
+//
+// These models deliberately carry NO Prisma relations back to UserProfile.
+// Every actor is stored as a bare Discord id the way the rest of the newer
+// schema does it, which keeps the collections independently prunable when a
+// member exercises erasure.
+// ---------------------------------------------------------------------------
+
+enum CeEventType {
+    SUBMISSION
+    COMMUNITY
+}
+
+enum CeEventVisibility {
+    PUBLIC
+    STAFF_ONLY
+}
+
+// Submission events pass through SUBMISSIONS_OPEN/SUBMISSIONS_CLOSED between
+// LIVE and VOTING; community events go straight from LIVE to ENDED.
+enum CeEventState {
+    DRAFT
+    SCHEDULED
+    LIVE
+    SUBMISSIONS_OPEN
+    SUBMISSIONS_CLOSED
+    VOTING
+    ENDED
+    ARCHIVED
+    CANCELLED
+}
+
+enum CeTriggerKind {
+    PUBLISH
+    PRE_REGISTRATION_OPEN
+    START
+    SUBMISSIONS_OPEN
+    SUBMISSIONS_CLOSE
+    VOTING_OPEN
+    WINNERS_ANNOUNCED
+    ARCHIVE
+}
+
+enum CeTriggerStatus {
+    PENDING
+    FIRED
+    SKIPPED
+    FAILED
+}
+
+enum CeParticipantKind {
+    PRE_REGISTERED
+    PARTICIPANT
+}
+
+enum CeSubmissionStatus {
+    PENDING
+    APPROVED
+    REJECTED
+    SHORTLISTED
+    WINNER
+    WITHDRAWN
+}
+
+enum CeVotePhase {
+    STAFF_PREMIUM
+    PUBLIC
+    JUDGE
+}
+
+enum CeRequestKind {
+    EVENT_REQUEST
+    CHANGE_REQUEST
+    HOST_CHANGE
+    PUBLISH_REQUEST
+    ARCHIVE_REQUEST
+    GIVEAWAY_APPROVAL
+}
+
+enum CeRequestStatus {
+    PENDING
+    REVIEWED
+    CHANGES_REQUESTED
+    APPROVED
+    DENIED
+    WITHDRAWN
+}
+
+enum CePrizeKind {
+    VINYLS
+    VINTOKENS
+    ROBUX_GIFTCARD
+    GIFT_CARD
+    NITRO
+    PHYSICAL
+    OTHER
+}
+
+enum CeGiveawayStatus {
+    SUBMITTED
+    UNDER_REVIEW
+    CHANGES_REQUESTED
+    APPROVED
+    LIVE
+    DRAWING
+    AWAITING_ACKNOWLEDGEMENT
+    ENDED
+    REJECTED
+    CANCELLED
+}
+
+enum CeEntryRequirement {
+    OPEN
+    VERIFIED
+    PREMIUM
+}
+
+enum CeAwardStatus {
+    PENDING
+    DELIVERED
+    MANUAL_TASK
+    FAILED
+    FORFEITED
+}
+
+// How a prize actually reaches the winner. BALANCE_CREDIT and INBOX_CODE are
+// fully automatic; MANUAL is the only path that still needs a human, and it
+// stays open as a tracked task until someone confirms delivery.
+enum CeAwardChannel {
+    BALANCE_CREDIT
+    INBOX_CODE
+    MANUAL
+}
+
+model CeEvent {
+    id   String @id @default(cuid()) @map("_id")
+    slug String @unique
+
+    title      String
+    summary    String?
+    type       CeEventType
+    visibility CeEventVisibility @default(PUBLIC)
+    state      CeEventState      @default(DRAFT)
+
+    descriptionMarkdown String @default("")
+    rulesMarkdown       String @default("")
+
+    // Host is always a Senior (CS+). Co-hosts are Intern (CI) or above. Both
+    // are stored as ids so the roster survives a rank change mid-event.
+    hostId        String?
+    coHostIds     String[] @default([])
+    scriptWriterId String?
+
+    // Calendar month this event belongs to, as YYYY-MM. The four-phase cycle
+    // (planning / practice / staff demo / live) is derived from this plus the
+    // day of month, so the calendar never needs its own rows.
+    cycleMonth String?
+
+    publishAt          DateTime?
+    startAt            DateTime?
+    submissionsOpenAt  DateTime?
+    submissionsCloseAt DateTime?
+    votingOpenAt       DateTime?
+    votingCloseAt      DateTime?
+    endAt              DateTime?
+    archivedAt         DateTime?
+
+    preRegistrationEnabled Boolean @default(true)
+    participationOpen      Boolean @default(true)
+
+    prizeKind    CePrizeKind @default(VINYLS)
+    prizeAmount  Int?
+    prizeDetail  String?
+    winnersCount Int         @default(3)
+
+    // Game jams skip the staff/premium shortlist and go straight to a judge
+    // panel, per the guidebook.
+    judgePanelOnly  Boolean @default(false)
+    shortlistSize   Int     @default(5)
+    staffVotesPerUser  Int  @default(3)
+    publicVotesPerUser Int  @default(1)
+
+    // Tallies are computed continuously but stay hidden until the host closes
+    // voting; this stamp is what unlocks them for everyone.
+    resultsRevealedAt DateTime?
+
+    discordChannelId String?
+    bannerUrl        String?
+
+    // Host-authored submission form: an array of field descriptors
+    // ({ key, label, type, required, maxLength, options }).
+    submissionFormJson Json?
+
+    recapMarkdown    String?
+    recapPublishedAt DateTime?
+
+    participantCount   Int @default(0)
+    preRegisteredCount Int @default(0)
+    submissionCount    Int @default(0)
+    voteCount          Int @default(0)
+
+    sourceRequestId String?
+    createdBy       String
+    createdAt       DateTime @default(now())
+    updatedAt       DateTime @updatedAt
+
+    @@index([state, startAt])
+    @@index([visibility, state])
+    @@index([cycleMonth])
+    @@index([hostId])
+    @@index([createdBy])
+}
+
+// One row per scheduled transition. A trigger can change state, notify an
+// audience on the website, and push a Discord announcement, independently,
+// so a silent state change and a pure announcement are both expressible.
+model CeEventTrigger {
+    id      String @id @default(cuid()) @map("_id")
+    eventId String
+
+    kind   CeTriggerKind
+    fireAt DateTime
+
+    stateTo CeEventState?
+
+    // NONE | PRE_REGISTERED | PARTICIPANTS | ENTRANTS | ALL
+    notifyAudience String @default("NONE")
+
+    announcementMarkdown String?
+    discordChannelId     String?
+
+    status   CeTriggerStatus @default(PENDING)
+    firedAt  DateTime?
+    attempts Int             @default(0)
+    lastError String?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([status, fireAt])
+    @@index([eventId, fireAt])
+}
+
+model CeEventParticipant {
+    id      String @id @default(cuid()) @map("_id")
+    eventId String
+    userId  String
+
+    kind CeParticipantKind @default(PRE_REGISTERED)
+
+    // Explicit, timestamped opt-in captured at the moment of joining, plus a
+    // separate opt-in for the Discord ping. Neither is assumed.
+    consentAt      DateTime  @default(now())
+    notifyDiscord  Boolean   @default(false)
+    withdrawnAt    DateTime?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@unique([eventId, userId])
+    @@index([eventId, kind])
+    @@index([userId])
+}
+
+model CeSubmission {
+    id      String @id @default(cuid()) @map("_id")
+    eventId String
+    userId  String
+
+    title      String
+    fieldsJson Json?
+    fileUrls   String[] @default([])
+
+    status         CeSubmissionStatus @default(PENDING)
+    moderatedBy    String?
+    moderatedAt    DateTime?
+    moderationNote String?
+
+    shortlistedAt DateTime?
+    placement     Int?
+
+    staffScore  Int @default(0)
+    publicScore Int @default(0)
+
+    // Set when the author exercises erasure: identifying content is stripped
+    // but the row survives so historical tallies stay honest.
+    anonymizedAt DateTime?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([eventId, status])
+    @@index([userId])
+    @@index([eventId, publicScore])
+}
+
+model CeVote {
+    id           String @id @default(cuid()) @map("_id")
+    eventId      String
+    submissionId String
+    userId       String
+
+    phase  CeVotePhase
+    weight Int         @default(1)
+
+    createdAt DateTime @default(now())
+
+    @@unique([eventId, phase, userId, submissionId])
+    @@index([eventId, phase])
+    @@index([submissionId])
+}
+
+// The request queue. Every action a tier cannot perform directly becomes a row
+// here instead of a Discord message, which is what makes the permission model
+// functional rather than advisory.
+model CeRequest {
+    id   String        @id @default(cuid()) @map("_id")
+    kind CeRequestKind
+
+    eventId    String?
+    giveawayId String?
+
+    requestedBy String
+    title       String
+    body        String  @default("")
+    payloadJson Json?
+
+    status CeRequestStatus @default(PENDING)
+
+    reviewedBy String?
+    reviewedAt DateTime?
+    reviewNote String?
+
+    decidedBy    String?
+    decidedAt    DateTime?
+    decisionNote String?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([status, createdAt])
+    @@index([kind, status])
+    @@index([requestedBy])
+    @@index([eventId])
+    @@index([giveawayId])
+}
+
+model CeGiveaway {
+    id   String @id @default(cuid()) @map("_id")
+    slug String @unique
+
+    sponsorId    String
+    prizeName    String
+    prizeKind    CePrizeKind
+    prizeValueUsd Float
+    prizeDetail  String?
+
+    proofUrl  String?
+    proofNote String?
+
+    // Digital prizes are escrowed at submission time, encrypted at rest with
+    // the same envelope the OAuth tokens use. Nobody below Senior CE can read
+    // it, and it is destroyed once delivery is confirmed.
+    escrowCipher      String?
+    escrowFingerprint String?
+    escrowReleasedAt  DateTime?
+    escrowPurgedAt    DateTime?
+
+    entryRequirement CeEntryRequirement @default(VERIFIED)
+
+    // A premium-gated draw would make a paid subscription a condition of
+    // entry. This keeps a no-cost path open whenever that gate is on.
+    freeEntryAvailable Boolean @default(true)
+
+    durationHours Int       @default(48)
+    startAt       DateTime?
+    endAt         DateTime?
+
+    discordChannelId String?
+
+    status CeGiveawayStatus @default(SUBMITTED)
+
+    reviewedBy String?
+    reviewedAt DateTime?
+    reviewNote String?
+
+    launchedBy String?
+    launchedAt DateTime?
+
+    entryCount Int @default(0)
+
+    // Commit/reveal: the seed hash is published when the draw is armed and the
+    // seed itself when the winner is drawn, so anyone can recompute the result.
+    seedCommitment String?
+    seedRevealed   String?
+    drawAlgorithm  String  @default("sha256-hmac-index-v1")
+    drawnAt        DateTime?
+
+    winnerId           String?
+    winnerAckDeadline  DateTime?
+    winnerAckAt        DateTime?
+    redrawCount        Int      @default(0)
+    previousWinnerIds  String[] @default([])
+
+    deliveredAt DateTime?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([status, endAt])
+    @@index([sponsorId])
+    @@index([winnerId])
+}
+
+model CeGiveawayEntry {
+    id         String @id @default(cuid()) @map("_id")
+    giveawayId String
+    userId     String
+
+    // WEB for the ordinary entry button, AMOE for the free alternate route
+    // used when the draw is otherwise premium-gated.
+    source String @default("WEB")
+
+    consentAt DateTime @default(now())
+
+    createdAt DateTime @default(now())
+
+    @@unique([giveawayId, userId])
+    @@index([giveawayId])
+    @@index([userId])
+}
+
+// Single ledger for everything owed to a winner, whether it came from an event
+// or a giveaway. Nothing is ever credited outside this table, so "did this
+// person get paid" has exactly one answer.
+model CePrizeAward {
+    id String @id @default(cuid()) @map("_id")
+
+    sourceType String // EVENT | GIVEAWAY
+    eventId    String?
+    giveawayId String?
+
+    userId    String
+    prizeKind CePrizeKind
+    amount    Int?
+    valueUsd  Float?
+    placement Int?
+
+    channel CeAwardChannel
+    status  CeAwardStatus  @default(PENDING)
+
+    // Guards against double-crediting when a trigger, a manual confirm and a
+    // retry all race for the same award.
+    idempotencyKey String @unique
+
+    deliveredAt   DateTime?
+    deliveredBy   String?
+    failureReason String?
+    taskNote      String?
+    notificationId String?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([userId, status])
+    @@index([status, createdAt])
+    @@index([eventId])
+    @@index([giveawayId])
+}
+
+// Accountability record for every consequential CE action. Deliberately stores
+// no IP address or user agent: the actor id and the action are enough to answer
+// "who did this", and anything more would be collected without a reason.
+model CeAuditLog {
+    id String @id @default(cuid()) @map("_id")
+
+    actorId    String
+    action     String
+    entityType String
+    entityId   String?
+    summary    String
+    dataJson   Json?
+
+    createdAt DateTime @default(now())
+
+    @@index([entityType, entityId])
+    @@index([actorId, createdAt])
+    @@index([action, createdAt])
+}
+
+// One row per message the automod scored above the log threshold, in shadow
+// mode as well as in enforcement, so shadow data is a valid predictor of what
+// enforcing would have done.
+//
+// `content` is nullable on purpose: categories listed in NO_CONTENT_CATEGORIES
+// (child-safety) persist the hash only, never the message text. Everything else
+// stores content under a retention sweep (see sweepExpiredDecisions).
+model AutomodDecision {
+    id String @id @default(cuid()) @map("_id")
+
+    guildId   String
+    channelId String
+    messageId String
+    authorId  String
+
+    category   String
+    score      Int
+    confidence Float
+
+    // What actually happened vs. what would have happened under enforcement.
+    action        String
+    plannedAction String
+    shadow        Boolean @default(true)
+
+    signals     Json?
+    content     String?
+    contentHash String
+    attachments String[] @default([])
+    jumpUrl     String?
+
+    latencyMs Int    @default(0)
+    source    String @default("local")
+
+    // Staff verdict on the decision. Precision stats derive from these three
+    // states, and they are what gates promoting a guild out of shadow mode.
+    reviewOutcome String?
+    reviewedById  String?
+    reviewedAt    DateTime?
+
+    infractionId      String?
+    staffLogChannelId String?
+    staffLogMessageId String?
+
+    createdAt DateTime @default(now())
+
+    @@index([guildId, createdAt])
+    @@index([authorId, category, createdAt])
+    @@index([messageId])
+    @@index([reviewOutcome])
+}
+
+// Domain reputation ledger. `verdict` is the only field the detectors read;
+// everything else exists so staff can see why a domain was listed and how often
+// it has been seen.
+model AutomodDomain {
+    id String @id @default(cuid()) @map("_id")
+
+    domain   String  @unique
+    verdict  String  @default("watch")
+    category String  @default("scam")
+    notes    String?
+
+    hits        Int       @default(0)
+    firstSeenAt DateTime  @default(now())
+    lastSeenAt  DateTime?
+
+    createdById String?
+    guildId     String?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([verdict])
+}
+
+// =====================================================================
+// VinDevs Guild & Partner Network
+// =====================================================================
+//
+// Naming, deliberately: `model Guild` in this schema is a DISCORD SERVER the
+// bot configures (roles, channels, automod). The network models below are a
+// different thing, an independent community that has joined the VinDevs
+// network, so none of them are called `Guild*`. The product word for a
+// NetworkMember is still "Guild"; the code word is NetworkMember, and
+// `discordGuildId` is the optional bridge to the Discord-server record.
+//
+// Network membership does NOT require the bot. A community joins with a
+// validated invite; installing the bot only enriches the listing.
+
+// enum values are SCREAMING_SNAKE to match the majority of this schema.
+// (StaffApplicationStatus is PascalCase, that is the outlier, not the rule.)
+enum NetworkTier {
+    GUILD   // free, recognised participant
+    PARTNER // qualified + subscribed
+}
+
+enum NetworkMemberStatus {
+    PENDING   // applied, not yet accepted
+    ACTIVE    // in the network
+    SUSPENDED // moderation hold; keeps the row, drops every entitlement
+    LEFT      // voluntarily withdrawn
+}
+
+enum NetworkApplicationKind {
+    GUILD   // free membership application
+    PARTNER // paid-tier qualification application
+}
+
+// Reviewed ONLY by a VinDevs superuser. No staff department or rank can
+// reach this queue, see GuildNetworkService/review.ts for the single gate.
+enum NetworkApplicationStatus {
+    DRAFT
+    SUBMITTED
+    UNDER_REVIEW
+    CHANGES_REQUESTED
+    APPROVED
+    REJECTED
+    WITHDRAWN
+}
+
+// An independent community participating in the VinDevs network.
+model NetworkMember {
+    id   String @id @default(cuid()) @map("_id")
+    slug String @unique // public URL segment, /network/<slug>
+    name String
+
+    // Optional link to the Discord server record. Nullable because a community
+    // may join the network without ever installing the VinDevs bot; @unique so
+    // one Discord server can never be claimed by two network members.
+    discordGuildId String? @unique
+
+    // The account that owns this listing on VinDevs (UserProfile.discordId).
+    // NOT the same as Guild.ownerId, which is the Discord server owner and can
+    // legitimately be a different person (or the literal string "unknown").
+    ownerUserId String
+
+    tier   NetworkTier         @default(GUILD)
+    status NetworkMemberStatus @default(PENDING)
+
+    // ---- Invite ---------------------------------------------------------
+    // Stored and periodically re-validated. Invites expire and get revoked, so
+    // a listing carries the last validation result rather than assuming a live
+    // link. inviteCode is the bare code; inviteUrl is what we render.
+    inviteUrl          String
+    inviteCode         String?
+    inviteValid        Boolean   @default(false)
+    inviteCheckedAt    DateTime?
+    inviteMemberCount  Int?
+    inviteFailureCount Int       @default(0)
+
+    // ---- Public profile -------------------------------------------------
+    tagline    String?
+    about      String?
+    focusAreas String[] @default([])
+    highlights String[] @default([])
+    links      Json? // [{ label, url }], normalized on write
+    logoUrl    String?
+    bannerUrl  String?
+
+    // ---- Rules ----------------------------------------------------------
+    // The community's own published rules. The network requires a community to
+    // HAVE rules and to have accepted the network's rules; it does not dictate
+    // their internal rules (see the independence principle).
+    rulesUrl          String?
+    rulesSummary      String?
+    networkRulesVersion String?  // which NETWORK_RULES version was accepted
+    networkRulesAcceptedAt DateTime?
+    networkRulesAcceptedBy String?
+
+    // ---- Verification (separate from tier, never bought) -----------------
+    verified     Boolean   @default(false)
+    verifiedAt   DateTime?
+    verifiedById String?
+
+    // ---- Partner plan ---------------------------------------------------
+    // Nothing outside GuildNetworkService/entitlements.ts reads these.
+    planStatus           String    @default("none") // none|active|grace|expired
+    planKey              String?
+    planStartedAt        DateTime?
+    planCurrentPeriodEnd DateTime?
+    planGraceEndsAt      DateTime?
+    planLastPaymentId    String?
+    partnerSince         DateTime?
+
+    // ---- Moderation -----------------------------------------------------
+    suspendedAt     DateTime?
+    suspendedById   String?
+    suspendedReason String?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    applications NetworkApplication[]
+    roles        NetworkMemberRole[]
+
+    @@index([status, tier])
+    @@index([ownerUserId])
+    @@index([tier, status, createdAt])
+    @@index([planCurrentPeriodEnd])
+    @@index([inviteValid, inviteCheckedAt])
+}
+
+// Who may act for a network member on VinDevs. Guild-scoped RBAC, entirely
+// separate from staff departments and from Discord roles.
+model NetworkMemberRole {
+    id       String @id @default(cuid()) @map("_id")
+    memberId String
+    userId   String // UserProfile.discordId
+
+    role   String @default("member") // owner | admin | member
+    status String @default("active") // active | invited | suspended
+
+    invitedById String?
+    createdAt   DateTime  @default(now())
+    updatedAt   DateTime  @updatedAt
+
+    member NetworkMember @relation(fields: [memberId], references: [id])
+
+    @@unique([memberId, userId])
+    @@index([userId, status])
+    @@index([memberId, status])
+}
+
+// A community's submission to join the network or to qualify as a Partner.
+//
+// SUPERUSER-ONLY REVIEW. Every read and write of this model from a staff
+// surface goes through requireStaffPage/requireStaffApi with
+// `{ superuserOnly: true }`. Do not add a staff department for it: a
+// department is assignable to non-superusers by construction.
+model NetworkApplication {
+    id       String  @id @default(cuid()) @map("_id")
+    memberId String?
+
+    kind   NetworkApplicationKind   @default(GUILD)
+    status NetworkApplicationStatus @default(SUBMITTED)
+
+    // Applicant (UserProfile.discordId) and what they claim to represent.
+    applicantId    String
+    communityName  String
+    discordGuildId String?
+
+    // ---- Required: a Discord server invitation -------------------------
+    // Validated against Discord at submit time; the resolved facts are frozen
+    // onto the row so a reviewer sees what was true when it was submitted,
+    // even if the invite is later revoked.
+    inviteUrl          String
+    inviteCode         String?
+    inviteValid        Boolean @default(false)
+    inviteGuildId      String?
+    inviteGuildName    String?
+    inviteMemberCount  Int?
+    inviteIsVerified   Boolean @default(false)
+    inviteIsPartnered  Boolean @default(false)
+    inviteCheckedAt    DateTime?
+    inviteError        String?
+
+    // ---- Required: a rules section --------------------------------------
+    rulesUrl     String? // link to the community's published rules
+    rulesSummary String  // how the community is moderated, in the applicant's words
+    // Explicit acceptance of the VinDevs network rules, versioned so a rules
+    // change does not silently re-interpret an old acceptance.
+    networkRulesVersion  String
+    networkRulesAccepted Boolean @default(false)
+
+    // ---- The rest of the application ------------------------------------
+    // Structured answers keyed by NETWORK_APPLICATION_QUESTIONS[].key.
+    responses Json?
+
+    // ---- Review ----------------------------------------------------------
+    claimedById       String?
+    claimedAt         DateTime?
+    reviewerId        String?
+    reviewerMessage   String?
+    decisionAt        DateTime?
+    decisionNotifiedAt DateTime?
+    withdrawnAt       DateTime?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    member NetworkMember? @relation(fields: [memberId], references: [id])
+
+    @@index([status, createdAt])
+    @@index([applicantId, status])
+    @@index([kind, status, createdAt])
+    @@index([discordGuildId])
+}
+
+// Append-only audit of everything that happened to an application.
+// type: submitted | claimed | released | changes_requested | resubmitted
+//     | note_added | approved | rejected | withdrawn | notified | member_created
+model NetworkApplicationEvent {
+    id            String   @id @default(cuid()) @map("_id")
+    applicationId String
+    actorId       String?
+    type          String
+    data          Json?
+    createdAt     DateTime @default(now())
+
+    @@index([applicationId, createdAt])
+    @@index([type, createdAt])
+}
+
+// Internal reviewer notes. Superuser-only on every read path; never rendered
+// to the applicant.
+model NetworkApplicationNote {
+    id            String   @id @default(cuid()) @map("_id")
+    applicationId String
+    authorId      String
+    body          String
+    createdAt     DateTime @default(now())
+
+    @@index([applicationId, createdAt])
+}
+
+/// A member-authored post in the home feed.
+///
+/// Separate from NewsPost, which is platform-authored announcement copy with
+/// pinning and categories. A FeedPost has an author, no editorial status, and
+/// is soft-deleted so a reply or a notification pointing at it does not become
+/// a dangling reference.
+model FeedPost {
+    id        String    @id @map("_id")
+    authorId  String
+    body      String
+    /// Denormalised so the feed does not count likes per post on every read.
+    likeCount Int       @default(0)
+    deletedAt DateTime?
+    createdAt DateTime  @default(now())
+    updatedAt DateTime  @updatedAt
+
+    @@index([createdAt])
+    @@index([authorId, createdAt])
+}
+
+/// One like, by one account, on one post. The unique pair is what makes the
+/// toggle idempotent under a double-click or a retried request.
+model FeedPostLike {
+    id        String   @id @map("_id")
+    postId    String
+    userId    String
+    createdAt DateTime @default(now())
+
+    @@unique([postId, userId])
+    @@index([postId])
+    @@index([userId, createdAt])
+}
+
+model FeedReply {
+    id            String   @id @default(cuid()) @map("_id")
+    postId        String
+    parentReplyId String?
+    authorId      String
+    body          String
+    createdAt     DateTime @default(now())
+    deletedAt     DateTime?
+
+    @@index([postId, createdAt])
+}
+
+model FeedFollow {
+    id         String   @id @default(cuid()) @map("_id")
+    followerId String
+    authorId   String
+    createdAt  DateTime @default(now())
+
+    @@unique([followerId, authorId])
+}
+
+model FeedReport {
+    id          String    @id @default(cuid()) @map("_id")
+    postId      String
+    reporterId  String
+    postBody    String
+    reason      String
+    createdAt   DateTime  @default(now())
+    resolvedAt  DateTime?
+    resolvedBy  String?
+    decision    String?
+
+    @@unique([postId, reporterId])
+    @@index([resolvedAt, createdAt])
+}
+
+model GameWorkspaceProject {
+    id          String   @id @default(cuid()) @map("_id")
+    ownerId     String
+    name        String
+    universeId  String?
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+    @@index([ownerId, createdAt])
+}
+
+model GameWorkspaceTask {
+    id          String   @id @default(cuid()) @map("_id")
+    projectId   String
+    title       String
+    instructions String
+    checks      String
+    done        Boolean  @default(false)
+    status      String?
+    priority    String?
+    assigneeId  String?
+    dueDate     String?
+    observation Json?
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+    @@index([projectId, createdAt])
+}
+
+model GameWorkspaceNote {
+    id          String   @id @default(cuid()) @map("_id")
+    projectId   String
+    path        String
+    body        String
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+    @@unique([projectId, path])
+}
+
+model GameWorkspaceSnapshot {
+    id          String   @id @default(cuid()) @map("_id")
+    projectId   String
+    inputs      Json
+    reading     Json
+    createdAt   DateTime @default(now())
+
+    @@index([projectId, createdAt])
+}

@@ -1,0 +1,563 @@
+/* Portfolio Editor Workbench — Zero Circular Edges & High-Density Editorial Layout */
+
+body.portfolio-editor-page,
+body.portfolio-editor-page *,
+body.portfolio-editor-page *::before,
+body.portfolio-editor-page *::after {
+    border-radius: 0 !important;
+}
+
+body.portfolio-editor-page main > .container {
+    padding-top: 16px;
+    padding-bottom: 48px;
+}
+
+body.portfolio-editor-page .section-group {
+    display: grid;
+    gap: 16px;
+}
+
+/* Profile navigation strip */
+body.portfolio-editor-page .profile-system-nav {
+    margin-bottom: 16px;
+    padding: 4px;
+    border-radius: 0 !important;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background: #0b1018;
+    box-shadow: none;
+}
+
+body.portfolio-editor-page .profile-system-tab {
+    border-radius: 0 !important;
+    min-height: 34px;
+}
+
+/* Editorial page heading (replaces bloated .builder-hero card) */
+.portfolio-editor-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px 24px;
+    align-items: start;
+    padding: 0 0 16px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.portfolio-editor-heading__main {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+}
+
+.portfolio-editor-heading__main > .subtle {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #60a5fa;
+}
+
+.portfolio-editor-heading__main h1 {
+    margin: 0;
+    font-size: clamp(1.5rem, 2.2vw, 1.95rem);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    color: #f8fafc;
+}
+
+.portfolio-editor-heading__main > p {
+    margin: 0;
+    max-width: 66ch;
+    color: #94a3b8;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.portfolio-editor-heading__controls {
+    display: grid;
+    justify-items: end;
+    gap: 8px;
+}
+
+.portfolio-editor-heading__status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.portfolio-editor-heading__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.portfolio-editor-heading__controls .builder-share-hint {
+    margin: 0;
+    font-size: 0.76rem;
+    color: #64748b;
+    text-align: right;
+}
+
+/* Compact inline Premium strip (replaces loose "What Premium adds" section) */
+.portfolio-editor-premium {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    padding: 12px 16px;
+    border: 1px solid rgba(96, 165, 250, 0.24);
+    border-left: 3px solid #3b82f6;
+    background: rgba(15, 23, 42, 0.72);
+}
+
+.portfolio-editor-premium__copy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 12px;
+    min-width: 0;
+}
+
+.portfolio-editor-premium__eyebrow {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #60a5fa;
+}
+
+.portfolio-editor-premium__copy strong {
+    font-size: 0.9rem;
+    font-weight: 650;
+    color: #f8fafc;
+}
+
+.portfolio-editor-premium__copy p {
+    margin: 0;
+    font-size: 0.84rem;
+    color: #94a3b8;
+}
+
+/* Creation mode selector ("How would you like to create your portfolio?") */
+body.portfolio-editor-page .portfolio-builder-choice[hidden],
+body.portfolio-editor-page .portfolio-builder-switcher[hidden],
+body.portfolio-editor-page .portfolio-builder-mode[hidden] {
+    display: none !important;
+}
+
+body.portfolio-editor-page .portfolio-builder-choice {
+    margin: 0;
+    padding: 18px 20px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background: #0b1018;
+    box-shadow: none;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+}
+
+body.portfolio-editor-page .portfolio-builder-choice__copy,
+body.portfolio-editor-page .portfolio-builder-choice-header {
+    align-self: stretch;
+    display: grid;
+    gap: 4px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+body.portfolio-editor-page .portfolio-builder-choice__copy h2,
+body.portfolio-editor-page .portfolio-builder-choice-header h2 {
+    margin: 0;
+    max-width: none;
+    font-size: 1.08rem;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+}
+
+body.portfolio-editor-page .portfolio-builder-choice__copy p,
+body.portfolio-editor-page .portfolio-builder-choice-header p {
+    margin: 0;
+    max-width: none;
+    font-size: 0.86rem;
+    color: #94a3b8;
+}
+
+body.portfolio-editor-page .portfolio-builder-choice__options,
+body.portfolio-editor-page .portfolio-builder-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+body.portfolio-editor-page .portfolio-builder-choice-card {
+    min-height: 0;
+    padding: 14px 16px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background: #0f1622;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 8px;
+    text-align: left;
+    transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+body.portfolio-editor-page .portfolio-builder-choice-card::before,
+body.portfolio-editor-page .portfolio-builder-choice-card::after {
+    display: none !important;
+}
+
+body.portfolio-editor-page .portfolio-builder-choice-card:hover {
+    transform: none;
+    border-color: rgba(96, 165, 250, 0.45);
+    background: #131c2b;
+    box-shadow: none;
+}
+
+body.portfolio-editor-page .portfolio-builder-choice-card .choice-logo {
+    width: 30px;
+    height: 30px;
+    margin: 0;
+    border: 1px solid rgba(96, 165, 250, 0.28);
+    background: rgba(30, 58, 138, 0.22);
+    color: #60a5fa;
+}
+
+body.portfolio-editor-page .portfolio-builder-choice-card strong {
+    max-width: none;
+    font-size: 0.94rem;
+    font-weight: 650;
+    line-height: 1.25;
+    color: #f8fafc;
+}
+
+body.portfolio-editor-page .portfolio-builder-choice-card span:not(.choice-logo) {
+    max-width: none;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: #94a3b8;
+}
+
+body.portfolio-editor-page .portfolio-builder-choice-card h3 {
+    margin: 0;
+    font-size: 0.98rem;
+    color: #f8fafc;
+}
+
+body.portfolio-editor-page .portfolio-builder-choice-card p {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.48;
+    color: #94a3b8;
+}
+
+body.portfolio-editor-page .portfolio-builder-choice-points {
+    margin: 0;
+    padding-left: 16px;
+    display: grid;
+    gap: 4px;
+    font-size: 0.8rem;
+    color: #cbd5e1;
+}
+
+/* Mode switcher bar */
+body.portfolio-editor-page .portfolio-builder-switcher {
+    margin: 0;
+    padding: 10px 14px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background: #0b1018;
+    box-shadow: none;
+}
+
+/* Main two-column workbench */
+body.portfolio-editor-page .builder-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(340px, 0.92fr);
+    gap: 20px;
+    align-items: start;
+}
+
+/* Left column: stacked flat informational/form sections instead of bloated cards */
+body.portfolio-editor-page .builder-form {
+    display: grid;
+    gap: 0;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background: #0b1018;
+}
+
+body.portfolio-editor-page .builder-card {
+    padding: 18px 20px;
+    border: 0;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    background: transparent;
+    box-shadow: none;
+    display: grid;
+    gap: 12px;
+}
+
+body.portfolio-editor-page .builder-card:last-child {
+    border-bottom: 0;
+}
+
+body.portfolio-editor-page .builder-card-header {
+    display: grid;
+    gap: 4px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+}
+
+body.portfolio-editor-page .builder-card h2 {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: #f8fafc;
+}
+
+body.portfolio-editor-page .builder-title-icon {
+    width: 22px;
+    height: 22px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: rgba(15, 23, 42, 0.8);
+    color: #60a5fa;
+}
+
+body.portfolio-editor-page .builder-card > p,
+body.portfolio-editor-page .builder-card-header > p {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: #94a3b8;
+}
+
+body.portfolio-editor-page .field-grid {
+    gap: 10px;
+}
+
+body.portfolio-editor-page .field {
+    gap: 5px;
+}
+
+body.portfolio-editor-page .field span {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #cbd5e1;
+}
+
+body.portfolio-editor-page .field small {
+    font-size: 0.75rem;
+    color: #64748b;
+}
+
+body.portfolio-editor-page .input {
+    min-height: 36px;
+    padding: 7px 10px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: #070b11;
+    color: #f8fafc;
+    font-size: 0.86rem;
+    box-shadow: none;
+}
+
+body.portfolio-editor-page .input:focus {
+    outline: none;
+    border-color: #3b82f6;
+    background: #0a101a;
+}
+
+body.portfolio-editor-page .builder-details {
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background: #080c13;
+    padding: 10px 12px;
+}
+
+body.portfolio-editor-page .builder-details > summary {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #cbd5e1;
+}
+
+body.portfolio-editor-page .builder-submit-card {
+    background: rgba(15, 23, 42, 0.45);
+}
+
+body.portfolio-editor-page .builder-submit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Right column: structured Portfolio Preview panel */
+body.portfolio-editor-page .builder-preview {
+    position: sticky;
+    top: 68px;
+    padding: 18px 20px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background: #0b1018;
+    box-shadow: none;
+    display: grid;
+    gap: 14px;
+}
+
+body.portfolio-editor-page .preview-header {
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+body.portfolio-editor-page .preview-identity h3 {
+    margin: 2px 0;
+    font-size: 1.15rem;
+    letter-spacing: -0.015em;
+}
+
+body.portfolio-editor-page .preview-avatar {
+    width: 48px;
+    height: 48px;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    background: #0f172a;
+}
+
+body.portfolio-editor-page .preview-section {
+    display: grid;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+body.portfolio-editor-page .preview-section h4 {
+    margin: 0;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #94a3b8;
+}
+
+body.portfolio-editor-page .preview-story {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: #cbd5e1;
+}
+
+/* Media gallery grid inside preview */
+body.portfolio-editor-page .preview-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    gap: 10px;
+}
+
+body.portfolio-editor-page .preview-media-card {
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    background: #080c13;
+    box-shadow: none;
+    overflow: hidden;
+}
+
+body.portfolio-editor-page .preview-media-card img,
+body.portfolio-editor-page .preview-media-card video {
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    display: block;
+    width: 100%;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+body.portfolio-editor-page .preview-media-meta {
+    padding: 8px 10px;
+    font-size: 0.78rem;
+}
+
+body.portfolio-editor-page .preview-media-meta span {
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    color: #64748b;
+}
+
+/* External links & Highlight video structured rows (replaces loose blue text list) */
+body.portfolio-editor-page .preview-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 6px;
+}
+
+body.portfolio-editor-page .preview-links a,
+body.portfolio-editor-page .preview-highlight a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 32px;
+    padding: 6px 10px;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    background: #080c13;
+    color: #e2e8f0;
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+body.portfolio-editor-page .preview-links a::after,
+body.portfolio-editor-page .preview-highlight a::after {
+    content: "↗";
+    font-size: 0.74rem;
+    color: #60a5fa;
+}
+
+body.portfolio-editor-page .preview-links a:hover,
+body.portfolio-editor-page .preview-highlight a:hover {
+    border-color: rgba(96, 165, 250, 0.45);
+    background: rgba(30, 41, 59, 0.65);
+    color: #ffffff;
+}
+
+/* Buttons & badges inside portfolio editor */
+body.portfolio-editor-page .apply-button,
+body.portfolio-editor-page .ghost-button,
+body.portfolio-editor-page .status-badge,
+body.portfolio-editor-page .tag-chip {
+    border-radius: 0 !important;
+}
+
+body.portfolio-editor-page .apply-button,
+body.portfolio-editor-page .ghost-button {
+    min-height: 34px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+}
+
+@media (max-width: 1080px) {
+    .portfolio-editor-heading {
+        grid-template-columns: 1fr;
+    }
+
+    .portfolio-editor-heading__controls,
+    .portfolio-editor-heading__status,
+    .portfolio-editor-heading__actions {
+        justify-items: start;
+        justify-content: flex-start;
+    }
+
+    .portfolio-editor-heading__controls .builder-share-hint {
+        text-align: left;
+    }
+
+    body.portfolio-editor-page .portfolio-builder-choice-grid {
+        grid-template-columns: 1fr;
+    }
+
+    body.portfolio-editor-page .builder-grid {
+        grid-template-columns: 1fr;
+    }
+
+    body.portfolio-editor-page .builder-preview {
+        position: static;
+    }
+}

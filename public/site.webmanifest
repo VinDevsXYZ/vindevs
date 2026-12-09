@@ -1,0 +1,37 @@
+{
+    "name": "VinDevs",
+    "short_name": "VinDevs",
+    "description": "Hire vetted Roblox developers and run the work, protected deals, workspaces, and delivery in one place.",
+    "id": "/",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "any",
+    "lang": "en",
+    "dir": "ltr",
+    "background_color": "#0b0d11",
+    "theme_color": "#0b0d11",
+    "categories": ["business", "productivity"],
+    "icons": [
+        {
+            "src": "/assets/brand/mark.svg",
+            "type": "image/svg+xml",
+            "sizes": "any",
+            "purpose": "any"
+        }
+    ],
+    "shortcuts": [
+        {
+            "name": "Workspaces",
+            "short_name": "Workspaces",
+            "description": "Open mission control for your active projects",
+            "url": "/workspaces"
+        },
+        {
+            "name": "Marketplace",
+            "short_name": "Marketplace",
+            "description": "Browse developers, assets, and open work",
+            "url": "/marketplace"
+        }
+    ]
+}

@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VinDevs Command Center</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #090b0f;
+        --panel: #11151c;
+        --soft: rgba(255, 255, 255, 0.045);
+        --line: rgba(255, 255, 255, 0.12);
+        --text: #f6f2eb;
+        --muted: rgba(246, 242, 235, 0.72);
+        --subtle: rgba(246, 242, 235, 0.54);
+        --teal: #63dfc7;
+        --blue: #7aa7ff;
+        --amber: #e6bd78;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 260px),
+          repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0, rgba(255, 255, 255, 0.018) 1px, transparent 1px, transparent 96px),
+          #090b0f;
+      }
+      button { font: inherit; }
+      .shell { width: min(100%, 980px); margin: 0 auto; padding: 14px; }
+      .app { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: rgba(17, 21, 28, 0.94); }
+      .topbar, .footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+      .footer { border-top: 1px solid var(--line); border-bottom: 0; color: var(--subtle); font-size: 12px; }
+      .brand strong { display: block; font-size: 16px; line-height: 1.1; }
+      .brand span { display: block; margin-top: 3px; color: var(--subtle); font-size: 12px; font-weight: 700; }
+      .badge { border: 1px solid rgba(99, 223, 199, 0.32); border-radius: 999px; padding: 5px 8px; background: rgba(99, 223, 199, 0.08); color: #a1f4e4; font-size: 12px; font-weight: 800; white-space: nowrap; }
+      .layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); min-height: 520px; }
+      .rail { border-right: 1px solid var(--line); background: rgba(255, 255, 255, 0.025); padding: 14px; }
+      .rail h1 { margin: 0; font-size: 26px; line-height: 1.02; letter-spacing: 0; }
+      .rail p { margin: 10px 0 14px; color: var(--muted); font-size: 13px; line-height: 1.48; }
+      .prompts, .grid, .list { display: grid; gap: 8px; }
+      .prompt { width: 100%; min-height: 52px; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); color: var(--text); padding: 10px; text-align: left; cursor: pointer; }
+      .prompt:hover, .prompt:focus-visible { border-color: rgba(99, 223, 199, 0.45); outline: none; background: rgba(99, 223, 199, 0.065); }
+      .prompt kbd { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid rgba(122, 167, 255, 0.34); border-radius: 6px; color: #b8ccff; background: rgba(122, 167, 255, 0.08); font-family: inherit; font-size: 11px; font-weight: 900; }
+      .prompt strong, .prompt span { display: block; }
+      .prompt strong { font-size: 13px; line-height: 1.2; }
+      .prompt span { margin-top: 3px; color: var(--subtle); font-size: 12px; line-height: 1.35; }
+      .main { padding: 14px; }
+      .main-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+      .main-header h2 { margin: 0; font-size: 18px; line-height: 1.2; }
+      .main-header p { margin: 5px 0 0; color: var(--subtle); font-size: 12px; }
+      .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .card, .row, .empty { border: 1px solid var(--line); border-radius: 8px; background: var(--soft); padding: 12px; min-width: 0; }
+      .card h3 { margin: 0 0 6px; font-size: 14px; line-height: 1.25; }
+      .card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+      .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+      .pill { border: 1px solid rgba(255, 255, 255, 0.11); border-radius: 999px; padding: 3px 7px; color: var(--muted); font-size: 11px; font-weight: 800; max-width: 100%; }
+      .pill.teal { border-color: rgba(99, 223, 199, 0.28); color: #a1f4e4; background: rgba(99, 223, 199, 0.075); }
+      .pill.amber { border-color: rgba(230, 189, 120, 0.3); color: #f4d49c; background: rgba(230, 189, 120, 0.07); }
+      .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+      .row strong { display: block; font-size: 13px; }
+      .row span { display: block; margin-top: 3px; color: var(--subtle); font-size: 12px; line-height: 1.35; }
+      @media (max-width: 780px) { .layout { grid-template-columns: 1fr; } .rail { border-right: 0; border-bottom: 1px solid var(--line); } .cards { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="app" aria-label="VinDevs command center">
+        <header class="topbar">
+          <div class="brand">
+            <strong>VinDevs</strong>
+            <span>Protected Roblox development command center</span>
+          </div>
+          <span class="badge">MCP ready</span>
+        </header>
+        <div class="layout">
+          <aside class="rail">
+            <h1>Run hiring work with guardrails.</h1>
+            <p>Search developers, scope Roblox projects, inspect cases, and review notifications. Sensitive actions stay confirmation-gated.</p>
+            <div class="prompts" id="prompts"></div>
+          </aside>
+          <section class="main" id="main" aria-live="polite"></section>
+        </div>
+        <footer class="footer">
+          <span>AI cannot sign contracts, approve payments, or approve Robux invisibly.</span>
+          <span id="status">Ready</span>
+        </footer>
+      </section>
+    </main>
+    <script type="module">
+      const DEFAULT_KIND = window.__VINDEVS_WIDGET_KIND ?? "command";
+      const promptData = [
+        ["Find a UI designer", "Use VinDevs to search developers and listings for a Roblox UI designer for a simulator under $300, then render the command center."],
+        ["Create a scope", "Use VinDevs to generate a protected project scope for a Roblox simulator HUD redesign with mobile support."],
+        ["Waiting on me", "Use VinDevs to get my cases waiting on me and summarize next actions."],
+        ["Summarize HUD case", "Use VinDevs to get case details for case-hud-redesign and summarize blockers, payment, delivery, and next action."],
+        ["Review notifications", "Use VinDevs to fetch my unread notifications and render the command center."],
+      ];
+      const state = { output: window.openai?.toolOutput ?? {}, status: "Ready" };
+      let rpcId = 0;
+      const pending = new Map();
+      const main = document.getElementById("main");
+      const prompts = document.getElementById("prompts");
+      const status = document.getElementById("status");
+      const esc = (value) => String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
+      const notify = (method, params) => window.parent.postMessage({ jsonrpc: "2.0", method, params }, "*");
+      const request = (method, params) => new Promise((resolve, reject) => {
+        const id = ++rpcId;
+        pending.set(id, { resolve, reject });
+        window.parent.postMessage({ jsonrpc: "2.0", id, method, params }, "*");
+      });
+      const sendPrompt = (prompt) => {
+        state.status = "Sent to chat";
+        status.textContent = state.status;
+        if (window.openai?.sendFollowUpMessage) window.openai.sendFollowUpMessage({ prompt, scrollToBottom: true });
+        else notify("ui/message", { role: "user", content: [{ type: "text", text: prompt }] });
+      };
+      const update = (toolResult) => {
+        state.output = toolResult?.structuredContent ?? toolResult ?? {};
+        render();
+        window.openai?.notifyIntrinsicHeight?.();
+      };
+      window.addEventListener("message", (event) => {
+        if (event.source !== window.parent) return;
+        const message = event.data;
+        if (!message || message.jsonrpc !== "2.0") return;
+        if (typeof message.id === "number") {
+          const waiting = pending.get(message.id);
+          if (!waiting) return;
+          pending.delete(message.id);
+          if (message.error) waiting.reject(message.error);
+          else waiting.resolve(message.result);
+          return;
+        }
+        if (message.method === "ui/notifications/tool-result") update(message.params);
+      }, { passive: true });
+      window.addEventListener("openai:set_globals", (event) => {
+        const output = event.detail?.globals?.toolOutput ?? window.openai?.toolOutput;
+        if (output) update(output);
+      }, { passive: true });
+      async function init() {
+        try {
+          await request("ui/initialize", { appInfo: { name: "vindevs-command-center", version: "1.0.0" }, appCapabilities: {}, protocolVersion: "2026-01-26" });
+          notify("ui/notifications/initialized", {});
+        } catch {}
+      }
+      function renderPrompts() {
+        prompts.innerHTML = promptData.map(([title, text], index) => `
+          <button class="prompt" type="button" data-prompt="${esc(text)}">
+            <kbd>${String(index + 1).padStart(2, "0")}</kbd>
+            <span><strong>${esc(title)}</strong><span>${esc(text)}</span></span>
+          </button>
+        `).join("");
+        prompts.querySelectorAll("[data-prompt]").forEach((button) => button.addEventListener("click", () => sendPrompt(button.dataset.prompt)));
+      }
+      const inferView = (o) => Array.isArray(o.developers) ? "developers" : Array.isArray(o.listings) ? "listings" : o.projectTitle || o.scope ? "scope" : Array.isArray(o.cases) ? "cases" : o.caseId || o.caseDetails ? "case" : o.contract ? "contract" : o.payment ? "payment" : o.delivery ? "delivery" : Array.isArray(o.statusCards) ? "status" : Array.isArray(o.notifications) ? "notifications" : o.offerDraftId || o.draft ? "draft" : DEFAULT_KIND;
+      const titleFor = (v) => ({ command: "Command Center", discovery: "Developer Search", developers: "Developer Matches", listings: "Marketplace Listings", scope: "Protected Scope", cases: "Case Dashboard", case: "Case Overview", contract: "Contract Review", payment: "Payment Status", delivery: "Delivery Review", status: "Status", notifications: "Notifications", draft: "Draft Ready", home: "Command Center" }[v] ?? "Command Center");
+      const header = (title, detail) => `<div class="main-header"><div><h2>${esc(title)}</h2><p>${esc(detail)}</p></div></div>`;
+      function render() {
+        const o = state.output ?? {};
+        const view = o.view ?? inferView(o);
+        let body = "";
+        if (Array.isArray(o.developers)) body = cards(o.developers, (d) => [d.displayName, d.portfolioPreview, [`${d.rating} rating`, d.priceRange, d.responseTime]]);
+        else if (Array.isArray(o.listings)) body = cards(o.listings, (l) => [l.title, l.summary, [l.category, l.priceRange, l.ownerName]]);
+        else if (o.scope || o.projectTitle) body = renderScope(o.scope ?? o);
+        else if (Array.isArray(o.cases)) body = rows(o.cases, (c) => [c.title, `${c.status} - ${c.developer} - ${c.deadline}`, c.nextAction]);
+        else if (o.caseDetails || o.caseId) body = renderCase(o.caseDetails ?? o);
+        else if (o.contract) body = renderContract(o.contract, o);
+        else if (o.payment) body = renderPayment(o.payment, o);
+        else if (o.delivery) body = renderDelivery(o.delivery, o);
+        else if (Array.isArray(o.statusCards)) body = renderStatusCards(o.statusCards);
+        else if (Array.isArray(o.notifications)) body = rows(o.notifications, (n) => [n.title, n.description, n.read ? "read" : "unread"]);
+        else if (o.draft || o.offerDraftId) body = renderDraft(o.draft ?? o);
+        else body = home();
+        main.innerHTML = `${header(o.title ?? titleFor(view), "Permission-aware VinDevs MCP output.")}${body}${safety(o.safety ?? [])}`;
+      }
+      function cards(items, pick) {
+        return `<div class="cards">${items.map((item) => {
+          const [title, text, meta] = pick(item);
+          return `<article class="card"><h3>${esc(title)}</h3><p>${esc(text)}</p><div class="meta">${(meta ?? []).map((m, i) => `<span class="pill ${i === 0 ? "teal" : ""}">${esc(m)}</span>`).join("")}</div></article>`;
+        }).join("")}</div>`;
+      }
+      function rows(items, pick) {
+        return `<div class="list">${items.map((item) => {
+          const [title, text, action] = pick(item);
+          return `<article class="row"><span><strong>${esc(title)}</strong><span>${esc(text)}</span></span><span class="pill amber">${esc(action)}</span></article>`;
+        }).join("")}</div>`;
+      }
+      function renderScope(scope) {
+        return `<div class="grid"><article class="card"><h3>${esc(scope.projectTitle)}</h3><p>${esc(scope.summary)}</p><div class="meta"><span class="pill teal">${esc(scope.estimatedBudgetRange)}</span><span class="pill">${esc(scope.estimatedTimeline)}</span></div></article>${listCard("Deliverables", scope.deliverables)}${listCard("Risk notes", scope.riskNotes, "amber")}</div>`;
+      }
+      function renderCase(item) {
+        return `<div class="grid"><article class="card"><h3>${esc(item.title)}</h3><p>${esc(item.contractSummary)}</p><div class="meta"><span class="pill amber">${esc(item.status)}</span><span class="pill teal">${esc(item.nextAction)}</span></div></article>${listCard("Timeline", item.timeline)}${listCard("Permissions", item.permissions, "teal")}</div>`;
+      }
+      function renderContract(contract, output) {
+        return `<div class="grid"><article class="card"><h3>${esc(contract.title ?? contract.contractId ?? "Contract")}</h3><p>${esc(contract.scope ?? contract.summary ?? contract.preview ?? "Review contract fields before signing.")}</p><div class="meta"><span class="pill amber">${esc(contract.lockedStatus ?? contract.contractStatus ?? "draft/review")}</span><span class="pill teal">typed confirmation required to sign</span></div></article>${listCard("Parties", contract.parties)}${listCard("Milestones", normalizeList(contract.milestones))}${listCard("Missing fields", output.missingFields ?? contract.missingFields, "amber")}${listCard("Warnings", output.warnings ?? contract.warnings, "amber")}</div>`;
+      }
+      function renderPayment(payment, output) {
+        const cards = output.statusCards ?? [
+          { label: "Deal value", value: payment.dealValue },
+          { label: "Paid", value: payment.paidAmount },
+          { label: "Pending", value: payment.pendingAmount },
+          { label: "Released", value: payment.releasedAmount },
+        ].filter((card) => card.value);
+        return `<div class="grid">${renderStatusCards(cards)}<article class="card"><h3>${esc(payment.paymentStatus ?? "Payment")}</h3><p>${esc(payment.nextAction ?? "Financial actions require explicit confirmation and stay audited.")}</p><div class="meta"><span class="pill amber">${esc(payment.paymentMethod ?? "protected")}</span><span class="pill teal">no hidden approval</span></div></article>${listCard("Warnings", output.warnings ?? [], "amber")}</div>`;
+      }
+      function renderDelivery(delivery, output) {
+        return `<div class="grid"><article class="card"><h3>${esc(delivery.deliveryTitle ?? delivery.title ?? "Delivery")}</h3><p>${esc(delivery.description ?? "Review submitted files and links against the contract before approving.")}</p><div class="meta"><span class="pill amber">${esc(delivery.status ?? "review")}</span><span class="pill teal">approval confirmation required</span></div></article>${listCard("Checklist", output.checklist ?? delivery.checklist, "teal")}${listCard("Files", normalizeList(delivery.files))}${listCard("Links", normalizeList(delivery.links))}</div>`;
+      }
+      function renderStatusCards(items) {
+        return `<div class="cards">${items.map((item) => `<article class="card"><h3>${esc(item.label ?? item.title)}</h3><p>${esc(item.value ?? item.summary ?? item.description)}</p><div class="meta">${item.tone ? `<span class="pill ${item.tone === "warning" ? "amber" : "teal"}">${esc(item.tone)}</span>` : ""}</div></article>`).join("")}</div>`;
+      }
+      function renderDraft(draft) {
+        return `<article class="card"><h3>${esc(draft.offerDraftId ?? draft.contractDraftId ?? "Draft")}</h3><p>${esc(draft.preview ?? draft.updatedPreview ?? "Draft created. Review required before any sensitive action.")}</p><div class="meta"><span class="pill amber">confirmation required</span><span class="pill teal">not finalized</span></div></article>`;
+      }
+      function listCard(title, rows = [], tone = "") {
+        if (!Array.isArray(rows) || !rows.length) return "";
+        return `<article class="card"><h3>${esc(title)}</h3><div class="meta">${rows.map((row) => `<span class="pill ${tone}">${esc(row)}</span>`).join("")}</div></article>`;
+      }
+      function normalizeList(rows = []) {
+        if (!Array.isArray(rows)) return [];
+        return rows.map((row) => typeof row === "string" ? row : row.title ?? row.name ?? row.description ?? JSON.stringify(row));
+      }
+      function safety(rows) {
+        return listCard("Safety guardrails", rows, "teal");
+      }
+      function home() {
+        return cards([
+          ["Discovery", "Search Roblox developers and listings by skill, budget, rating, availability, and trust signals.", ["protected"]],
+          ["Scope", "Turn ideas into milestones, deliverables, exclusions, risk notes, and contract terms.", ["contract-ready"]],
+          ["Cases", "Summarize protected case status, blockers, delivery, payments, and next actions.", ["permission checked"]],
+          ["Safety", "Writes are audited, rate limited, permission checked, and confirmation gated.", ["guarded"]],
+        ], (item) => item);
+      }
+      renderPrompts();
+      render();
+      init();
+      window.openai?.notifyIntrinsicHeight?.();
+    </script>
+  </body>
+</html>

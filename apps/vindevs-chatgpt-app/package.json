@@ -1,0 +1,16 @@
+{
+  "name": "vindevs-chatgpt-app",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "ChatGPT Apps SDK MCP server for VinDevs protected Roblox development workflows.",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js",
+    "inspect": "npx @modelcontextprotocol/inspector@latest --server-url http://localhost:8787/mcp --transport http"
+  },
+  "dependencies": {},
+  "engines": {
+    "node": ">=20"
+  }
+}

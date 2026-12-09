@@ -1,0 +1,570 @@
+/*
+ * Deal room workspace styles (tasks board, milestone review flow, focus workspace).
+ * Extends the .deal-* language from render.css, mint accent for standard actions,
+ * danger tone reserved for destructive/overdue states.
+ */
+
+/* ---------- task board ---------- */
+
+.deal-task-board {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+}
+.deal-task-col {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    padding: 10px;
+    border-radius: var(--ds-radius-md, 12px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.015);
+}
+.deal-task-col-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 4px;
+}
+.deal-task-col-head b {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ds-text-muted, rgba(231, 236, 243, 0.6));
+}
+.deal-task-col-head i {
+    font-style: normal;
+    font-size: 0.75rem;
+    font-weight: 600;
+    min-width: 22px;
+    text-align: center;
+    padding: 2px 7px;
+    border-radius: var(--ds-radius-sm, 3px);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--ds-text-muted, rgba(231, 236, 243, 0.6));
+}
+.deal-task-col[data-task-col="done"] .deal-task-col-head i {
+    background: rgba(95, 227, 197, 0.14);
+    color: #7af5d5;
+}
+.deal-task-col-list {
+    display: grid;
+    gap: 8px;
+}
+.deal-task-col-empty {
+    padding: 18px 10px;
+    text-align: center;
+    font-size: 0.75rem;
+    color: rgba(231, 236, 243, 0.35);
+    border-radius: 10px;
+    border: 1px dashed rgba(255, 255, 255, 0.08);
+}
+.deal-task-card {
+    display: grid;
+    gap: 7px;
+    padding: 10px 11px;
+    border-radius: var(--ds-radius-sm, 10px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.03);
+}
+.deal-task-card.is-done {
+    opacity: 0.72;
+}
+.deal-task-card.is-done .deal-task-card-title {
+    text-decoration: line-through;
+    text-decoration-color: rgba(95, 227, 197, 0.5);
+}
+.deal-task-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+.deal-task-card-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: rgba(231, 236, 243, 0.92);
+    overflow-wrap: anywhere;
+}
+.deal-task-del {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0;
+    border: 0;
+    background: transparent;
+    color: rgba(231, 236, 243, 0.35);
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+}
+.deal-task-del:hover {
+    background: rgba(255, 107, 107, 0.12);
+    color: #ff8f8f;
+}
+.deal-task-card-desc {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--ds-text-muted, rgba(231, 236, 243, 0.6));
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+.deal-task-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+.deal-task-chip {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: var(--ds-radius-sm, 3px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(231, 236, 243, 0.65);
+    white-space: nowrap;
+}
+.deal-task-chip.is-assignee-client {
+    border-color: rgba(124, 150, 255, 0.36);
+    background: rgba(124, 150, 255, 0.1);
+    color: #a9bbff;
+}
+.deal-task-chip.is-assignee-developer {
+    border-color: rgba(95, 227, 197, 0.34);
+    background: rgba(95, 227, 197, 0.09);
+    color: #7af5d5;
+}
+.deal-task-chip.is-due {
+    color: rgba(231, 236, 243, 0.6);
+}
+.deal-task-chip.is-overdue {
+    border-color: rgba(255, 107, 107, 0.4);
+    background: rgba(255, 107, 107, 0.1);
+    color: #ff8f8f;
+}
+.deal-task-chip.is-priority-high {
+    border-color: rgba(243, 192, 97, 0.4);
+    background: rgba(243, 192, 97, 0.1);
+    color: #f3c061;
+}
+.deal-task-chip.is-priority-low {
+    color: rgba(231, 236, 243, 0.42);
+}
+.deal-task-card-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+.deal-task-card-actions .deal-mini-btn {
+    height: 26px;
+    padding: 0 10px;
+    font-size: 0.75rem;
+}
+.deal-task-progress-chip {
+    font-weight: 600;
+    color: #7af5d5;
+}
+.deal-taskboard-form {
+    display: grid;
+    gap: 8px;
+    padding: 13px;
+    border-radius: var(--ds-radius-md, 12px);
+    border: 1px dashed rgba(255, 255, 255, 0.14);
+}
+.deal-taskboard-form input[type="text"],
+.deal-taskboard-form input[type="date"],
+.deal-taskboard-form select {
+    height: 38px;
+    border-radius: var(--ds-radius-sm, 10px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.03);
+    color: #e7ecf3;
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 0.875rem;
+}
+.deal-taskboard-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+    align-items: center;
+}
+
+/* ---------- milestone review flow ---------- */
+
+.deal-ms-timeline {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+}
+.deal-ms-step {
+    position: relative;
+    display: grid;
+    gap: 2px;
+    padding: 7px 8px 6px;
+    border-radius: 10px;
+    border-top: 2px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.02);
+    min-width: 0;
+}
+.deal-ms-step b {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: rgba(231, 236, 243, 0.45);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.deal-ms-step span {
+    font-size: 0.75rem;
+    color: rgba(231, 236, 243, 0.4);
+}
+.deal-ms-step.is-done {
+    border-top-color: rgba(95, 227, 197, 0.55);
+}
+.deal-ms-step.is-done b {
+    color: #7af5d5;
+}
+.deal-ms-step.is-current {
+    border-top-color: rgba(243, 192, 97, 0.6);
+    background: rgba(243, 192, 97, 0.05);
+}
+.deal-ms-step.is-current b {
+    color: #f3c061;
+}
+.deal-ms-step.is-warn {
+    border-top-color: rgba(255, 107, 107, 0.55);
+}
+.deal-ms-step.is-warn b {
+    color: #ff8f8f;
+}
+.deal-ms-quote {
+    margin: 0;
+    display: grid;
+    gap: 4px;
+    padding: 9px 12px;
+    border-radius: var(--ds-radius-sm, 10px);
+    border-left: 3px solid rgba(95, 227, 197, 0.5);
+    background: rgba(95, 227, 197, 0.05);
+}
+.deal-ms-quote span {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: rgba(231, 236, 243, 0.5);
+}
+.deal-ms-quote p {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: rgba(231, 236, 243, 0.82);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.deal-ms-quote a {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #7af5d5;
+    text-decoration: none;
+}
+.deal-ms-quote a:hover {
+    text-decoration: underline;
+}
+.deal-ms-quote.is-review {
+    border-left-color: rgba(124, 150, 255, 0.5);
+    background: rgba(124, 150, 255, 0.05);
+}
+.deal-ms-quote.is-needs-work {
+    border-left-color: rgba(255, 107, 107, 0.5);
+    background: rgba(255, 107, 107, 0.05);
+}
+.deal-ms-inline-form {
+    display: grid;
+    gap: 8px;
+    padding: 11px;
+    border-radius: var(--ds-radius-sm, 10px);
+    border: 1px dashed rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.015);
+}
+.deal-ms-inline-form[hidden] {
+    display: none;
+}
+.deal-ms-inline-form textarea,
+.deal-ms-inline-form input {
+    border-radius: var(--ds-radius-sm, 10px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.03);
+    color: #e7ecf3;
+    padding: 9px 12px;
+    font-family: inherit;
+    font-size: 0.875rem;
+    resize: vertical;
+}
+.deal-ms-inline-form input {
+    height: 36px;
+    padding: 0 12px;
+}
+.deal-ms-inline-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
+.deal-mini-btn.is-danger {
+    border-color: rgba(255, 107, 107, 0.34);
+    color: #ff8f8f;
+}
+.deal-mini-btn.is-danger:hover {
+    border-color: rgba(255, 107, 107, 0.55);
+    background: rgba(255, 107, 107, 0.08);
+    color: #ffb3b3;
+}
+.deal-ms-card.is-final {
+    border-color: rgba(95, 227, 197, 0.38);
+    background:
+        linear-gradient(180deg, rgba(95, 227, 197, 0.05), rgba(95, 227, 197, 0.015));
+    box-shadow: inset 0 1px 0 rgba(95, 227, 197, 0.14);
+}
+.deal-milestone-index.is-final {
+    background: rgba(95, 227, 197, 0.22);
+    color: #aef5e2;
+}
+.deal-ms-final-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    padding: 2px 8px;
+    border-radius: var(--ds-radius-sm, 3px);
+    border: 1px solid rgba(95, 227, 197, 0.4);
+    background: rgba(95, 227, 197, 0.12);
+    color: #7af5d5;
+    vertical-align: 2px;
+}
+.deal-ms-final-summary {
+    display: grid;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: var(--ds-radius-sm, 10px);
+    border: 1px solid rgba(95, 227, 197, 0.18);
+    background: rgba(95, 227, 197, 0.04);
+}
+.deal-ms-final-summary-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: rgba(231, 236, 243, 0.5);
+}
+.deal-ms-final-summary ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+}
+.deal-ms-final-summary li {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.8125rem;
+}
+.deal-ms-final-summary li b {
+    color: rgba(231, 236, 243, 0.85);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.deal-ms-final-summary li span {
+    color: rgba(231, 236, 243, 0.5);
+    white-space: nowrap;
+}
+.deal-ms-final-summary p {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--ds-text-muted, rgba(231, 236, 243, 0.6));
+}
+.deal-ms-final-check {
+    font-size: 0.8125rem;
+    color: var(--ds-text-muted, rgba(231, 236, 243, 0.6));
+}
+
+/* ---------- focus workspace ---------- */
+
+.deal-ws-layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+}
+.deal-ws-side {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+}
+.deal-ws-new {
+    display: grid;
+    gap: 7px;
+    padding: 10px;
+    border-radius: var(--ds-radius-md, 12px);
+    border: 1px dashed rgba(255, 255, 255, 0.14);
+}
+.deal-ws-new-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: rgba(231, 236, 243, 0.45);
+}
+.deal-ws-new-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.deal-ws-items {
+    display: grid;
+    gap: 6px;
+}
+.deal-ws-item {
+    display: grid;
+    gap: 5px;
+    text-align: left;
+    padding: 9px 11px;
+    border-radius: var(--ds-radius-sm, 10px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.02);
+    color: inherit;
+    cursor: pointer;
+    min-width: 0;
+    font-family: inherit;
+}
+.deal-ws-item:hover {
+    border-color: rgba(95, 227, 197, 0.3);
+}
+.deal-ws-item.is-active {
+    border-color: rgba(95, 227, 197, 0.45);
+    background: rgba(95, 227, 197, 0.06);
+}
+.deal-ws-item strong {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: rgba(231, 236, 243, 0.9);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.deal-ws-item small {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.75rem;
+    color: rgba(231, 236, 243, 0.45);
+}
+.deal-task-chip.is-kind-plan {
+    border-color: rgba(124, 150, 255, 0.36);
+    background: rgba(124, 150, 255, 0.1);
+    color: #a9bbff;
+}
+.deal-task-chip.is-kind-design {
+    border-color: rgba(243, 192, 97, 0.4);
+    background: rgba(243, 192, 97, 0.1);
+    color: #f3c061;
+}
+.deal-task-chip.is-kind-spec {
+    border-color: rgba(95, 227, 197, 0.34);
+    background: rgba(95, 227, 197, 0.09);
+    color: #7af5d5;
+}
+.deal-ws-empty {
+    padding: 20px 12px;
+    text-align: center;
+    font-size: 0.8125rem;
+    color: rgba(231, 236, 243, 0.4);
+    border-radius: var(--ds-radius-sm, 10px);
+    border: 1px dashed rgba(255, 255, 255, 0.1);
+}
+.deal-ws-editor {
+    display: grid;
+    gap: 9px;
+    padding: 13px;
+    border-radius: var(--ds-radius-md, 12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.02);
+    min-width: 0;
+}
+.deal-ws-editor-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 120px;
+    gap: 8px;
+}
+.deal-ws-editor input,
+.deal-ws-editor select {
+    height: 38px;
+    border-radius: var(--ds-radius-sm, 10px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.03);
+    color: #e7ecf3;
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 0.875rem;
+}
+.deal-ws-editor textarea {
+    border-radius: var(--ds-radius-sm, 10px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.03);
+    color: #e7ecf3;
+    padding: 11px 12px;
+    font-family: inherit;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    resize: vertical;
+    min-height: 260px;
+}
+.deal-ws-editor input:focus,
+.deal-ws-editor select:focus,
+.deal-ws-editor textarea:focus,
+.deal-ms-inline-form textarea:focus,
+.deal-ms-inline-form input:focus,
+.deal-taskboard-form input:focus,
+.deal-taskboard-form select:focus {
+    outline: none;
+    border-color: var(--ds-accent, #5fe3c5);
+}
+/* Border-colour alone was the focus cue across the deal editor, milestone
+   form and task board. Keyboard focus needs a ring that survives against
+   both the raised surface and the darker inline forms. */
+.deal-ws-editor input:focus-visible,
+.deal-ws-editor select:focus-visible,
+.deal-ws-editor textarea:focus-visible,
+.deal-ms-inline-form textarea:focus-visible,
+.deal-ms-inline-form input:focus-visible,
+.deal-taskboard-form input:focus-visible,
+.deal-taskboard-form select:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+.deal-ws-hint {
+    flex: 1;
+    font-size: 0.75rem;
+    color: rgba(231, 236, 243, 0.4);
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 900px) {
+    .deal-task-board {
+        grid-template-columns: 1fr;
+    }
+    .deal-ws-layout {
+        grid-template-columns: 1fr;
+    }
+    .deal-taskboard-form-row {
+        grid-template-columns: 1fr;
+    }
+    .deal-ms-timeline {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

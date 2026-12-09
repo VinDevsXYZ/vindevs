@@ -1,0 +1,862 @@
+/*
+ * Public portfolio profile (portfolios/[slug])
+ * Loaded by src/routes/portfolios/[slug]/index.ts with ?v=20260703-1
+ *
+ * Scope: pp-* classes only. Everything respects the design-pack palette
+ * variables set inline on .portfolio-page (--decoration-accent,
+ * --portfolio-font-body/display, --portfolio-text-color, --portfolio-heading-color)
+ * and falls back to the shell design tokens.
+ */
+
+.portfolio-page {
+    --pp-accent: var(--decoration-accent, var(--ds-accent, #5fe3c5));
+    --pp-text: var(--portfolio-text-color, var(--ds-text, rgba(242, 242, 242, 0.92)));
+    /* Headings follow the token layer. The old hard-coded #f5f6ff made every
+       heading, stat number and <strong> invisible on the white public
+       surface; the literal survives only as the dark-shell fallback. */
+    --pp-heading: var(--portfolio-heading-color, var(--text-strong, #f5f6ff));
+    --pp-muted: var(--ds-text-muted, rgba(214, 222, 228, 0.72));
+    /* Hairlines, tinted fills and inset wells: one pair per surface. The
+       white-on-white variants below are what the light surface overrides,
+       so every rule in this file can read these three and stay correct on
+       both the OS shell and the commercial canvas. */
+    --pp-hairline: rgba(255, 255, 255, 0.09);
+    --pp-fill: rgba(255, 255, 255, 0.03);
+    --pp-well: rgba(13, 16, 24, 0.6);
+}
+
+/* ------------------------------------------------------------------ */
+/* Identity hero                                                       */
+/* ------------------------------------------------------------------ */
+
+.pp-hero {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding: clamp(26px, 4vw, 44px);
+    gap: 20px;
+}
+
+.pp-hero-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.pp-hero-backdrop img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(46px) saturate(1.25);
+    opacity: 0.28;
+    transform: scale(1.15);
+}
+
+/* The scrim exists to hold text contrast over the creator's own artwork, so
+   it has to follow the surface. --pp-hero-scrim is the hero's base colour at
+   full strength; the OS shell keeps its near-black, the commercial surface
+   gets white. Without this the light page rendered ink text on a black slab. */
+.pp-hero-backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--pp-hero-scrim, rgb(10, 13, 20)) 18%, transparent) 0%,
+            color-mix(in srgb, var(--pp-hero-scrim, rgb(10, 13, 20)) 78%, transparent) 78%
+        ),
+        radial-gradient(
+            120% 90% at 12% 0%,
+            transparent 40%,
+            color-mix(in srgb, var(--pp-hero-scrim, rgb(10, 13, 20)) 55%, transparent) 100%
+        );
+}
+
+.pp-hero-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.pp-hero-toolbar .share-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pp-hero-main {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: clamp(18px, 3vw, 30px);
+    align-items: start;
+}
+
+.pp-avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: var(--ds-radius-sm, 3px);
+    overflow: hidden;
+    flex: none;
+    border: 1px solid color-mix(in oklab, var(--pp-accent) 55%, transparent);
+    /* The ring separates the avatar from the hero behind it, so it has to be
+       the hero's own colour rather than a fixed dark. */
+    box-shadow: 0 0 0 4px var(--pp-hero-bg, rgba(10, 13, 20, 0.55));
+    background: var(--pp-fill);
+}
+
+.pp-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.pp-avatar-fallback {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    font-family: var(--portfolio-font-display, var(--font-display, inherit));
+    /* Off-scale on purpose: this is a monogram filling a fixed 96px circle,
+       sized to the shape it sits in rather than to the text ladder. It never
+       appears in reading flow, so it sets no precedent for body type. */
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--pp-accent);
+    background:
+        radial-gradient(120% 120% at 20% 10%, color-mix(in oklab, var(--pp-accent) 22%, transparent) 0%, transparent 60%),
+        rgba(13, 16, 24, 0.9);
+}
+
+.pp-id {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+.pp-id-eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--type-caption, 0.8125rem);
+    color: var(--pp-muted);
+}
+
+.pp-id-name {
+    color: var(--pp-muted);
+    font-size: var(--type-small, 0.875rem);
+}
+
+.pp-id-name strong {
+    color: var(--pp-text);
+    font-weight: 600;
+}
+
+/* Design-pack emblem: keep it as a quiet corner mark instead of a floating
+   box in the text flow. */
+.pp-hero .portfolio-hero-emblem {
+    position: absolute;
+    right: clamp(20px, 3vw, 40px);
+    bottom: clamp(20px, 3vw, 36px);
+    z-index: -1;
+    opacity: 0.85;
+}
+
+@media (max-width: 900px) {
+    .pp-hero .portfolio-hero-emblem {
+        display: none;
+    }
+}
+
+.pp-hero h1 {
+    margin: 0;
+    font-family: var(--portfolio-font-display, var(--font-display, inherit));
+    font-size: var(--type-hero, clamp(1.9rem, 4vw, 2.7rem));
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    color: var(--pp-heading);
+    overflow-wrap: anywhere;
+}
+
+.pp-tagline {
+    margin: 0;
+    max-width: 62ch;
+    font-size: var(--type-body, 1rem);
+    line-height: 1.6;
+    color: var(--pp-muted);
+}
+
+.pp-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+}
+
+.pp-availability {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 13px;
+    border-radius: var(--ds-radius-sm, 3px);
+    border: 1px solid color-mix(in oklab, var(--pp-accent) 40%, transparent);
+    background: color-mix(in oklab, var(--pp-accent) 12%, transparent);
+    color: var(--pp-text);
+    font-size: var(--type-small, 0.875rem);
+    font-weight: 600;
+}
+
+/* Single semantic status dot: the creator's availability flag. */
+.pp-availability::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: var(--ds-radius-sm, 3px);
+    background: var(--pp-accent);
+    box-shadow: 0 0 8px color-mix(in oklab, var(--pp-accent) 70%, transparent);
+}
+
+.pp-rate-line {
+    font-size: var(--type-small, 0.875rem);
+    color: var(--pp-muted);
+}
+
+.pp-rate-line strong {
+    color: var(--pp-text);
+    font-weight: 600;
+}
+
+.pp-hero .preview-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pp-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.pp-quiet-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Like / Rate / Report are tertiary next to "Start a protected deal", but a
+   button does not earn lower priority by being a smaller button, that just
+   forks the component. This row shrank .ghost-button to 13px (and dimmed it
+   with opacity, which drags the label's contrast down with it). Same size and
+   same geometry as every other ghost button; the de-emphasis is carried by
+   colour, and padding stays on the 4/8 step. */
+.pp-quiet-row .ghost-button {
+    padding: 8px 12px;
+    color: var(--pp-muted);
+}
+
+.pp-quiet-row .ghost-button:hover,
+.pp-quiet-row .ghost-button:focus-visible {
+    color: var(--pp-text);
+}
+
+.pp-hero .portfolio-rate-hint {
+    margin: 0;
+    font-size: var(--type-caption, 0.8125rem);
+    color: var(--pp-muted);
+    max-width: 70ch;
+}
+
+/* ------------------------------------------------------------------ */
+/* Proof strip                                                         */
+/* ------------------------------------------------------------------ */
+
+.pp-proof {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 0;
+    padding: 18px clamp(20px, 3vw, 32px);
+}
+
+.pp-proof-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px 18px;
+    border-left: 1px solid var(--pp-hairline);
+    min-width: 0;
+}
+
+.pp-proof-item:first-child {
+    border-left: 0;
+    padding-left: 0;
+}
+
+.pp-proof-item strong {
+    font-size: var(--type-body, 1rem);
+    font-weight: 600;
+    color: var(--pp-heading);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.pp-proof-item span {
+    font-size: var(--type-caption, 0.8125rem);
+    color: var(--pp-muted);
+}
+
+/* ------------------------------------------------------------------ */
+/* Section headers (shared by pp sections)                             */
+/* ------------------------------------------------------------------ */
+
+/* No kicker rule here on purpose. Every section used to carry an uppercase
+   label above its heading, "FEATURED WORK / Selected pieces", "ABOUT / About
+   Nova Render", which restated the heading in smaller caps six times down the
+   page. The headings and their sub-copy already say it. */
+.pp-section-head {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 70ch;
+}
+
+.pp-section-head h2 {
+    margin: 0;
+    font-family: var(--portfolio-font-display, var(--font-display, inherit));
+    color: var(--pp-heading);
+}
+
+.pp-section-head p {
+    margin: 0;
+    color: var(--pp-muted);
+}
+
+/* ------------------------------------------------------------------ */
+/* Featured work gallery                                               */
+/* ------------------------------------------------------------------ */
+
+.pp-media-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: 18px;
+    align-items: start;
+}
+
+.pp-media-grid .media-card {
+    margin: 0;
+    height: 100%;
+}
+
+.pp-media-grid .media-card-link {
+    display: block;
+    line-height: 0;
+    background: var(--pp-well);
+}
+
+.pp-media-grid .media-card-link img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pp-media-grid .media-card-link:hover img,
+.pp-media-grid .media-card-link:focus-visible img {
+    transform: scale(1.03);
+}
+
+/* Interactive frames (3D, video, documents) need real width to be usable;
+   let them span two tracks once the grid is reliably multi-column. */
+@media (min-width: 1024px) {
+    .pp-media-grid .media-card-model,
+    .pp-media-grid .media-card-video,
+    .pp-media-grid .media-card-document {
+        grid-column: span 2;
+    }
+}
+
+.pp-media-grid .media-card figcaption {
+    padding: 12px 16px 14px;
+    font-size: var(--type-small, 0.875rem);
+    line-height: 1.5;
+    color: var(--pp-muted);
+}
+
+.pp-media-grid .media-card-audio .media-audio-frame {
+    padding: 22px 16px;
+}
+
+.pp-media-grid .media-card-audio audio {
+    width: 100%;
+}
+
+.pp-media-grid .media-card-document .media-card-doc-frame iframe {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border: 0;
+    display: block;
+    background: var(--pp-well);
+}
+
+.pp-media-grid .media-card-alt .media-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px;
+}
+
+.pp-media-grid .media-card-alt .media-card-body a {
+    color: var(--pp-accent);
+    font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ */
+/* About                                                               */
+/* ------------------------------------------------------------------ */
+
+.pp-about-body {
+    max-width: 70ch;
+    color: var(--pp-text);
+    line-height: 1.7;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85em;
+}
+
+.pp-about-body > * {
+    margin: 0;
+}
+
+.pp-about-body h1,
+.pp-about-body h2,
+.pp-about-body h3 {
+    font-family: var(--portfolio-font-display, var(--font-display, inherit));
+    color: var(--pp-heading);
+    line-height: 1.25;
+    margin-top: 0.4em;
+}
+
+.pp-about-body h1 {
+    font-size: var(--type-h3, 1.5rem);
+}
+
+.pp-about-body h2 {
+    font-size: var(--type-lede, 1.125rem);
+}
+
+.pp-about-body h3 {
+    font-size: var(--type-body, 1rem);
+}
+
+.pp-about-body h1:first-child,
+.pp-about-body h2:first-child,
+.pp-about-body h3:first-child {
+    margin-top: 0;
+}
+
+.pp-about-body p {
+    color: var(--pp-muted);
+}
+
+.pp-about-body p.subtext {
+    font-size: var(--type-small, 0.875rem);
+    opacity: 0.8;
+}
+
+.pp-about-body blockquote {
+    margin: 0;
+    padding: 10px 18px;
+    border-left: 2px solid var(--pp-accent);
+    border-radius: 0 var(--ds-radius-sm, 8px) var(--ds-radius-sm, 8px) 0;
+    background: var(--pp-fill);
+    color: var(--pp-text);
+}
+
+.pp-about-body pre {
+    padding: 14px 16px;
+    border-radius: var(--ds-radius-md, 12px);
+    border: 1px solid var(--pp-hairline);
+    background: var(--pp-well);
+    overflow-x: auto;
+    font-size: var(--type-small, 0.875rem);
+}
+
+.pp-about-body code {
+    font-size: 0.88em;
+}
+
+.pp-about-body a {
+    color: var(--pp-accent);
+}
+
+.pp-about-body ul,
+.pp-about-body ol {
+    padding-left: 1.3em;
+    color: var(--pp-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35em;
+}
+
+/* ------------------------------------------------------------------ */
+/* Services / rate card                                                */
+/* ------------------------------------------------------------------ */
+
+.pp-services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: 14px;
+}
+
+.pp-service-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px 20px;
+    border: 1px solid var(--pp-hairline);
+    border-radius: var(--ds-radius-lg, 16px);
+    background: var(--pp-fill);
+}
+
+.pp-service-card > span {
+    font-size: var(--type-caption, 0.8125rem);
+    color: var(--pp-muted);
+}
+
+.pp-service-card > strong {
+    font-size: var(--type-body, 1rem);
+    font-weight: 600;
+    color: var(--pp-heading);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.pp-service-card .preview-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Reviews                                                             */
+/* ------------------------------------------------------------------ */
+
+.pp-reviews-layout {
+    display: grid;
+    grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+    gap: clamp(18px, 3vw, 34px);
+    align-items: start;
+}
+
+.pp-reviews-average {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 22px 24px;
+    border: 1px solid color-mix(in oklab, var(--pp-accent) 26%, transparent);
+    border-radius: var(--ds-radius-lg, 16px);
+    background:
+        radial-gradient(130% 130% at 15% 0%, color-mix(in oklab, var(--pp-accent) 10%, transparent) 0%, transparent 55%),
+        var(--pp-fill);
+}
+
+.pp-reviews-average .pp-reviews-score {
+    font-family: var(--portfolio-font-display, var(--font-display, inherit));
+    font-size: var(--type-h3, 1.5rem);
+    font-weight: 600;
+    color: var(--pp-heading);
+    line-height: 1.1;
+}
+
+.pp-reviews-average .pp-reviews-phase {
+    font-size: var(--type-body, 1rem);
+    color: var(--pp-text);
+}
+
+.pp-reviews-average .pp-reviews-count {
+    font-size: var(--type-caption, 0.8125rem);
+    color: var(--pp-muted);
+}
+
+/* ------------------------------------------------------------------ */
+/* Moon phase label (glyph + name)                                      */
+/* ------------------------------------------------------------------ */
+
+/* The phase glyph is an emoji, so it arrives with its own uneven side
+   bearings, a literal space between it and the label rendered as a hairline
+   gap on the breakdown rows and an overly wide one in the proof strip, i.e.
+   the spacing depended on the font rather than on the system. An inline-flex
+   row with a real gap makes every phase label spaced identically. 8px is the
+   icon-to-label step used elsewhere in the shell. */
+.pp-moon {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+}
+
+/* Fixed box so glyphs of different widths (🌑 vs 🌕) all start their label on
+   the same vertical line down the breakdown list. */
+.pp-moon__glyph {
+    flex: none;
+    display: inline-block;
+    width: 1.15em;
+    text-align: center;
+    font-style: normal;
+    line-height: 1;
+}
+
+.pp-reviews-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 8px 2px;
+    border-bottom: 1px solid var(--pp-hairline);
+    font-size: var(--type-small, 0.875rem);
+    color: var(--pp-muted);
+}
+
+.pp-reviews-row:last-child {
+    border-bottom: 0;
+}
+
+.pp-reviews-row strong {
+    color: var(--pp-text);
+    font-weight: 600;
+}
+
+.pp-reviews-note {
+    margin: 0;
+    font-size: var(--type-caption, 0.8125rem);
+    color: var(--pp-muted);
+    max-width: 60ch;
+}
+
+/* ------------------------------------------------------------------ */
+/* Links (external proof)                                              */
+/* ------------------------------------------------------------------ */
+
+.pp-links-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+    gap: 14px;
+}
+
+.pp-link-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 18px;
+    border: 1px solid var(--pp-hairline);
+    border-radius: var(--ds-radius-md, 12px);
+    background: var(--pp-fill);
+    text-decoration: none;
+    color: var(--pp-text);
+    transition: border-color 180ms ease, transform 180ms ease;
+}
+
+.pp-link-card:hover,
+.pp-link-card:focus-visible {
+    border-color: color-mix(in oklab, var(--pp-accent) 45%, transparent);
+    transform: translateY(-1px);
+}
+
+.pp-link-card strong {
+    font-weight: 600;
+    color: var(--pp-heading);
+    overflow-wrap: anywhere;
+}
+
+.pp-link-card span {
+    font-size: var(--type-caption, 0.8125rem);
+    color: var(--pp-muted);
+    overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------------ */
+/* Contact / CTA footer band                                           */
+/* ------------------------------------------------------------------ */
+
+.pp-cta-band {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-color: color-mix(in oklab, var(--pp-accent) 24%, transparent);
+    background:
+        radial-gradient(120% 160% at 85% -20%, color-mix(in oklab, var(--pp-accent) 12%, transparent) 0%, transparent 55%),
+        var(--bg-panel, rgba(16, 19, 28, 0.85));
+}
+
+.pp-cta-band .pp-cta-heading {
+    margin: 0;
+    font-family: var(--portfolio-font-display, var(--font-display, inherit));
+    font-size: var(--type-h3, 1.5rem);
+    color: var(--pp-heading);
+}
+
+.pp-cta-band .pp-cta-copy {
+    margin: 0;
+    max-width: 62ch;
+    color: var(--pp-muted);
+}
+
+.pp-cta-band .pp-cta-copy a {
+    color: var(--pp-accent);
+}
+
+.pp-cta-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+    gap: 12px;
+}
+
+.pp-engagement-line {
+    margin: 0;
+    font-size: var(--type-caption, 0.8125rem);
+    color: var(--pp-muted);
+}
+
+/* ------------------------------------------------------------------ */
+/* Immersive import mode                                               */
+/* ------------------------------------------------------------------ */
+
+/* Imported-site portfolios go full-screen; mirror the legacy hide rules
+   so the iframe stays the whole story. Elements stay in the DOM because
+   the page scripts still read their ids. */
+.portfolio-import-mode .pp-hero,
+.portfolio-import-mode .pp-proof,
+.portfolio-import-mode .pp-reviews,
+.portfolio-import-mode .pp-cta-band {
+    display: none;
+}
+
+.portfolio-import-mode .pp-hero + .portfolio-immersive-section {
+    margin-top: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Custom freeform canvas (published builder output), desktop-first   */
+/* ------------------------------------------------------------------ */
+
+/* The canvas is authored at a fixed desktop size and lives inside an
+   overflow:auto frame (owned by render.css), so it never widens the page.
+   This mobile hint is hidden on desktop and only shown at phone widths. */
+.pp-canvas-mobile-note {
+    display: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive                                                          */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 900px) {
+    .pp-hero-main {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pp-avatar {
+        width: 78px;
+        height: 78px;
+    }
+
+    .pp-proof {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 0;
+    }
+
+    .pp-proof-item:nth-child(odd) {
+        border-left: 0;
+        padding-left: 0;
+    }
+
+    .pp-reviews-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 620px) {
+    .pp-media-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pp-proof {
+        grid-template-columns: 1fr;
+    }
+
+    .pp-proof-item {
+        border-left: 0;
+        padding-left: 0;
+        border-bottom: 1px solid var(--pp-hairline);
+        padding-bottom: 12px;
+    }
+
+    .pp-proof-item:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .pp-cta-row .apply-button,
+    .pp-cta-row .ghost-button {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+    }
+
+    /* Long user-supplied rate/name strings must wrap, not clip. */
+    .pp-rate-line,
+    .pp-id-name {
+        overflow-wrap: anywhere;
+        min-width: 0;
+    }
+
+    /* Desktop-first freeform canvas: keep momentum scroll inside its frame
+       and surface a graceful "view on a larger screen" hint. */
+    .custom-published-frame {
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .pp-canvas-mobile-note {
+        display: block;
+        margin: 0 0 4px;
+        font-size: var(--type-caption, 0.8125rem);
+        line-height: 1.5;
+        color: var(--pp-muted);
+    }
+}
+
+/* Touch devices: immersive window controls (Open / Hire / Contact / Rate /
+   Shrink / Report) render as 40px squares on mobile, raise the tap height to
+   the 44px minimum without changing the glyph or the icon-button width. */
+@media (pointer: coarse) {
+    .portfolio-immersive-icon-button {
+        min-height: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pp-media-grid .media-card-link img,
+    .pp-link-card {
+        transition: none;
+    }
+}
+
+/* Liked state: the SVG heart reflects state beyond the label swap. */
+#portfolio-like.is-on,
+.ghost-button.is-on {
+    border-color: color-mix(in srgb, var(--accent-primary, #5b9dff) 45%, transparent);
+    color: var(--accent-primary, #5b9dff);
+}
+#portfolio-like.is-on svg {
+    fill: currentColor;
+}

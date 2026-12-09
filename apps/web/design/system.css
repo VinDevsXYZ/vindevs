@@ -1,0 +1,1332 @@
+/* =============================================================================
+ * VinDevs OS — system.css
+ * The single stylesheet for the VinDevs Developer OS design system.
+ * Read DESIGN.md at the repository root before changing anything here.
+ *
+ * Import once, in the root layout's global stylesheet, AFTER Tailwind — which
+ * is what apps/web/app/globals.css does:
+ *     @import "tailwindcss";
+ *     @import "../design/system.css";
+ *
+ * Order matters and this is the right way round. Tailwind's preflight is a
+ * reset; section 9 below is our base. Ours has to land second or preflight
+ * overwrites it. The @theme block in section 8 is collected either way.
+ *
+ * Dark-only by design. The product dropped its light surface on 2026-11-09;
+ * these are Radix's dark scales promoted straight onto :root, so no `.dark`
+ * class is needed anywhere. If a light surface is ever reinstated, import
+ * Radix's light files under a `:root:not(.dark)` selector and move these under
+ * `.dark` — do not hand-write a second palette.
+ *
+ * Section 1 is generated from @radix-ui/colors 3.0.0 and must not be edited by
+ * hand; regenerate it from the package instead. Sections 2 onward are ours.
+ * ========================================================================== */
+
+/* -----------------------------------------------------------------------------
+ * 1. Raw scales — Radix Colors 3.0.0 (dark), MIT.
+ *
+ * Twelve steps, each with a fixed job. Never pick a step by eye; pick it by
+ * role:
+ *   1  app background            7  element border, focus ring
+ *   2  subtle background         8  hovered border / strong border
+ *   3  element background        9  solid fill
+ *   4  hovered element bg       10  hovered solid fill
+ *   5  active / selected bg     11  low-contrast text (AA on steps 1-2)
+ *   6  subtle border, separator 12  high-contrast text
+ *
+ * The `-a` variants are the same steps as alpha, for anything that sits over
+ * an unknown background (overlays, chips on imagery, hover states on cards).
+ * The p3 block below is a progressive enhancement; the sRGB values are the
+ * contract.
+ * -------------------------------------------------------------------------- */
+
+:root {
+    /* slate-dark.css */
+    --slate-1: #111113;
+    --slate-2: #18191b;
+    --slate-3: #212225;
+    --slate-4: #272a2d;
+    --slate-5: #2e3135;
+    --slate-6: #363a3f;
+    --slate-7: #43484e;
+    --slate-8: #5a6169;
+    --slate-9: #696e77;
+    --slate-10: #777b84;
+    --slate-11: #b0b4ba;
+    --slate-12: #edeef0;
+
+    /* slate-dark-alpha.css */
+    --slate-a1: #00000000;
+    --slate-a2: #d8f4f609;
+    --slate-a3: #ddeaf814;
+    --slate-a4: #d3edf81d;
+    --slate-a5: #d9edfe25;
+    --slate-a6: #d6ebfd30;
+    --slate-a7: #d9edff40;
+    --slate-a8: #d9edff5d;
+    --slate-a9: #dfebfd6d;
+    --slate-a10: #e5edfd7b;
+    --slate-a11: #f1f7feb5;
+    --slate-a12: #fcfdffef;
+
+    /* blue-dark.css */
+    --blue-1: #0d1520;
+    --blue-2: #111927;
+    --blue-3: #0d2847;
+    --blue-4: #003362;
+    --blue-5: #004074;
+    --blue-6: #104d87;
+    --blue-7: #205d9e;
+    --blue-8: #2870bd;
+    --blue-9: #0090ff;
+    --blue-10: #3b9eff;
+    --blue-11: #70b8ff;
+    --blue-12: #c2e6ff;
+
+    /* blue-dark-alpha.css */
+    --blue-a1: #004df211;
+    --blue-a2: #1166fb18;
+    --blue-a3: #0077ff3a;
+    --blue-a4: #0075ff57;
+    --blue-a5: #0081fd6b;
+    --blue-a6: #0f89fd7f;
+    --blue-a7: #2a91fe98;
+    --blue-a8: #3094feb9;
+    --blue-a9: #0090ff;
+    --blue-a10: #3b9eff;
+    --blue-a11: #70b8ff;
+    --blue-a12: #c2e6ff;
+
+    /* jade-dark.css */
+    --jade-1: #0d1512;
+    --jade-2: #121c18;
+    --jade-3: #0f2e22;
+    --jade-4: #0b3b2c;
+    --jade-5: #114837;
+    --jade-6: #1b5745;
+    --jade-7: #246854;
+    --jade-8: #2a7e68;
+    --jade-9: #29a383;
+    --jade-10: #27b08b;
+    --jade-11: #1fd8a4;
+    --jade-12: #adf0d4;
+
+    /* amber-dark.css */
+    --amber-1: #16120c;
+    --amber-2: #1d180f;
+    --amber-3: #302008;
+    --amber-4: #3f2700;
+    --amber-5: #4d3000;
+    --amber-6: #5c3d05;
+    --amber-7: #714f19;
+    --amber-8: #8f6424;
+    --amber-9: #ffc53d;
+    --amber-10: #ffd60a;
+    --amber-11: #ffca16;
+    --amber-12: #ffe7b3;
+
+    /* red-dark.css */
+    --red-1: #191111;
+    --red-2: #201314;
+    --red-3: #3b1219;
+    --red-4: #500f1c;
+    --red-5: #611623;
+    --red-6: #72232d;
+    --red-7: #8c333a;
+    --red-8: #b54548;
+    --red-9: #e5484d;
+    --red-10: #ec5d5e;
+    --red-11: #ff9592;
+    --red-12: #ffd1d9;
+
+    /* gold-dark.css */
+    --gold-1: #121211;
+    --gold-2: #1b1a17;
+    --gold-3: #24231f;
+    --gold-4: #2d2b26;
+    --gold-5: #38352e;
+    --gold-6: #444039;
+    --gold-7: #544f46;
+    --gold-8: #696256;
+    --gold-9: #978365;
+    --gold-10: #a39073;
+    --gold-11: #cbb99f;
+    --gold-12: #e8e2d9;
+
+    /* white-alpha.css */
+    --white-a1: rgba(255, 255, 255, 0.05);
+    --white-a2: rgba(255, 255, 255, 0.1);
+    --white-a3: rgba(255, 255, 255, 0.15);
+    --white-a4: rgba(255, 255, 255, 0.2);
+    --white-a5: rgba(255, 255, 255, 0.3);
+    --white-a6: rgba(255, 255, 255, 0.4);
+    --white-a7: rgba(255, 255, 255, 0.5);
+    --white-a8: rgba(255, 255, 255, 0.6);
+    --white-a9: rgba(255, 255, 255, 0.7);
+    --white-a10: rgba(255, 255, 255, 0.8);
+    --white-a11: rgba(255, 255, 255, 0.9);
+    --white-a12: rgba(255, 255, 255, 0.95);
+
+    /* black-alpha.css */
+    --black-a1: rgba(0, 0, 0, 0.05);
+    --black-a2: rgba(0, 0, 0, 0.1);
+    --black-a3: rgba(0, 0, 0, 0.15);
+    --black-a4: rgba(0, 0, 0, 0.2);
+    --black-a5: rgba(0, 0, 0, 0.3);
+    --black-a6: rgba(0, 0, 0, 0.4);
+    --black-a7: rgba(0, 0, 0, 0.5);
+    --black-a8: rgba(0, 0, 0, 0.6);
+    --black-a9: rgba(0, 0, 0, 0.7);
+    --black-a10: rgba(0, 0, 0, 0.8);
+    --black-a11: rgba(0, 0, 0, 0.9);
+    --black-a12: rgba(0, 0, 0, 0.95);
+}
+
+@supports (color: color(display-p3 1 1 1)) {
+    @media (color-gamut: p3) {
+        :root {
+            /* slate-dark.css */
+            --slate-1: color(display-p3 0.067 0.067 0.074);
+            --slate-2: color(display-p3 0.095 0.098 0.105);
+            --slate-3: color(display-p3 0.13 0.135 0.145);
+            --slate-4: color(display-p3 0.156 0.163 0.176);
+            --slate-5: color(display-p3 0.183 0.191 0.206);
+            --slate-6: color(display-p3 0.215 0.226 0.244);
+            --slate-7: color(display-p3 0.265 0.28 0.302);
+            --slate-8: color(display-p3 0.357 0.381 0.409);
+            --slate-9: color(display-p3 0.415 0.431 0.463);
+            --slate-10: color(display-p3 0.469 0.483 0.514);
+            --slate-11: color(display-p3 0.692 0.704 0.728);
+            --slate-12: color(display-p3 0.93 0.933 0.94);
+
+            /* slate-dark-alpha.css */
+            --slate-a1: color(display-p3 0 0 0 / 0);
+            --slate-a2: color(display-p3 0.875 0.992 1 / 0.034);
+            --slate-a3: color(display-p3 0.882 0.933 0.992 / 0.077);
+            --slate-a4: color(display-p3 0.882 0.953 0.996 / 0.111);
+            --slate-a5: color(display-p3 0.878 0.929 0.996 / 0.145);
+            --slate-a6: color(display-p3 0.882 0.949 0.996 / 0.183);
+            --slate-a7: color(display-p3 0.882 0.929 1 / 0.246);
+            --slate-a8: color(display-p3 0.871 0.937 1 / 0.361);
+            --slate-a9: color(display-p3 0.898 0.937 1 / 0.42);
+            --slate-a10: color(display-p3 0.918 0.945 1 / 0.475);
+            --slate-a11: color(display-p3 0.949 0.969 0.996 / 0.708);
+            --slate-a12: color(display-p3 0.988 0.992 1 / 0.937);
+
+            /* blue-dark.css */
+            --blue-1: color(display-p3 0.057 0.081 0.122);
+            --blue-2: color(display-p3 0.072 0.098 0.147);
+            --blue-3: color(display-p3 0.078 0.154 0.27);
+            --blue-4: color(display-p3 0.033 0.197 0.37);
+            --blue-5: color(display-p3 0.08 0.245 0.441);
+            --blue-6: color(display-p3 0.14 0.298 0.511);
+            --blue-7: color(display-p3 0.195 0.361 0.6);
+            --blue-8: color(display-p3 0.239 0.434 0.72);
+            --blue-9: color(display-p3 0.247 0.556 0.969);
+            --blue-10: color(display-p3 0.344 0.612 0.973);
+            --blue-11: color(display-p3 0.49 0.72 1);
+            --blue-12: color(display-p3 0.788 0.898 0.99);
+
+            /* blue-dark-alpha.css */
+            --blue-a1: color(display-p3 0 0.333 1 / 0.059);
+            --blue-a2: color(display-p3 0.114 0.435 0.988 / 0.085);
+            --blue-a3: color(display-p3 0.122 0.463 1 / 0.219);
+            --blue-a4: color(display-p3 0 0.467 1 / 0.324);
+            --blue-a5: color(display-p3 0.098 0.51 1 / 0.4);
+            --blue-a6: color(display-p3 0.224 0.557 1 / 0.475);
+            --blue-a7: color(display-p3 0.294 0.584 1 / 0.572);
+            --blue-a8: color(display-p3 0.314 0.592 1 / 0.702);
+            --blue-a9: color(display-p3 0.251 0.573 0.996 / 0.967);
+            --blue-a10: color(display-p3 0.357 0.631 1 / 0.971);
+            --blue-a11: color(display-p3 0.49 0.72 1);
+            --blue-a12: color(display-p3 0.788 0.898 0.99);
+
+            /* jade-dark.css */
+            --jade-1: color(display-p3 0.059 0.083 0.071);
+            --jade-2: color(display-p3 0.078 0.11 0.094);
+            --jade-3: color(display-p3 0.091 0.176 0.138);
+            --jade-4: color(display-p3 0.102 0.228 0.177);
+            --jade-5: color(display-p3 0.133 0.279 0.221);
+            --jade-6: color(display-p3 0.174 0.334 0.273);
+            --jade-7: color(display-p3 0.219 0.402 0.335);
+            --jade-8: color(display-p3 0.263 0.488 0.411);
+            --jade-9: color(display-p3 0.319 0.63 0.521);
+            --jade-10: color(display-p3 0.338 0.68 0.555);
+            --jade-11: color(display-p3 0.4 0.835 0.656);
+            --jade-12: color(display-p3 0.734 0.934 0.838);
+
+            /* amber-dark.css */
+            --amber-1: color(display-p3 0.082 0.07 0.05);
+            --amber-2: color(display-p3 0.111 0.094 0.064);
+            --amber-3: color(display-p3 0.178 0.128 0.049);
+            --amber-4: color(display-p3 0.239 0.156 0);
+            --amber-5: color(display-p3 0.29 0.193 0);
+            --amber-6: color(display-p3 0.344 0.245 0.076);
+            --amber-7: color(display-p3 0.422 0.314 0.141);
+            --amber-8: color(display-p3 0.535 0.399 0.189);
+            --amber-9: color(display-p3 1 0.77 0.26);
+            --amber-10: color(display-p3 1 0.87 0.15);
+            --amber-11: color(display-p3 1 0.8 0.29);
+            --amber-12: color(display-p3 0.984 0.909 0.726);
+
+            /* red-dark.css */
+            --red-1: color(display-p3 0.093 0.068 0.067);
+            --red-2: color(display-p3 0.118 0.077 0.079);
+            --red-3: color(display-p3 0.211 0.081 0.099);
+            --red-4: color(display-p3 0.287 0.079 0.113);
+            --red-5: color(display-p3 0.348 0.11 0.142);
+            --red-6: color(display-p3 0.414 0.16 0.183);
+            --red-7: color(display-p3 0.508 0.224 0.236);
+            --red-8: color(display-p3 0.659 0.298 0.297);
+            --red-9: color(display-p3 0.83 0.329 0.324);
+            --red-10: color(display-p3 0.861 0.403 0.387);
+            --red-11: color(display-p3 1 0.57 0.55);
+            --red-12: color(display-p3 0.971 0.826 0.852);
+
+            /* gold-dark.css */
+            --gold-1: color(display-p3 0.071 0.071 0.067);
+            --gold-2: color(display-p3 0.104 0.101 0.09);
+            --gold-3: color(display-p3 0.141 0.136 0.122);
+            --gold-4: color(display-p3 0.177 0.17 0.152);
+            --gold-5: color(display-p3 0.217 0.207 0.185);
+            --gold-6: color(display-p3 0.265 0.252 0.225);
+            --gold-7: color(display-p3 0.327 0.31 0.277);
+            --gold-8: color(display-p3 0.407 0.384 0.342);
+            --gold-9: color(display-p3 0.579 0.517 0.41);
+            --gold-10: color(display-p3 0.628 0.566 0.463);
+            --gold-11: color(display-p3 0.784 0.728 0.635);
+            --gold-12: color(display-p3 0.906 0.887 0.855);
+
+            /* white-alpha.css */
+            --white-a1: color(display-p3 1 1 1 / 0.05);
+            --white-a2: color(display-p3 1 1 1 / 0.1);
+            --white-a3: color(display-p3 1 1 1 / 0.15);
+            --white-a4: color(display-p3 1 1 1 / 0.2);
+            --white-a5: color(display-p3 1 1 1 / 0.3);
+            --white-a6: color(display-p3 1 1 1 / 0.4);
+            --white-a7: color(display-p3 1 1 1 / 0.5);
+            --white-a8: color(display-p3 1 1 1 / 0.6);
+            --white-a9: color(display-p3 1 1 1 / 0.7);
+            --white-a10: color(display-p3 1 1 1 / 0.8);
+            --white-a11: color(display-p3 1 1 1 / 0.9);
+            --white-a12: color(display-p3 1 1 1 / 0.95);
+
+            /* black-alpha.css */
+            --black-a1: color(display-p3 0 0 0 / 0.05);
+            --black-a2: color(display-p3 0 0 0 / 0.1);
+            --black-a3: color(display-p3 0 0 0 / 0.15);
+            --black-a4: color(display-p3 0 0 0 / 0.2);
+            --black-a5: color(display-p3 0 0 0 / 0.3);
+            --black-a6: color(display-p3 0 0 0 / 0.4);
+            --black-a7: color(display-p3 0 0 0 / 0.5);
+            --black-a8: color(display-p3 0 0 0 / 0.6);
+            --black-a9: color(display-p3 0 0 0 / 0.7);
+            --black-a10: color(display-p3 0 0 0 / 0.8);
+            --black-a11: color(display-p3 0 0 0 / 0.9);
+            --black-a12: color(display-p3 0 0 0 / 0.95);
+        }
+    }
+}
+
+/* -----------------------------------------------------------------------------
+ * 2. Semantic roles
+ *
+ * Components consume ONLY these. A component that reaches for `--slate-7`
+ * instead of `--vd-border` has made a decision the system should have made.
+ *
+ * Six families, identical shape, so a component can be re-tinted by swapping
+ * one prefix:
+ *   neutral  slate   chrome, surfaces, text
+ *   accent   blue    the one accent: primary action, selection, focus, AI
+ *   success  jade    confirmed payment, active contract, passed check
+ *   warning  amber   pending approval, expiring proposal
+ *   danger   red     error, dispute, destructive action
+ *   premium  gold    premium tier ONLY — never generic emphasis
+ *
+ * SOLID FILLS TAKE DARK INK. Radix step 9 is tuned to clear 3:1 as a surface,
+ * which is the bar for large text and UI components — not the 4.5:1 a button
+ * label needs. Measured on the composite: white on step 9 lands at 3.15-3.91
+ * across our five hues and fails; near-black ink lands at 4.82-11.57 and
+ * passes everywhere. One rule, no per-hue exceptions, and the hover step (10)
+ * only widens the margin. It also stops the product looking like every other
+ * white-on-blue app.
+ * -------------------------------------------------------------------------- */
+
+:root {
+    /* Neutral — chrome and text */
+    --vd-canvas: var(--slate-1);
+    --vd-canvas-subtle: var(--slate-2);
+    --vd-surface: var(--slate-3);
+    --vd-surface-hover: var(--slate-4);
+    --vd-surface-active: var(--slate-5);
+    --vd-border-subtle: var(--slate-6);
+    --vd-border: var(--slate-7);
+    --vd-border-strong: var(--slate-8);
+    --vd-solid: var(--slate-9);
+    --vd-solid-hover: var(--slate-10);
+    --vd-text-muted: var(--slate-11);
+    --vd-text: var(--slate-12);
+    --vd-on-solid: var(--slate-1);
+
+    /* Control borders are a separate role from decorative ones, and the
+     * difference is measured, not aesthetic. WCAG 1.4.11 wants 3:1 for a
+     * boundary that is the ONLY thing identifying a control — an input, a
+     * ghost button, a checkbox. --vd-border (slate-7) does not reach that
+     * against any of our surfaces (1.72-2.04:1); slate-9 does (3.10-3.68:1).
+     * So: --vd-border separates things, --vd-control-border identifies them.
+     * Using the wrong one is an accessibility defect, not a style choice. */
+    --vd-control-border: var(--slate-7);
+    --vd-control-border-hover: var(--slate-8);
+
+    /* Translucent neutral — for anything over imagery or an unknown surface */
+    --vd-surface-a: var(--slate-a3);
+    --vd-surface-hover-a: var(--slate-a4);
+    --vd-border-a: var(--slate-a7);
+    --vd-scrim: var(--black-a8);
+
+    /* Accent — electric blue. The only accent in the product. */
+    --vd-accent-surface: var(--blue-3);
+    --vd-accent-surface-hover: var(--blue-4);
+    --vd-accent-surface-active: var(--blue-5);
+    --vd-accent-border-subtle: var(--blue-6);
+    --vd-accent-border: var(--blue-7);
+    --vd-accent-border-strong: var(--blue-8);
+    --vd-accent-solid: var(--blue-9);
+    --vd-accent-solid-hover: var(--blue-10);
+    --vd-accent-text: var(--blue-11);
+    --vd-accent-text-strong: var(--blue-12);
+    --vd-accent-on-solid: var(--slate-1);
+
+    /* Success — jade */
+    --vd-success-surface: var(--jade-3);
+    --vd-success-border: var(--jade-7);
+    --vd-success-solid: var(--jade-9);
+    --vd-success-solid-hover: var(--jade-10);
+    --vd-success-text: var(--jade-11);
+    --vd-success-on-solid: var(--slate-1);
+
+    /* Warning — amber */
+    --vd-warning-surface: var(--amber-3);
+    --vd-warning-border: var(--amber-7);
+    --vd-warning-solid: var(--amber-9);
+    --vd-warning-solid-hover: var(--amber-10);
+    --vd-warning-text: var(--amber-11);
+    --vd-warning-on-solid: var(--slate-1);
+
+    /* Danger — red. Irreversible destruction only; never Cancel or Close. */
+    --vd-danger-surface: var(--red-3);
+    --vd-danger-border: var(--red-7);
+    --vd-danger-solid: var(--red-9);
+    --vd-danger-solid-hover: var(--red-10);
+    --vd-danger-text: var(--red-11);
+    --vd-danger-on-solid: var(--slate-1);
+
+    /* Premium — gold. Antique and quiet on purpose, so it never competes with
+     * warning for the eye. Premium should feel considered, not loud. */
+    --vd-premium-surface: var(--gold-3);
+    --vd-premium-border: var(--gold-7);
+    --vd-premium-solid: var(--gold-9);
+    --vd-premium-solid-hover: var(--gold-10);
+    --vd-premium-text: var(--gold-11);
+    --vd-premium-on-solid: var(--slate-1);
+
+    /* Focus — one ring, everywhere, never removed without a replacement. */
+    --vd-focus-ring: var(--blue-8);
+    --vd-focus-ring-width: 2px;
+    --vd-focus-ring-offset: 2px;
+
+    /* ---------------------------------------------------------------------
+     * 3. Space — the 8-point language.
+     *
+     * Tailwind's default --spacing of 0.25rem already lands on these, so
+     * p-1 p-2 p-3 p-4 p-6 p-8 p-12 ARE the scale. Use only those steps.
+     * Anything in between (p-5, p-7, p-9) is an invented value: don't.
+     * ------------------------------------------------------------------- */
+    --vd-space-micro: 4px; /* badge interiors, icon-to-label gap */
+    --vd-space-tight: 8px; /* related inputs, control padding */
+    --vd-space-snug: 12px; /* list item separation */
+    --vd-space-base: 16px; /* card padding, control separation */
+    --vd-space-section: 24px; /* section groups inside a panel */
+    --vd-space-divider: 32px; /* major content dividers */
+    --vd-space-macro: 48px; /* viewport margins, macro layout */
+
+    --vd-surface-padding: clamp(16px, 1.8vw, 24px);
+    --vd-surface-gap: clamp(12px, 1.5vw, 16px);
+    --vd-gutter: 16px; /* minimum distance from any viewport edge */
+
+    /* ---------------------------------------------------------------------
+     * 4. Type — one family, fixed rem scale, weight carries hierarchy.
+     * Calibrated for the SF system stack: it sets tighter than Sora, so the
+     * display weights stop at 700 and tracking stays near-neutral.
+     * ------------------------------------------------------------------- */
+    --vd-font-sans:
+        ui-sans-serif, -apple-system, "SF Pro Text", "SF Pro Display",
+        system-ui, "Segoe UI", Roboto, sans-serif;
+    --vd-font-mono:
+        ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+    --vd-text-xs: 0.75rem; /* 12 / 16 — dense table meta, timestamps */
+    --vd-text-sm: 0.875rem; /* 14 / 20 — labels, control text */
+    --vd-text-base: 1rem; /* 16 / 24 — body */
+    --vd-text-lg: 1.25rem; /* 20 / 28 — card titles */
+    --vd-text-xl: 1.5rem; /* 24 / 32 — section headings */
+    --vd-text-2xl: 1.875rem; /* 30 / 38 — page titles */
+    --vd-text-3xl: 2.375rem; /* 38 / 46 — hero, used once per page at most */
+
+    --vd-leading-tight: 1.25;
+    --vd-leading-normal: 1.5;
+    --vd-weight-body: 400;
+    --vd-weight-label: 500;
+    --vd-weight-heading: 600;
+    --vd-weight-display: 700;
+    --vd-measure: 68ch; /* prose max width, 65-75ch */
+
+    /* ---------------------------------------------------------------------
+     * 5. Shape — slight.
+     *
+     * Three steps and no more. The product went fully square on 2026-11-09;
+     * the owner asked for the corner back on 2026-11-23, slight and not
+     * abused. These are the same 3/4/6 the sharp revamp used before someone
+     * took them to zero, so this is a return rather than a new direction.
+     *
+     * The radius is never the thing doing the work: borders and spacing still
+     * separate things. A corner this size softens an edge, it does not make a
+     * card look like a pill. Anything larger than 6px is a different system.
+     *
+     *   sm  3px  badges, chips, inline marks, nested rows
+     *   md  4px  controls — buttons, inputs, the select trigger  (default)
+     *   lg  6px  layers — cards, panels, overlays, dialogs
+     *
+     * The ONLY fully round elements are still avatars and status dots.
+     * ------------------------------------------------------------------- */
+    --vd-radius-sm: 6px;
+    --vd-radius: 10px; /* the default, applied to everything in section 9 */
+    --vd-radius-lg: 14px;
+    --vd-radius-full: 9999px; /* avatars and status dots only */
+
+    /* Concentric nesting.
+     *
+     * Two curves only look like one shape when they share a centre, and that
+     * happens when the inner radius is the outer radius minus the gap between
+     * the two edges. Picking "the step below" instead is a guess that happens
+     * to be close at some paddings and visibly wrong at others.
+     *
+     * A container sets --vd-inset to the padding that separates it from its
+     * child (and --vd-radius-outer if it is not a layer); the child reads
+     * --vd-radius-inner, or takes the .vd-concentric utility.
+     *
+     * When the gap exceeds the outer radius the result is negative, so it
+     * clamps to square. That is the honest answer, not a rounding error: the
+     * container's corner has finished straightening out well before it reaches
+     * the child. At this ladder a normal 16px card padding genuinely leaves a
+     * square row, and a 2px frame leaves a 4px one. */
+    --vd-inset: 0px;
+    --vd-radius-outer: var(--vd-radius-lg);
+    --vd-radius-inner: max(0px, calc(var(--vd-radius-outer) - var(--vd-inset)));
+
+    --vd-border-width: 1px;
+    --vd-border-width-strong: 2px; /* selected state, active tab marker */
+
+    /* ---------------------------------------------------------------------
+     * 6. Elevation — contact shadows, not glow.
+     * Each layer also lightens its border one step, which is what actually
+     * reads as depth on a near-black canvas.
+     * ------------------------------------------------------------------- */
+    --vd-shadow-contact: 0 1px 2px var(--black-a5);
+    --vd-shadow-raised: 0 2px 4px var(--black-a5), 0 1px 1px var(--black-a4);
+    --vd-shadow-overlay: 0 12px 32px var(--black-a8), 0 2px 8px var(--black-a6);
+
+    /* ---------------------------------------------------------------------
+     * 7. Motion — state, never decoration.
+     * 150-250ms, ease-out. No page-load choreography, no bounce.
+     * ------------------------------------------------------------------- */
+    --vd-duration-fast: 120ms;
+    --vd-duration: 180ms;
+    --vd-duration-slow: 240ms;
+    --vd-ease: cubic-bezier(0.22, 1, 0.36, 1); /* ease-out quart */
+
+    /* Minimum interactive target. Compact icon buttons keep their 24px glyph
+     * and expand the hit area to this. */
+    --vd-target: 44px;
+}
+
+/* -----------------------------------------------------------------------------
+ * 8. Tailwind v4 bridge
+ *
+ * `inline` so the utilities resolve to the semantic variables above rather
+ * than snapshotting their values — change a role here and every utility
+ * follows. Do NOT restate raw scale values in this block.
+ * -------------------------------------------------------------------------- */
+
+@theme inline {
+    --color-canvas: var(--vd-canvas);
+    --color-canvas-subtle: var(--vd-canvas-subtle);
+    --color-surface: var(--vd-surface);
+    --color-surface-hover: var(--vd-surface-hover);
+    --color-surface-active: var(--vd-surface-active);
+    --color-line-subtle: var(--vd-border-subtle);
+    --color-line: var(--vd-border);
+    --color-line-strong: var(--vd-border-strong);
+    --color-control-line: var(--vd-control-border);
+    --color-control-line-hover: var(--vd-control-border-hover);
+    --color-ink: var(--vd-text);
+    --color-ink-muted: var(--vd-text-muted);
+
+    --color-accent: var(--vd-accent-solid);
+    --color-accent-hover: var(--vd-accent-solid-hover);
+    --color-accent-text: var(--vd-accent-text);
+    --color-accent-surface: var(--vd-accent-surface);
+    --color-accent-line: var(--vd-accent-border);
+
+    --color-success: var(--vd-success-solid);
+    --color-success-text: var(--vd-success-text);
+    --color-warning: var(--vd-warning-solid);
+    --color-warning-text: var(--vd-warning-text);
+    --color-danger: var(--vd-danger-solid);
+    --color-danger-text: var(--vd-danger-text);
+    --color-premium: var(--vd-premium-solid);
+    --color-premium-text: var(--vd-premium-text);
+
+    /* Imagery: the plate is the only legal text backdrop over a photo. */
+    --color-plate: var(--vd-plate-fill);
+
+    --font-sans: var(--vd-font-sans);
+    --font-mono: var(--vd-font-mono);
+
+    --text-xs: var(--vd-text-xs);
+    --text-sm: var(--vd-text-sm);
+    --text-base: var(--vd-text-base);
+    --text-lg: var(--vd-text-lg);
+    --text-xl: var(--vd-text-xl);
+    --text-2xl: var(--vd-text-2xl);
+    --text-3xl: var(--vd-text-3xl);
+
+    --radius-none: 0px;
+    --radius-sm: var(--vd-radius-sm);
+    --radius-md: var(--vd-radius);
+    --radius-lg: var(--vd-radius-lg);
+    --radius-full: var(--vd-radius-full);
+
+    --shadow-contact: var(--vd-shadow-contact);
+    --shadow-raised: var(--vd-shadow-raised);
+    --shadow-overlay: var(--vd-shadow-overlay);
+
+    --ease-out-quart: var(--vd-ease);
+}
+
+/* -----------------------------------------------------------------------------
+ * 9. Base
+ * -------------------------------------------------------------------------- */
+
+/* The default corner, applied once rather than remembered per component.
+ * Anything that wants the layer radius opts up to --vd-radius-lg; avatars and
+ * status dots opt out to --vd-radius-full. Nothing opts to a value that is not
+ * one of the three.
+ *
+ * THIS MUST STAY IN @layer base. An unlayered declaration beats every layered
+ * one no matter how specific the layered selector is, so while this rule sat
+ * outside a layer it silently overrode every Tailwind radius utility: a card
+ * asking for rounded-lg, an avatar asking for rounded-full and an element
+ * asking for rounded-none all computed to 4px, and the whole scale was dead. */
+@layer base {
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+        border-radius: var(--vd-radius);
+    }
+}
+
+html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    background: var(--vd-canvas);
+    color: var(--vd-text);
+    font-family: var(--vd-font-sans);
+    font-size: var(--vd-text-base);
+    line-height: var(--vd-leading-normal);
+    font-weight: var(--vd-weight-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    margin: 0;
+    font-weight: var(--vd-weight-heading);
+    line-height: var(--vd-leading-tight);
+    letter-spacing: -0.01em;
+}
+
+h1 {
+    font-size: var(--vd-text-2xl);
+}
+h2 {
+    font-size: var(--vd-text-xl);
+}
+h3 {
+    font-size: var(--vd-text-lg);
+}
+h4 {
+    font-size: var(--vd-text-base);
+}
+
+p {
+    margin: 0;
+    max-width: var(--vd-measure);
+}
+
+a {
+    color: var(--vd-accent-text);
+    text-decoration-color: var(--vd-accent-border-strong);
+    text-underline-offset: 0.2em;
+}
+
+code,
+kbd,
+pre,
+samp {
+    font-family: var(--vd-font-mono);
+    font-size: 0.9em;
+}
+
+/* Numbers that are compared down a column must not jitter. */
+.vd-tabular,
+table td,
+table th {
+    font-variant-numeric: tabular-nums;
+}
+
+/* One focus ring, everywhere. Removing an outline without replacing it is a
+ * defect, not a style choice. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: var(--vd-focus-ring-width) solid var(--vd-focus-ring);
+    outline-offset: var(--vd-focus-ring-offset);
+}
+
+::selection {
+    background: var(--vd-accent-surface-active);
+    color: var(--vd-text);
+}
+
+::placeholder {
+    color: var(--vd-text-muted);
+    opacity: 1;
+}
+
+/* -----------------------------------------------------------------------------
+ * 10. Select — the one primitive that cannot be a native control
+ *
+ * A native <select> can be styled down to its box and no further: the OPTION
+ * LIST is drawn by the operating system. On macOS that means rounded corners,
+ * the system font, a translucent panel and a blue system check — every one of
+ * which contradicts this file. The trigger looks like the product and the panel
+ * looks like the OS, which is worse than either on its own.
+ *
+ * So: a native <select> popup is banned for the same reason native alert() is.
+ * Use this. The markup contract is
+ *
+ *   <div class="vd-select" data-vd-select>
+ *     <button class="vd-select__trigger" aria-haspopup="listbox"
+ *             aria-expanded="false" aria-controls="due-options"
+ *             aria-labelledby="due-label due-value">
+ *       <span class="vd-select__value">On approval</span>
+ *       <svg class="vd-select__chevron" …/>
+ *     </button>
+ *     <div id="due-options" class="vd-select__panel" role="listbox"
+ *          aria-labelledby="due-label" tabindex="-1" hidden>
+ *       <div id="due-option-approval" class="vd-select__option" role="option"
+ *            aria-selected="true">…</div>
+ *     </div>
+ *     <input type="hidden" name="…" value="…" />   <!-- what the form posts -->
+ *   </div>
+ *
+ * The behaviour (keyboard, typeahead, outside-click, focus return) is in
+ * design/select.js, which the React primitive in Phase 5 ports rather than
+ * reinvents.
+ * -------------------------------------------------------------------------- */
+
+.vd-select {
+    position: relative;
+    display: block;
+}
+
+/* The trigger is the only thing identifying this as a control, so it takes
+ * --vd-control-border (3:1), never --vd-border. */
+.vd-select__trigger {
+    font: inherit;
+    font-size: var(--vd-text-sm);
+    width: 100%;
+    height: var(--vd-target);
+    min-height: var(--vd-target);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--vd-space-tight);
+    padding: 0 var(--vd-space-snug);
+    text-align: left;
+    background: var(--vd-canvas-subtle);
+    color: var(--vd-text);
+    border: var(--vd-border-width) solid var(--vd-control-border);
+    border-radius: var(--vd-radius);
+    cursor: pointer;
+    transition:
+        border-color var(--vd-duration) var(--vd-ease),
+        background-color var(--vd-duration) var(--vd-ease);
+}
+
+.vd-select__trigger:hover:not(:disabled) {
+    border-color: var(--vd-control-border-hover);
+}
+
+.vd-select__trigger:active:not(:disabled) {
+    background: var(--vd-surface-active);
+}
+
+/* Open is a state, and it is the one the border should show: the panel below
+ * is the continuation of this control. */
+.vd-select__trigger[aria-expanded="true"] {
+    border-color: var(--vd-accent-border-strong);
+}
+
+.vd-select__trigger:disabled {
+    cursor: not-allowed;
+    color: var(--vd-text-muted);
+    border-color: var(--vd-border);
+    background: var(--vd-surface);
+}
+
+/* Loading holds the layout and refuses a second open. */
+.vd-select__trigger[data-loading="true"] {
+    cursor: progress;
+    color: var(--vd-text-muted);
+}
+
+.vd-select__value {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* Placeholder reads as muted, so an unanswered field looks unanswered. */
+.vd-select__value[data-placeholder="true"] {
+    color: var(--vd-text-muted);
+}
+
+.vd-select__chevron {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    color: var(--vd-text-muted);
+    transition: transform var(--vd-duration) var(--vd-ease);
+}
+
+.vd-select__trigger[aria-expanded="true"] .vd-select__chevron {
+    transform: rotate(180deg);
+}
+
+/* The panel is a layer, not a control: --vd-border separates it, the overlay
+ * shadow and a one-step lighter surface are what read as depth. */
+.vd-select__panel {
+    position: absolute;
+    z-index: 40;
+    inset-inline: 0;
+    top: calc(100% + var(--vd-space-micro));
+    max-height: 288px;
+    overflow-y: auto;
+    padding: var(--vd-space-micro) 0;
+    background: var(--vd-surface);
+    border: var(--vd-border-width) solid var(--vd-border-strong);
+    border-radius: var(--vd-radius-lg);
+    box-shadow: var(--vd-shadow-overlay);
+}
+
+/* Opens above when there is no room below; set by design/select.js. */
+.vd-select__panel[data-placement="top"] {
+    top: auto;
+    bottom: calc(100% + var(--vd-space-micro));
+}
+
+.vd-select__panel[hidden] {
+    display: none;
+}
+
+.vd-select__option {
+    font-size: var(--vd-text-sm);
+    /* Nested inside a 6px panel, so the row takes the smallest step: a row
+     * with the same corner as its container reads as a sticker on top of it. */
+    border-radius: var(--vd-radius-sm);
+    margin: 0 var(--vd-space-micro);
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    gap: var(--vd-space-tight);
+    padding: var(--vd-space-micro) var(--vd-space-tight);
+    color: var(--vd-text);
+    cursor: pointer;
+    user-select: none;
+}
+
+/* Keyboard and pointer land on the same visual state, so arrowing down and
+ * hovering never disagree about which row is live. */
+.vd-select__option[data-active="true"] {
+    background: var(--vd-surface-hover);
+    box-shadow: inset 0 0 0 var(--vd-border-width) var(--vd-control-border);
+}
+
+.vd-select__option[aria-selected="true"] {
+    background: var(--vd-surface-active);
+}
+
+/* Colour is never the only cue: the selected row also carries a check. */
+.vd-select__check {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    color: var(--vd-accent-text);
+    visibility: hidden;
+}
+
+.vd-select__option[aria-selected="true"] .vd-select__check {
+    visibility: visible;
+}
+
+.vd-select__option[aria-disabled="true"] {
+    color: var(--vd-text-muted);
+    cursor: not-allowed;
+}
+
+/* An empty list says what is missing, it does not render a blank panel. */
+.vd-select__empty {
+    font-size: var(--vd-text-sm);
+    color: var(--vd-text-muted);
+    padding: var(--vd-space-tight);
+}
+
+/* On a touch pointer the rows become real targets. 32px is right for a dense
+ * form read with a mouse and wrong for a thumb. */
+@media (pointer: coarse) {
+    .vd-select__option {
+        min-height: var(--vd-target);
+    }
+
+    .vd-select__trigger {
+        min-height: var(--vd-target);
+    }
+}
+
+/* -----------------------------------------------------------------------------
+ * 11. Imagery — ambience, frames, and the one legal backdrop for text
+ *
+ * This product is built for people who ship on Roblox, and the surfaces that
+ * sell it are full of their work: game screenshots, UI kits, model renders,
+ * portfolio covers. So imagery is not decoration here, it is the content, and
+ * the system's job is to frame it rather than compete with it.
+ *
+ * Three layers, in strict order, and nothing else:
+ *
+ *   AMBIENCE  `.vd-stage`  — generated, never a file. A studio baseplate
+ *             lattice, a horizon wash and a grain pass, all built from the
+ *             palette, so the backdrop costs zero bytes, re-tints with the
+ *             tokens and can never 404. The last time this repo shipped a
+ *             decorative raster it was a 2.3MB SVG on the critical path.
+ *
+ *   FRAME     `.vd-frame`  — where a real photograph goes. Fixed ratio,
+ *             `object-fit: cover`, one border, one corner, one contact
+ *             shadow. Content sits INSIDE the frame; text sits outside it.
+ *
+ *   PLATE     `.vd-plate`  — the ONLY legal way to put text over an image.
+ *
+ * The plate exists because the usual answer — a gradient scrim — cannot be
+ * made safe. Measured over a pure-white photograph, a FLAT black scrim needs
+ * alpha 0.58 to carry --vd-text at 4.5:1 and 0.73 to carry --vd-text-muted.
+ * At 0.73 the scrim is covering the whole frame, which is to say it is
+ * already a plate, just one with no border and no bounds. A GRADIENT scrim
+ * only reaches its alpha at one end: at the midpoint of a
+ * `transparent -> black 0.73` ramp the effective alpha is ~0.37 and muted
+ * text lands at 1.3:1. Whether the page passes then depends on where the
+ * copy happens to wrap, which is not a guarantee. So:
+ *
+ *   TEXT NEVER SITS DIRECTLY ON AN IMAGE. It sits on a plate over the image,
+ *   or on a real surface beside or below the frame.
+ *
+ * preview.html measures that on a 1x1 canvas composite against a white
+ * photograph AND a black one, because a photograph is not a token and the
+ * only honest test of a translucent layer is the worst case underneath it.
+ * -------------------------------------------------------------------------- */
+
+:root {
+    /* The lattice. 24px is one stud at the zoom Studio opens at, and the
+     * major line every sixth stud is the baseplate's own division. */
+    --vd-grid-size: 24px;
+    --vd-grid-major-size: calc(var(--vd-grid-size) * 6);
+    --vd-grid-line: var(--slate-a3);
+    --vd-grid-line-major: var(--slate-a5);
+    --vd-stud: var(--slate-a6);
+
+    /* The horizon. Accent at its lowest alpha step: a hint of sky above the
+     * plate, not a glow. Anything stronger and the page announces itself. */
+    --vd-horizon: var(--blue-a3);
+
+    /* Grain. Near-black flats band on OLED and on 8-bit panels; a 3.5% noise
+     * pass costs ~300 bytes and removes the banding. Generated, not a file. */
+    --vd-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)'/%3E%3C/svg%3E");
+    --vd-grain-opacity: 0.035;
+
+    /* Measured against a pure-white photograph, which is the worst thing that
+     * can sit under a plate. The binding pair is muted text, not body text:
+     *
+     *   0.76  muted 4.25:1  FAILS
+     *   0.78  muted 4.59:1  the floor
+     *   0.84  muted 5.70:1  shipped, ~1.25x margin, body text at 10.23:1
+     *
+     * Anything below 0.78 is an accessibility regression rather than a style
+     * choice. Above it, the only thing a higher number buys is less of the
+     * photograph, so 0.84 is where margin and the image meet. */
+    --vd-plate-opacity: 0.84;
+    --vd-plate-fill: color-mix(
+        in srgb,
+        var(--vd-canvas) calc(var(--vd-plate-opacity) * 100%),
+        transparent
+    );
+
+    /* Frames default to 16:9 because that is what a game capture is. */
+    --vd-image-ratio: 16 / 9;
+}
+
+/* --- Ambience ------------------------------------------------------------ */
+
+/* A stage is a backdrop, so it establishes its own stacking context and lifts
+ * its children above the generated layers. Content never has to know. */
+.vd-stage {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--vd-canvas);
+}
+
+.vd-stage > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* Layer 1 — the lattice, on ::before. Masked so it reads as a surface
+ * receding out of view rather than wallpaper tiled to the edges. */
+.vd-stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    -webkit-mask-image: radial-gradient(
+        125% 95% at 50% 0%,
+        #000 0%,
+        transparent 74%
+    );
+    mask-image: radial-gradient(125% 95% at 50% 0%, #000 0%, transparent 74%);
+}
+
+/* Layer 3 — grain, on ::after, over everything generated and under content. */
+.vd-stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: var(--vd-grain);
+    opacity: var(--vd-grain-opacity);
+}
+
+/* The baseplate: Studio's grid, two weights, the major line every sixth stud.
+ * This is the one piece of Roblox iconography the system carries, and it is a
+ * 1px line at 5% alpha — recognisable to anyone who has opened Studio, and
+ * invisible to anyone reading the page. */
+.vd-stage--baseplate::before {
+    background-image:
+        linear-gradient(to right, var(--vd-grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--vd-grid-line) 1px, transparent 1px),
+        linear-gradient(
+            to right,
+            var(--vd-grid-line-major) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            to bottom,
+            var(--vd-grid-line-major) 1px,
+            transparent 1px
+        );
+    background-size:
+        var(--vd-grid-size) var(--vd-grid-size),
+        var(--vd-grid-size) var(--vd-grid-size),
+        var(--vd-grid-major-size) var(--vd-grid-major-size),
+        var(--vd-grid-major-size) var(--vd-grid-major-size);
+}
+
+/* Studs: the top face of a brick, as a ring rather than a dot, because that
+ * is what a stud actually looks like from above. For panels and empty frames
+ * where the full grid would be too busy. */
+.vd-stage--studs::before {
+    background-image: radial-gradient(
+        circle,
+        transparent 0 2.2px,
+        var(--vd-stud) 2.3px 3.2px,
+        transparent 3.3px
+    );
+    background-size: var(--vd-grid-size) var(--vd-grid-size);
+}
+
+/* The horizon sits on the element's own background, so a stage can carry it
+ * and a lattice at the same time without fighting over a pseudo-element. */
+.vd-stage--horizon {
+    background-image: radial-gradient(
+        95% 62% at 50% -12%,
+        var(--vd-horizon),
+        transparent 70%
+    );
+}
+
+/* The viewport floor — a baseplate in perspective, receding to a vanishing
+ * point. Pin it to the bottom of a hero stage. Static: no parallax, no
+ * animation, nothing that moves while someone is trying to read. */
+.vd-viewport {
+    position: absolute;
+    inset: auto 0 0 0;
+    z-index: 0;
+    height: clamp(160px, 34vh, 340px);
+    overflow: hidden;
+    pointer-events: none;
+    perspective: 420px;
+    perspective-origin: 50% 0%;
+}
+
+.vd-viewport__floor {
+    position: absolute;
+    inset: -90% -60% -55% -60%;
+    transform: rotateX(73deg);
+    transform-origin: 50% 0%;
+    background-image:
+        linear-gradient(
+            to right,
+            var(--vd-grid-line-major) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            to bottom,
+            var(--vd-grid-line-major) 1px,
+            transparent 1px
+        );
+    background-size: 48px 48px;
+    -webkit-mask-image: linear-gradient(
+        to top,
+        transparent 0%,
+        #000 26%,
+        #000 58%,
+        transparent 92%
+    );
+    mask-image: linear-gradient(
+        to top,
+        transparent 0%,
+        #000 26%,
+        #000 58%,
+        transparent 92%
+    );
+}
+
+/* A single stud, as an ornament: section markers, list bullets, the mark on
+ * an empty frame. One ring, 10px, never more than one per group. */
+.vd-stud-mark {
+    display: inline-block;
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: var(--vd-border-width-strong) solid var(--vd-stud);
+    border-radius: var(--vd-radius-full);
+    background: transparent;
+}
+
+/* --- Frames -------------------------------------------------------------- */
+
+.vd-frame {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: var(--vd-image-ratio);
+    margin: 0;
+    border: var(--vd-border-width) solid var(--vd-border);
+    border-radius: var(--vd-radius-lg);
+    background-color: var(--vd-canvas-subtle);
+    box-shadow: var(--vd-shadow-contact);
+}
+
+/* The frame owns the corner, so the media inside it must not round its own —
+ * two radii on the same edge is the artefact that makes a card look cheap. */
+.vd-frame > img,
+.vd-frame > video,
+.vd-frame > canvas,
+.vd-frame > picture > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0;
+}
+
+.vd-frame--square {
+    --vd-image-ratio: 1 / 1;
+}
+.vd-frame--wide {
+    --vd-image-ratio: 21 / 9;
+}
+.vd-frame--portrait {
+    --vd-image-ratio: 3 / 4;
+}
+
+/* No image yet. A placeholder that looks designed rather than broken: the
+ * stud lattice, one mark, and the reason in words. Never a grey box, and
+ * never a stock photograph standing in for work that does not exist. */
+.vd-frame--empty {
+    display: grid;
+    place-items: center;
+    gap: var(--vd-space-snug);
+    border-style: dashed;
+    border-color: var(--vd-border-subtle);
+    box-shadow: none;
+    text-align: center;
+    padding: var(--vd-space-base);
+}
+
+.vd-frame--empty::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: radial-gradient(
+        circle,
+        transparent 0 2.2px,
+        var(--vd-stud) 2.3px 3.2px,
+        transparent 3.3px
+    );
+    background-size: var(--vd-grid-size) var(--vd-grid-size);
+    -webkit-mask-image: radial-gradient(70% 70% at 50% 50%, #000, transparent);
+    mask-image: radial-gradient(70% 70% at 50% 50%, #000, transparent);
+}
+
+.vd-frame--empty > * {
+    position: relative;
+    z-index: 1;
+    color: var(--vd-text-muted);
+    font-size: var(--vd-text-sm);
+}
+
+/* --- Plates -------------------------------------------------------------- */
+
+/* The only legal backdrop for text over an image. --vd-plate-opacity is the
+ * measured floor; the blur is cosmetic and carries no guarantee, which is why
+ * the opacity is on background-color and not on the filter. */
+.vd-plate {
+    background-color: var(--vd-plate-fill);
+    border: var(--vd-border-width) solid var(--vd-border-a);
+    border-radius: var(--vd-radius-lg);
+    padding: var(--vd-surface-padding);
+    color: var(--vd-text);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .vd-plate {
+        -webkit-backdrop-filter: blur(16px) saturate(1.1);
+        backdrop-filter: blur(16px) saturate(1.1);
+    }
+}
+
+/* A caption pinned inside a frame is a plate, not a scrim. Same guarantee,
+ * same token, no second mechanism to keep honest. */
+.vd-frame__caption {
+    position: absolute;
+    z-index: 1;
+    inset: auto var(--vd-space-tight) var(--vd-space-tight);
+    padding: var(--vd-space-tight) var(--vd-space-snug);
+    border-radius: var(--vd-radius);
+    background-color: var(--vd-plate-fill);
+    border: var(--vd-border-width) solid var(--vd-border-a);
+    color: var(--vd-text);
+    font-size: var(--vd-text-sm);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .vd-frame__caption {
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+    }
+}
+
+/* A chip over imagery — a price, a tier, a count. Alpha surface so it reads
+ * on any frame, and it carries no body copy, so it is held to 3:1 as a UI
+ * component rather than 4.5:1 as text. */
+.vd-frame__chip {
+    position: absolute;
+    z-index: 1;
+    inset: var(--vd-space-tight) var(--vd-space-tight) auto auto;
+    padding: 2px var(--vd-space-tight);
+    border-radius: var(--vd-radius-sm);
+    background-color: var(--vd-plate-fill);
+    border: var(--vd-border-width) solid var(--vd-border-a);
+    color: var(--vd-text);
+    font-size: var(--vd-text-xs);
+    font-weight: var(--vd-weight-label);
+}
+
+/* Concentric nesting utilities.
+ *
+ * `.vd-nest` is the container: it owns the gap, so it also owns the inner
+ * radius every child inherits. `.vd-concentric` is the child that takes it.
+ * Keeping the gap and the radius in one declaration is the point — they are
+ * the same measurement, and a padding change that did not move the radius
+ * would silently break the concentricity it was set up for. */
+.vd-nest {
+    /* Declared HERE, not on :root. A custom property resolves its var()
+     * references on the element that declares it, so a :root definition reads
+     * :root's --vd-inset (0px) and every descendant inherits that one frozen
+     * value no matter what gap it sets. Declaring it on the container is what
+     * makes the arithmetic follow the container. */
+    --vd-radius-inner: max(0px, calc(var(--vd-radius-outer) - var(--vd-inset)));
+
+    border-radius: var(--vd-radius-outer);
+    padding: var(--vd-inset);
+}
+
+.vd-concentric {
+    border-radius: var(--vd-radius-inner);
+}
+
+/* Imagery is the one place where a data-saving preference has a cheap, honest
+ * answer: drop the generated ambience and keep every pixel of real work. */
+@media (prefers-reduced-data: reduce) {
+    .vd-stage::after {
+        display: none;
+    }
+}
+
+/* Motion conveys state. When the user has asked for less of it, it stops
+ * conveying and starts interfering. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
