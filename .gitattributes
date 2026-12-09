@@ -1,27 +1,3 @@
-# Auto detect text files and perform LF normalization
+# Private implementations are removed before publication.
+# Public source archives include every Community runtime file.
 * text=auto
-
-# Open-core release export exclusions (Community vs Enterprise / Security)
-# Used by `git archive` and public Community release exports so proprietary
-# security, anti-abuse, and commercial modules are not shipped in public tarballs.
-src/services/SecurityControlPlane/ export-ignore
-src/services/SecurityService/ export-ignore
-src/services/VinSecService/ export-ignore
-src/services/EhsavinProtocolService/ export-ignore
-src/services/BehaviorFootprintService.ts export-ignore
-src/services/BehaviorMonitorService.ts export-ignore
-src/services/DigitalFootprintService/ export-ignore
-src/services/SafetySignalService.ts export-ignore
-src/services/ScamlogService/ export-ignore
-src/services/PaywallService/ export-ignore
-src/services/PremiumGrowthStudioService/ export-ignore
-src/services/VinGrowthService/ export-ignore
-src/middleware/security.ts export-ignore
-src/middleware/inputProtection.ts export-ignore
-src/routes/staff/security/ export-ignore
-src/routes/special-access/ export-ignore
-scratchpad/ export-ignore
-baseline/ export-ignore
-output/ export-ignore
-.claude/ export-ignore
-.agents/ export-ignore
