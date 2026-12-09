@@ -60,7 +60,6 @@ const OAUTH_CODE_TTL_MS = 5 * 60_000;
 const OAUTH_TOKEN_TTL_SECONDS = Number(process.env.VINDEVS_MCP_TOKEN_TTL_SECONDS ?? 60 * 60);
 const ALL_SCOPES = ["ai:read", "ai:write", "ai:admin"];
 const SUPERUSER_IDS = new Set([
-  "990000000000000000",
   ...(process.env.VINDEVS_SUPERUSER_IDS ?? "").split(/[,\s]+/),
   ...(process.env.VINDEVS_SUPERUSER_ID ?? "").split(/[,\s]+/),
 ].map((id) => id.trim()).filter(Boolean));

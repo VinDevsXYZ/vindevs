@@ -59,8 +59,8 @@ const { Prisma, generateId } = await import("../src/utils/prisma");
 // ---------------------------------------------------------------------------
 // Fixed identities (see src/services/AuthService/localTestProfiles.ts)
 // ---------------------------------------------------------------------------
-const PRIMARY_GUILD_ID = "990000000000000100";
-const SUPERUSER_ID = "990000000000000000";
+const PRIMARY_GUILD_ID = process.env.LOCAL_TEST_GUILD_ID?.trim() || "990000000000000100";
+const SUPERUSER_ID = process.env.LOCAL_TEST_USER_ID?.trim() || "990000000000000000";
 const PROFILE = {
     creator: "990000000000000001",
     buyer: "990000000000000002",

@@ -46,7 +46,7 @@ const renderInvite = (
                 <input type="hidden" name="_csrf" value="${escapeHtml(csrf)}" />
                 <input type="hidden" name="mode" value="discord" />
                 <label class="vinauth-field"><span>Discord user ID</span>
-                    <input name="discordId" required inputmode="numeric" placeholder="e.g. 990000000000000000" value="${escapeHtml(opts.discordId ?? "")}" />
+                    <input name="discordId" required inputmode="numeric" placeholder="Discord user ID" value="${escapeHtml(opts.discordId ?? "")}" />
                 </label>
                 <label class="vinauth-field"><span>Role</span>
                     <select name="role">${roleOptions}</select>

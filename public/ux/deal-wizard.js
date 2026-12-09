@@ -99,7 +99,7 @@
     }
 
     function userLine(user) {
-        // "Vin (vindevs / 990000000000000000)"
+        // "Display name (username / Discord ID)"
         return user.displayName + " (" + user.username + " / " + user.discordId + ")";
     }
 
